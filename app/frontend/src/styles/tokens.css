@@ -1,0 +1,55 @@
+/*
+ * Design tokens for the Elite storefront and admin console.
+ * The subject is a print-and-top-up counter: paper, process inks, registration marks.
+ * Yellow is never used as text on paper -- only as a fill behind key-colored text.
+ */
+:root {
+  /* Process-ink palette */
+  --paper: #f3f5f7;
+  --sheet: #ffffff;
+  --key: #23264a;
+  --cyan: #0093d0;
+  --magenta: #cf0a6e;
+  --yellow: #ffc400;
+  --rule: #cbd2da;
+  --muted: #5a6079;
+
+  /* Typography */
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape */
+  --radius-input: 2px;
+  --radius-pill: 999px;
+
+  /* Interaction */
+  --tap-target: 44px;
+  --focus-ring: 0 0 0 2px var(--cyan);
+  --transition-fast: 120ms ease;
+  --transition-base: 220ms ease;
+
+  /* Layout */
+  --gutter: 16px;
+  --content-max: 720px;
+  --site-max: 1120px;
+  --admin-max: 1280px;
+
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-base: 0ms;
+  }
+}

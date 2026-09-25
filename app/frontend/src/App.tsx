@@ -1,0 +1,72 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./state/AuthContext";
+import { CartProvider } from "./state/CartContext";
+import { TourProvider } from "./state/TourContext";
+import { SiteLayout } from "./components/layout/SiteLayout";
+import { AdminLayout } from "./components/layout/AdminLayout";
+import { RequireStaff } from "./components/auth/RequireStaff";
+import { Home } from "./pages/customer/Home";
+import { Recargas } from "./pages/customer/Recargas";
+import { Impresiones } from "./pages/customer/Impresiones";
+import { Tienda } from "./pages/customer/Tienda";
+import { ProductDetail } from "./pages/customer/ProductDetail";
+import { Carrito } from "./pages/customer/Carrito";
+import { PagoSandbox } from "./pages/customer/PagoSandbox";
+import { Pedido } from "./pages/customer/Pedido";
+import { Cuenta } from "./pages/customer/Cuenta";
+import { AdminLogin } from "./pages/staff/AdminLogin";
+import { AdminQueue } from "./pages/staff/AdminQueue";
+import { AdminCatalogo } from "./pages/staff/AdminCatalogo";
+import { AdminPlanes } from "./pages/staff/AdminPlanes";
+import { AdminTarifas } from "./pages/staff/AdminTarifas";
+import { AdminAgente } from "./pages/staff/AdminAgente";
+import { AdminReportes } from "./pages/staff/AdminReportes";
+import { Bimovil } from "./pages/sandbox/Bimovil";
+import { NotFound } from "./pages/NotFound";
+
+function CustomerShell() {
+  return (
+    <TourProvider>
+      <SiteLayout />
+    </TourProvider>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <CartProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<CustomerShell />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/recargas" element={<Recargas />} />
+              <Route path="/impresiones" element={<Impresiones />} />
+              <Route path="/tienda" element={<Tienda />} />
+              <Route path="/tienda/:id" element={<ProductDetail />} />
+              <Route path="/carrito" element={<Carrito />} />
+              <Route path="/pago/:token" element={<PagoSandbox />} />
+              <Route path="/pedido/:tracking" element={<Pedido />} />
+              <Route path="/cuenta" element={<Cuenta />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route element={<RequireStaff />}>
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminQueue />} />
+                <Route path="catalogo" element={<AdminCatalogo />} />
+                <Route path="planes" element={<AdminPlanes />} />
+                <Route path="tarifas" element={<AdminTarifas />} />
+                <Route path="agente" element={<AdminAgente />} />
+                <Route path="reportes" element={<AdminReportes />} />
+              </Route>
+            </Route>
+
+            <Route path="/sandbox/bimovil" element={<Bimovil />} />
+          </Routes>
+        </BrowserRouter>
+      </CartProvider>
+    </AuthProvider>
+  );
+}

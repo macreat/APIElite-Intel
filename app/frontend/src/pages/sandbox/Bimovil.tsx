@@ -1,0 +1,65 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
+
+/**
+ * Standalone practice page that mimics a generic top-up portal so the local
+ * agent's desktop executor can be demonstrated end to end without touching
+ * the real Bimovil provider. Field ids match the agent's default selector
+ * map (BIMOVIL_SELECTORS in design.md).
+ */
+export function Bimovil() {
+  const [operator, setOperator] = useState("claro");
+  const [phone, setPhone] = useState("");
+  const [amount, setAmount] = useState("");
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+  }
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#eef1f4", padding: "32px 16px" }}>
+      <div className="container" style={{ maxWidth: 420 }}>
+        <div className="callout callout--practice">
+          Página de práctica. No es Bimóvil y no hace recargas reales.
+        </div>
+        <div className="ticket mt-4">
+          <h1>Recargas</h1>
+          <form onSubmit={handleSubmit} className="stack mt-4">
+            <div className="field">
+              <label htmlFor="operator">Operador</label>
+              <select id="operator" className="select" value={operator} onChange={(event) => setOperator(event.target.value)}>
+                <option value="claro">Claro</option>
+                <option value="movistar">Movistar</option>
+                <option value="tigo">Tigo</option>
+                <option value="wom">WOM</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="phone">Número</label>
+              <input
+                id="phone"
+                className="input"
+                inputMode="numeric"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="amount">Monto</label>
+              <input
+                id="amount"
+                className="input"
+                inputMode="numeric"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn btn-primary btn-block">
+              Simulación: aquí el operador confirmaría en Bimóvil.
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

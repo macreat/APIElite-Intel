@@ -1,0 +1,264 @@
+import { useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
+import { useNavigate } from "react-router-dom";
+import { listOperators, listPlans, createTopup } from "../../api/topups";
+import type { CreateOrderResponse, Operator, Plan, PaymentMethod } from "../../api/types";
+import { ApiError } from "../../api/client";
+import { formatPhoneInput, isValidColombianMobile, normalizePhone } from "../../lib/phone";
+import { extractCheckoutToken } from "../../lib/checkoutToken";
+import { StepIndicator } from "../../components/ui/StepIndicator";
+import { formatCOP } from "../../lib/money";
+import { Money } from "../../components/ui/Money";
+import { Spinner, ErrorNote } from "../../components/ui/Feedback";
+import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
+
+const STEPS = ["Operador", "Número", "Plan", "Confirmar"];
+
+function planDetail(plan: Plan): string {
+  if (plan.kind === "recarga") return "Saldo para llamadas y datos";
+  const parts = [plan.validity_days ? `${plan.validity_days} días` : null, plan.data_gb ? `${plan.data_gb} GB` : null];
+  return parts.filter(Boolean).join(", ");
+}
+
+export function Recargas() {
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+
+  const [operators, setOperators] = useState<Operator[]>([]);
+  const [operatorsError, setOperatorsError] = useState<string | null>(null);
+  const [selectedOperator, setSelectedOperator] = useState<Operator | null>(null);
+
+  const [phoneInput, setPhoneInput] = useState("");
+
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [plansError, setPlansError] = useState<string | null>(null);
+  const [planKind, setPlanKind] = useState<"recarga" | "paquete">("recarga");
+  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
+
+  const [customerName, setCustomerName] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("store");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [result, setResult] = useState<CreateOrderResponse | null>(null);
+
+  useEffect(() => {
+    listOperators()
+      .then(setOperators)
+      .catch((err) => setOperatorsError(err instanceof Error ? err.message : "No pudimos cargar los operadores."));
+  }, []);
+
+  useEffect(() => {
+    if (!selectedOperator) return;
+    setPlans([]);
+    setPlansError(null);
+    listPlans(selectedOperator.id)
+      .then(setPlans)
+      .catch((err) => setPlansError(err instanceof Error ? err.message : "No pudimos cargar los planes."));
+  }, [selectedOperator]);
+
+  const phoneValid = isValidColombianMobile(phoneInput);
+  const visiblePlans = useMemo(() => plans.filter((plan) => plan.kind === planKind && plan.active), [plans, planKind]);
+
+  async function handleSubmit() {
+    if (!selectedOperator || !selectedPlan || !phoneValid) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const response = await createTopup({
+        operator: selectedOperator.id,
+        phone: normalizePhone(phoneInput),
+        plan_id: selectedPlan.id,
+        payment_method: paymentMethod,
+        customer_name: customerName || undefined,
+      });
+      if (paymentMethod === "online" && response.checkout_url) {
+        const token = extractCheckoutToken(response.checkout_url);
+        if (token) {
+          navigate(`/pago/${token}`);
+          return;
+        }
+      }
+      setResult(response);
+    } catch (err) {
+      setSubmitError(err instanceof ApiError ? err.message : "No pudimos crear la recarga. Intenta de nuevo.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (result) {
+    return (
+      <div className="container mt-6 mb-6">
+        <ConfirmationTicket trackingCode={result.tracking_code} amountCop={result.amount} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mt-6 mb-6">
+      <h1>Recarga tu celular</h1>
+      <StepIndicator steps={STEPS} activeIndex={step} />
+
+      {step === 0 && (
+        <div className="ticket">
+          <h2>Elige el operador</h2>
+          {operatorsError && <ErrorNote message={operatorsError} />}
+          {!operatorsError && operators.length === 0 && <Spinner label="Cargando operadores" />}
+          <div className="operator-grid mt-4">
+            {operators.map((operator) => (
+              <button
+                key={operator.id}
+                type="button"
+                className={`operator-tile${selectedOperator?.id === operator.id ? " operator-tile--selected" : ""}`}
+                style={{ "--op-color": operator.color } as CSSProperties}
+                onClick={() => setSelectedOperator(operator)}
+              >
+                {operator.name}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary btn-block mt-5"
+            disabled={!selectedOperator}
+            onClick={() => setStep(1)}
+          >
+            Continuar
+          </button>
+        </div>
+      )}
+
+      {step === 1 && (
+        <div className="ticket">
+          <h2>Número a recargar</h2>
+          <div className="field mt-4">
+            <label htmlFor="phone">Número celular</label>
+            <input
+              id="phone"
+              className={`input input--big${phoneInput && !phoneValid ? " input--invalid" : ""}`}
+              inputMode="numeric"
+              placeholder="300 123 4567"
+              value={formatPhoneInput(phoneInput)}
+              onChange={(event) => setPhoneInput(event.target.value)}
+            />
+            {phoneInput && !phoneValid && (
+              <span className="field-error">Escribe un celular colombiano válido: 10 dígitos y empieza en 3.</span>
+            )}
+          </div>
+          <div className="row">
+            <button type="button" className="btn btn-secondary" onClick={() => setStep(0)}>
+              Atrás
+            </button>
+            <button type="button" className="btn btn-primary" disabled={!phoneValid} onClick={() => setStep(2)}>
+              Continuar
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="ticket">
+          <h2>Elige el plan</h2>
+          <div className="plan-tabs mt-4">
+            <button
+              type="button"
+              className={`plan-tab${planKind === "recarga" ? " plan-tab--active" : ""}`}
+              aria-pressed={planKind === "recarga"}
+              onClick={() => setPlanKind("recarga")}
+            >
+              Recarga
+            </button>
+            <button
+              type="button"
+              className={`plan-tab${planKind === "paquete" ? " plan-tab--active" : ""}`}
+              aria-pressed={planKind === "paquete"}
+              onClick={() => setPlanKind("paquete")}
+            >
+              Paquete
+            </button>
+          </div>
+          {plansError && <ErrorNote message={plansError} />}
+          {!plansError && plans.length === 0 && <Spinner label="Cargando planes" />}
+          <div className="plan-list">
+            {visiblePlans.map((plan) => (
+              <button
+                key={plan.id}
+                type="button"
+                className={`plan-row${selectedPlan?.id === plan.id ? " plan-row--selected" : ""}`}
+                onClick={() => setSelectedPlan(plan)}
+              >
+                <span className="plan-row__main">
+                  <strong>{plan.kind === "recarga" ? "Recarga" : plan.name}</strong>
+                  <span className="muted">{planDetail(plan)}</span>
+                </span>
+                <span className="plan-row__price">
+                  <strong>{formatCOP(plan.amount_cop)}</strong>
+                  {plan.reference && <small className="reference-note">valor de referencia</small>}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="row mt-5">
+            <button type="button" className="btn btn-secondary" onClick={() => setStep(1)}>
+              Atrás
+            </button>
+            <button type="button" className="btn btn-primary" disabled={!selectedPlan} onClick={() => setStep(3)}>
+              Continuar
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && selectedOperator && selectedPlan && (
+        <div className="ticket">
+          <h2>Confirma y paga</h2>
+          <p className="mt-3">
+            {selectedOperator.name}, número {formatPhoneInput(phoneInput)}
+          </p>
+          <p>
+            {selectedPlan.name}: <Money amountCop={selectedPlan.amount_cop} reference={selectedPlan.reference} />
+          </p>
+          <div className="field mt-4">
+            <label htmlFor="customerName">Tu nombre (opcional)</label>
+            <input
+              id="customerName"
+              className="input"
+              value={customerName}
+              onChange={(event) => setCustomerName(event.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label>Cómo pagas</label>
+            <div className="row">
+              <button
+                type="button"
+                className={`btn ${paymentMethod === "store" ? "btn-primary" : "btn-secondary"}`}
+                aria-pressed={paymentMethod === "store"}
+                onClick={() => setPaymentMethod("store")}
+              >
+                En la tienda
+              </button>
+              <button
+                type="button"
+                className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
+                aria-pressed={paymentMethod === "online"}
+                onClick={() => setPaymentMethod("online")}
+              >
+                En línea
+              </button>
+            </div>
+          </div>
+          {submitError && <ErrorNote message={submitError} />}
+          <div className="row mt-5">
+            <button type="button" className="btn btn-secondary" onClick={() => setStep(2)} disabled={submitting}>
+              Atrás
+            </button>
+            <button type="button" className="btn btn-primary" disabled={submitting} onClick={handleSubmit}>
+              {submitting ? "Enviando" : paymentMethod === "store" ? "Confirmar recarga" : "Ir a pagar"}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
