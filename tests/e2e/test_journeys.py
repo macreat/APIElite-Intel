@@ -31,7 +31,8 @@ def test_topup_reaches_the_shop_and_the_operator_closes_it(page: Page):
     page.goto(f"{BASE_URL}/recargas")
     page.get_by_role("button", name="Claro").click()
     page.get_by_role("button", name="Continuar").click()
-    page.fill("#phone", "+57 300 123 4567")
+    # Typed key by key, the way a customer enters it, country code included.
+    page.locator("#phone").press_sequentially("+57 300 123 4567")
     expect(page.locator("#phone")).to_have_value("300 123 4567")
     page.get_by_role("button", name="Continuar").click()
     page.get_by_role("button", name="Paquete", exact=True).click()

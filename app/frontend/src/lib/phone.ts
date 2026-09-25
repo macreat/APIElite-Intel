@@ -3,15 +3,13 @@
  * stripping spaces, dashes and an optional +57 / 57 prefix (RF-REC-02).
  */
 
-export function stripPhoneNoise(input: string): string {
-  return input.replace(/[\s-]/g, "");
-}
-
+/**
+ * Colombian mobiles start with 3, so a leading "57" can only be the country
+ * code, even while it is still being typed one key at a time.
+ */
 export function normalizePhone(input: string): string {
-  let value = stripPhoneNoise(input);
-  if (value.startsWith("+57")) value = value.slice(3);
-  else if (value.startsWith("57") && value.length === 12) value = value.slice(2);
-  return value;
+  const digits = input.replace(/\D/g, "");
+  return digits.startsWith("57") ? digits.slice(2) : digits;
 }
 
 export function isValidColombianMobile(input: string): boolean {

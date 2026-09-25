@@ -6,7 +6,7 @@ describe("normalizePhone", () => {
     expect(normalizePhone("+57 300 123 4567")).toBe("3001234567");
   });
 
-  it("strips a bare 57 country code when the result is 10 digits", () => {
+  it("strips a bare 57 country code", () => {
     expect(normalizePhone("573001234567")).toBe("3001234567");
   });
 
@@ -36,6 +36,26 @@ describe("formatPhoneInput", () => {
 
   it("formats a partial number as typed", () => {
     expect(formatPhoneInput("300")).toBe("300");
+  });
+});
+
+describe("typing key by key", () => {
+  // The input re-renders its formatted value after every key, so the prefix
+  // must survive being seen one digit at a time.
+  function typeInto(keys: string): string {
+    return [...keys].reduce((shown, key) => formatPhoneInput(shown + key), "");
+  }
+
+  it("keeps a +57 number intact", () => {
+    expect(typeInto("+57 300 123 4567")).toBe("300 123 4567");
+  });
+
+  it("keeps a bare 57 prefix intact", () => {
+    expect(typeInto("573001234567")).toBe("300 123 4567");
+  });
+
+  it("types a plain number as usual", () => {
+    expect(typeInto("3109876543")).toBe("310 987 6543");
   });
 });
 
