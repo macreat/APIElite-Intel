@@ -15,13 +15,14 @@ import {
   type ServiceType,
   type TopupPayload,
 } from "./protocol.js";
-import { runTopupExecutor } from "./executors/topup.js";
+import { closeBrowser, runTopupExecutor } from "./executors/topup.js";
 import { runPrintExecutor } from "./executors/print.js";
 import { runCatalogExecutor } from "./executors/catalog.js";
 import { isTtyAvailable, promptOperatorDecision } from "./operator.js";
 
 export interface AgentExecutors {
-  topup: (config: AgentConfig, orderId: string, payload: TopupPayload, log: Logger) => Promise<void>;
+  /** Resolves with the prepared browser tab in desktop mode; the agent core does not need it. */
+  topup: (config: AgentConfig, orderId: string, payload: TopupPayload, log: Logger) => Promise<unknown>;
   print: (config: AgentConfig, orderId: string, payload: PrintPayload, log: Logger) => Promise<string[]>;
   catalog: (config: AgentConfig, orderId: string, payload: CatalogPayload, log: Logger) => Promise<string>;
 }
@@ -164,6 +165,11 @@ if (isRunningAsMain()) {
     process.exit(1);
   });
 
-  process.on("SIGINT", () => process.exit(0));
-  process.on("SIGTERM", () => process.exit(0));
+  const shutdown = () => {
+    closeBrowser()
+      .catch(() => undefined)
+      .finally(() => process.exit(0));
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
 }

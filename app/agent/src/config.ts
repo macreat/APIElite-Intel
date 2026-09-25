@@ -16,6 +16,10 @@ export interface AgentConfig {
   bimovilSelectors: BimovilSelectors;
   dataDir: string;
   agentVersion: string;
+  /** Run the Bimovil browser without a window (selector smoke tests). The operator's PC keeps it visible. */
+  browserHeadless: boolean;
+  /** Optional Chromium binary; defaults to the one Playwright installs. */
+  browserExecutablePath?: string;
 }
 
 const DEFAULT_SERVER_URL = "ws://localhost:3300/agent/ws";
@@ -56,5 +60,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AgentConfig {
     bimovilSelectors: parseSelectors(env.BIMOVIL_SELECTORS),
     dataDir: env.DATA_DIR || path.resolve(process.cwd(), "data"),
     agentVersion: AGENT_VERSION,
+    browserHeadless: env.AGENT_BROWSER_HEADLESS === "true",
+    browserExecutablePath: env.AGENT_BROWSER_PATH || undefined,
   };
 }

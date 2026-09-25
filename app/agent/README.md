@@ -96,3 +96,18 @@ Any `order.result` that could not be sent immediately is kept in a local outbox 
 - The device token is never written to logs.
 - Unsent results survive a restart: they are persisted to `DATA_DIR/outbox.json` with an atomic write (temp file plus rename) and are never silently dropped.
 - In `dry-run` mode (the container default) the agent never launches a browser. It still downloads and prepares files so the flow can be demonstrated end to end, and the operator closes orders from the admin console instead of a local prompt.
+
+## Bimovil smoke test
+
+SPEC §14 asks for a daily smoke test of the Bimovil flow, because any change to its HTML breaks the selectors.
+`test/bimovil.smoke.test.ts` runs the real desktop executor against a live form, fills two consecutive top-ups in their own tabs, checks every field, and fails if the form was ever submitted.
+
+```bash
+# Against the practice page of the running stack
+BIMOVIL_SMOKE_URL=http://localhost:3300/sandbox/bimovil npm test
+```
+
+On the shop PC, point `BIMOVIL_SMOKE_URL` at the real Bimovil form (with the operator's session open) and schedule it daily; a failure means `BIMOVIL_SELECTORS` needs updating before customers are affected.
+Without `BIMOVIL_SMOKE_URL` the test is skipped, so CI stays hermetic.
+
+The executor keeps one browser for the whole session and opens a tab per order: a persistent profile can only be opened once, and the operator keeps every pending top-up in view.

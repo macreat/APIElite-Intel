@@ -3,6 +3,43 @@ import path from "node:path";
 import type { AgentConfig } from "../config.js";
 import type { Logger } from "../logger.js";
 import type { TopupPayload } from "../protocol.js";
+import type { BrowserContext, Page } from "playwright";
+
+/**
+ * One browser for the whole agent session, one tab per order. A persistent
+ * profile can only be opened once, so launching per order would fail from the
+ * second top-up on. If the operator closes the window, the next order reopens it.
+ */
+let contextPromise: Promise<BrowserContext> | null = null;
+
+async function getContext(config: AgentConfig): Promise<BrowserContext> {
+  if (!contextPromise) {
+    contextPromise = (async () => {
+      const { chromium } = await import("playwright");
+      const profileDir = path.join(config.dataDir, "browser-profile");
+      await fs.mkdir(profileDir, { recursive: true });
+      const context = await chromium.launchPersistentContext(profileDir, {
+        headless: config.browserHeadless,
+        executablePath: config.browserExecutablePath,
+      });
+      context.on("close", () => {
+        contextPromise = null;
+      });
+      return context;
+    })().catch((err) => {
+      contextPromise = null;
+      throw err;
+    });
+  }
+  return contextPromise;
+}
+
+/** Closes the shared browser (agent shutdown and tests). */
+export async function closeBrowser(): Promise<void> {
+  const pending = contextPromise;
+  contextPromise = null;
+  if (pending) await (await pending).close();
+}
 
 /**
  * Top-up executor. In desktop mode it pre-fills the Bimovil form through a
@@ -16,7 +53,7 @@ export async function runTopupExecutor(
   orderId: string,
   payload: TopupPayload,
   log: Logger,
-): Promise<void> {
+): Promise<Page | void> {
   if (config.mode !== "desktop") {
     log.info(
       `[dry-run] would pre-fill Bimovil for order ${orderId}: operator=${payload.operator} ` +
@@ -26,7 +63,7 @@ export async function runTopupExecutor(
   }
 
   try {
-    await runDesktopTopup(config, orderId, payload, log);
+    return await runDesktopTopup(config, orderId, payload, log);
   } catch (err) {
     log.error(`Top-up automation failed for order ${orderId}: ${(err as Error).message}`);
     await fallbackToClipboard(payload, log);
@@ -38,13 +75,9 @@ async function runDesktopTopup(
   orderId: string,
   payload: TopupPayload,
   log: Logger,
-): Promise<void> {
-  const { chromium } = await import("playwright");
-  const profileDir = path.join(config.dataDir, "browser-profile");
-  await fs.mkdir(profileDir, { recursive: true });
-
-  const context = await chromium.launchPersistentContext(profileDir, { headless: false });
-  const page = context.pages()[0] ?? (await context.newPage());
+): Promise<Page> {
+  const context = await getContext(config);
+  const page = await context.newPage();
   await page.goto(config.bimovilUrl);
   await page.selectOption(config.bimovilSelectors.operator, payload.operator);
   await page.fill(config.bimovilSelectors.phone, payload.phone);
@@ -54,6 +87,8 @@ async function runDesktopTopup(
     `Bimovil pre-filled for order ${orderId} (operator=${payload.operator}, phone=${payload.phone}). ` +
       "The operator must review and submit manually; the agent never clicks confirm.",
   );
+  await page.bringToFront();
+  return page;
 }
 
 async function fallbackToClipboard(payload: TopupPayload, log: Logger): Promise<void> {

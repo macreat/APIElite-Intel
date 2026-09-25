@@ -11,9 +11,11 @@ export function Bimovil() {
   const [operator, setOperator] = useState("claro");
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSubmitted(true);
   }
 
   return (
@@ -55,8 +57,13 @@ export function Bimovil() {
               />
             </div>
             <button type="submit" className="btn btn-primary btn-block">
-              Simulación: aquí el operador confirmaría en Bimóvil.
+              Confirmar recarga
             </button>
+            {submitted && (
+              <p role="status" className="muted" data-testid="practice-submitted">
+                Simulación: aquí el operador habría confirmado la recarga en Bimóvil.
+              </p>
+            )}
           </form>
         </div>
       </div>
