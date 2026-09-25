@@ -1,0 +1,36 @@
+[project]
+name = "elite-commerce"
+version = "0.1.0"
+description = "Elite Intel commerce-core service: top-ups, printing, catalog, orders, payments, agent channel, admin console."
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # import sorting
+    "UP",  # pyupgrade
+    "B",   # bugbear
+    "C4",  # comprehensions
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# Calling Depends/Query in a default is the FastAPI idiom, not a mutable default.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+# Test fixtures set the environment before importing the app, on purpose.
+"tests/conftest.py" = ["E402", "I001"]
+"tests/*.py" = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
+testpaths = ["tests"]
+filterwarnings = [
+    "error::DeprecationWarning",
+    "error::pytest.PytestUnhandledThreadExceptionWarning",
+]
