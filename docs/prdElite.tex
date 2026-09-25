@@ -1,0 +1,708 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% Spanish hyphenation when texlive-lang-spanish is available; Spanish captions
+% always, so the document compiles identically on a bare TeX Live install.
+\IfFileExists{spanish.ldf}{\usepackage[spanish,es-noshorthands]{babel}}{}
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{parskip}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+
+% --- Colors: process inks, same system as demo.html ---
+\definecolor{elitekey}{HTML}{23264A}
+\definecolor{elitecyan}{HTML}{0093D0}
+\definecolor{elitemagenta}{HTML}{CF0A6E}
+\definecolor{eliteyellow}{HTML}{FFC400}
+\definecolor{eliterule}{HTML}{CBD2DA}
+\definecolor{elitemuted}{HTML}{5A6079}
+\definecolor{elitepaper}{HTML}{F3F5F7}
+\hypersetup{colorlinks=true, linkcolor=elitekey, urlcolor=elitecyan}
+
+% --- Header/Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{elitemuted}{PRD - Plataforma de comercio Elite Intel}}
+\fancyhead[R]{\small\textcolor{elitemuted}{Confidencial}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Section formatting ---
+\titleformat{\section}{\Large\bfseries\color{elitekey}}{\thesection.}{0.5em}{}[{\color{elitecyan}\titlerule[1pt]}]
+\titleformat{\subsection}{\large\bfseries\color{elitekey}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{elitekey}}{}{0em}{}
+\setlist{leftmargin=*, itemsep=2pt}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\emergencystretch}{3em}
+\newcommand{\breakslash}{\discretionary{/}{}{/}}
+
+\lstset{basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{elitepaper}, frame=single, rulecolor=\color{eliterule}, breaklines=true, columns=fullflexible, keepspaces=true, xleftmargin=4pt, xrightmargin=4pt, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1}
+
+% --- Custom commands ---
+\newcommand{\docversion}{v1.0}
+\newcommand{\docdate}{25 de septiembre de 2026}
+\newcommand{\fasecerovalor}{USD 1.400 a 1.900 (estimado)}
+\newcommand{\faseunovalor}{USD 4.800 a 6.500 (estimado)}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% ========================================
+% PORTADA
+% ========================================
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+\begin{tikzpicture}
+  \draw[elitekey, line width=1.2pt] (0,0) circle (0.55);
+  \draw[elitekey, line width=1.2pt] (-0.9,0) -- (0.9,0) (0,-0.9) -- (0,0.9);
+  \fill[elitekey] (0,0) circle (0.18);
+\end{tikzpicture}\\[1cm]
+{\Huge\bfseries\textcolor{elitekey}{PRD}\\[0.3cm]}
+{\Large\textcolor{elitemuted}{Product Requirements Document}\\[1.4cm]}
+{\LARGE\bfseries\textcolor{elitekey}{ELITE INTEL}}\\[0.4cm]
+{\Large Plataforma de comercio en línea con agente local}\\[0.2cm]
+{\large\textcolor{elitemuted}{Recargas, impresiones y papelería}}\\[1.6cm]
+{\color{elitecyan}\rule{0.33\textwidth}{3pt}}{\color{elitemagenta}\rule{0.33\textwidth}{3pt}}{\color{eliteyellow}\rule{0.33\textwidth}{3pt}}\\[1cm]
+
+\begin{minipage}{0.45\textwidth}
+\begin{flushleft}
+\textbf{\textcolor{elitecyan}{Cliente:}}\\
+Elite Intel\\
+Colombia\\[0.8cm]
+\textbf{\textcolor{elitecyan}{Versión del documento:}}\\
+\docversion\\
+\end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\begin{flushright}
+\textbf{\textcolor{elitecyan}{Proveedor:}}\\
+MACREAT - developer\\[0.8cm]
+\textbf{\textcolor{elitecyan}{Fecha:}}\\
+\docdate\\
+\end{flushright}
+\end{minipage}
+
+\vfill
+\begin{minipage}{0.8\textwidth}
+\centering
+\textcolor{elitemuted}{\textit{Este documento es confidencial y está destinado únicamente a las partes involucradas en el proyecto.}}
+\end{minipage}
+\vspace{0.6cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ========================================
+\section{Resumen Ejecutivo}
+
+Elite Intel es un negocio de papelería, impresiones y recargas en Colombia que ya administra sus ingresos, gastos e inventario con la aplicación de escritorio Elite Intel.
+Hoy los pedidos llegan por el mostrador y por WhatsApp, y el operador redigita cada dato: copia números en Bimóvil, descarga archivos del chat y configura el diálogo de impresión a mano.
+
+Este documento define una \textbf{plataforma de comercio en la nube} donde el cliente pide desde el celular y la orden llega al PC del negocio \textbf{ya preparada}: Bimóvil abierto con los datos precargados o el archivo abierto en el diálogo de impresión.
+Un \textbf{agente local} en ese PC recibe las órdenes por una conexión saliente y un operador las valida y confirma.
+El principio rector es \textbf{human-in-the-loop}: ninguna recarga ni impresión se ejecuta sin la confirmación de una persona.
+
+El MVP descrito aquí \textbf{ya está construido} en el repositorio \code{APIElite-Intel} siguiendo un proceso de desarrollo guiado por especificaciones (SDD): exploración, propuesta, especificaciones, diseño, tareas, implementación, verificación y archivo.
+La propuesta al cliente se presenta como una experiencia interactiva (\code{docs/demo.html}) en la que el visitante hace una recarga de punta a punta antes de explorar el resto.
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Campo} & \textbf{Detalle} \\
+\midrule
+Objeto & Tienda web de recargas, impresiones y papelería con agente en el PC del negocio \\
+Estado & MVP funcional con pruebas automáticas; listo para piloto en tienda \\
+Valor Fase 0 (piloto) & \fasecerovalor \\
+Valor Fase 1 (producción) & \faseunovalor \\
+Duración Fase 0 & 3 semanas, incluidas 2 de uso real \\
+Duración Fase 1 & 9 semanas \\
+Moneda & Dólares americanos (USD) \\
+Base documental & SPEC v0.1 (\code{docs/\allowbreak mds/\allowbreak spec.md}) y artefactos en \code{openspec/} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\noindent\textit{Los valores son estimaciones de referencia y se ajustan al resolver las preguntas abiertas (sección \ref{sec:preguntas}).}
+
+% ========================================
+\section{Contexto y Problema}
+
+\subsection{Situación actual}
+\begin{itemize}
+  \item El negocio opera desde un PC con varios portales web; las recargas se hacen en \textbf{Bimóvil}.
+  \item Los pedidos de impresión llegan por \textbf{WhatsApp}: el operador descarga, abre y configura cada archivo.
+  \item Al cierre del día cada venta se pasa manualmente al kardex para que Elite Intel la procese.
+  \item Elite Intel ya tiene la lista real de precios: 148 filas en \code{PRECIOS\_PRODUCTOS\_PAPELERIA.xlsx}, de las que salen 139 productos vendibles.
+\end{itemize}
+
+\subsection{Costo de no actuar}
+En una sola visita de un cliente que pide una recarga y dos impresiones, el operador hace seis tareas manuales en cinco aplicaciones distintas y redigita siete datos.
+Cada dato redigitado es una recarga al número equivocado o una impresión con las copias erradas, y cada venta que no llega al kardex es un reporte que no cuadra.
+
+\subsection{Interlocutores}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Actor} & \textbf{Rol} \\
+\midrule
+Cliente & Pide desde \code{elite.com}, con o sin cuenta \\
+Operador & Valida y ejecuta las órdenes desde el panel y el agente \\
+Administrador & Dueño: catálogo, planes, tarifas, usuarios y reportes \\
+Agente local & Servicio en el PC del negocio que prepara cada orden \\
+Proveedores & Bimóvil, pasarela de pago, WhatsApp Business \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Objetivos y Métricas de Éxito}
+
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\textbf{ID} & \textbf{Objetivo} & \textbf{Métrica} \\
+\midrule
+OBJ-1 & La orden llega al PC lista para ejecutar & Menos de 3 s de la confirmación al agente \\
+OBJ-2 & Cero datos redigitados por el operador & 0 campos escritos a mano por orden \\
+OBJ-3 & Recarga en pocos pasos desde el celular & 4 pasos o menos \\
+OBJ-4 & Ninguna orden perdida ni duplicada & 0 pérdidas con el PC apagado; 0 duplicados \\
+OBJ-5 & Ventas en línea visibles en Elite Intel & 100\% de órdenes cerradas sincronizadas \\
+OBJ-6 & Atención ágil & Alerta si una orden espera más de 10 min \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Alcance por Fases}
+
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\textbf{Fase} & \textbf{Entregable} & \textbf{Estado} \\
+\midrule
+0 & MVP: tienda, panel, agente, servicios, 139 productos reales; piloto en tienda & Construido \\
+1 & Producción: pasarela real, WhatsApp, agente como servicio de Windows, gateway Laravel, monitoreo & Siguiente \\
+2 & Planes automáticos vía API de distribuidor, envíos, microservicios separados & Según resultados \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Fuera de alcance}
+\begin{itemize}
+  \item Ejecución 100\% automática de recargas sin validación humana.
+  \item Envíos a domicilio.
+  \item Extracción de planes por \textit{scraping} de Bimóvil (depende de sus términos de uso).
+\end{itemize}
+
+% ========================================
+\section{Usuarios y Casos de Uso}
+
+\subsection{Cliente}
+\begin{itemize}
+  \item Recarga un celular eligiendo operador, número y plan, y paga en línea o en la tienda.
+  \item Sube archivos para imprimir, ve páginas contadas y precio antes de pagar, y recibe un código de retiro.
+  \item Arma un carrito de papelería para recoger en la tienda.
+  \item Sigue su pedido en tiempo real con un código de seguimiento.
+\end{itemize}
+
+\subsection{Operador}
+\begin{itemize}
+  \item Ve la cola de órdenes en vivo y el estado del agente.
+  \item Recibe cada orden preparada en el PC, la verifica y la marca completada, lista o fallida con motivo.
+\end{itemize}
+
+\subsection{Administrador}
+\begin{itemize}
+  \item Gestiona productos, planes de recarga, tarifas de impresión y dispositivos del agente.
+  \item Consulta el reporte diario de ventas, fallas y tiempos de atención.
+\end{itemize}
+
+% ========================================
+\section{Requerimientos Funcionales}
+
+Cada requerimiento conserva su identificador del SPEC v0.1 y tiene escenarios verificables en \code{openspec/changes/elite-commerce-mvp/specs/}.
+
+\subsection{Recargas (RF-REC)}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{ID} & \textbf{Requerimiento} \\
+\midrule
+RF-REC-01 & El cliente elige operador (Claro, Movistar, Tigo, WOM). \\
+RF-REC-02 & Número colombiano de 10 dígitos que empieza en 3; se acepta y normaliza el prefijo +57. \\
+RF-REC-03 & Planes desde un catálogo mantenido por el administrador, con marca de valor de referencia. \\
+RF-REC-04 & Pago en línea o en la tienda. \\
+RF-REC-05 & Al quedar pagable, la orden pasa a \code{PENDING\_OPERATOR} y se envía al agente. \\
+RF-REC-06 & El agente abre Bimóvil con la sesión del negocio y precarga los datos, sin confirmar. \\
+RF-REC-07 & Solo el operador marca \code{COMPLETED} o \code{FAILED} (con motivo obligatorio). \\
+RF-REC-08 & El cliente ve el resultado en el seguimiento web (WhatsApp y SMS en Fase 1). \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Impresiones (RF-IMP)}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{ID} & \textbf{Requerimiento} \\
+\midrule
+RF-IMP-01 & Subida de PDF, DOCX, JPG y PNG hasta 25 MB, validados por contenido real y no por extensión. \\
+RF-IMP-02 & Por archivo: copias, rango de páginas, color, carta u oficio, una o doble cara. \\
+RF-IMP-03 & Conteo de páginas de PDF y cotización en vivo con tarifas administrables. \\
+RF-IMP-04 & Código de retiro de 4 dígitos. \\
+RF-IMP-05 & El agente descarga con URL firmada, convierte DOCX a PDF y abre el diálogo de impresión. \\
+RF-IMP-06 & El operador valida e imprime; la entrega exige el código de retiro. \\
+RF-IMP-07 & Borrado automático de archivos a los 7 días (configurable). \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Catálogo (RF-CAT)}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{ID} & \textbf{Requerimiento} \\
+\midrule
+RF-CAT-01 & Listado con categorías, búsqueda sin tildes ni mayúsculas, filtro de disponibilidad y paginación. \\
+RF-CAT-02 & Ficha con precio, existencias y descripción. \\
+RF-CAT-03 & Carrito y pedido con pago en línea o en tienda. \\
+RF-CAT-04 & Pedido para recoger con código y aviso al operador. \\
+RF-CAT-05 & Descuento atómico de inventario al confirmar y alerta de inventario bajo. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Plataforma y administración (RF-ADM)}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{ID} & \textbf{Requerimiento} \\
+\midrule
+RF-ADM-01 & Clientes con teléfono y código OTP; compra como invitado permitida. Personal con correo y contraseña. \\
+RF-ADM-02 & Cola de órdenes en tiempo real por WebSocket, filtrable por servicio y estado. \\
+RF-ADM-03 & Gestión de productos, categorías, planes y tarifas; desactivar no borra historial. \\
+RF-ADM-04 & Estado del agente: en línea o no, y último latido. \\
+RF-ADM-05 & Reporte diario: ventas por servicio, fallas con motivo y mediana de atención. \\
+RF-ADM-06 & Historial de pedidos del cliente. \\
+RF-ADM-07 & Roles \code{customer}, \code{operator} y \code{admin}. \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Requerimientos No Funcionales}
+
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{ID} & \textbf{Categoría} & \textbf{Requerimiento y cómo se cumple} \\
+\midrule
+RNF-01 & Disponibilidad & 99\% mensual; con el agente fuera de línea las órdenes esperan en la nube y se reenvían en orden. \\
+RNF-02 & Latencia & Menos de 3 s de la confirmación al agente (envío inmediato por WebSocket). \\
+RNF-03 & Seguridad & HTTPS; JWT de 15 minutos con refresco; token de dispositivo revocable guardado con hash. \\
+RNF-04 & Seguridad & El PC no expone puertos: el agente abre la conexión saliente. \\
+RNF-05 & Privacidad & Archivos con retención de 7 días; Ley 1581 de 2012. \\
+RNF-06 & Credenciales & Las credenciales de Bimóvil nunca salen del PC ni se guardan en la nube. \\
+RNF-07 & Idempotencia & \code{Idempotency-Key} obligatoria; el agente ignora entregas repetidas. \\
+RNF-08 & Auditoría & Registro inmutable de cada cambio de estado: actor, origen y hora. \\
+RNF-09 & Escalabilidad & Un módulo por servicio con tablas y eventos propios, separable en contenedores. \\
+RNF-10 & Usabilidad & Diseño para celular primero; recarga en 4 pasos o menos. \\
+RNF-11 & Observabilidad & Salud del servicio, latido del agente y alertas de cola. \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Arquitectura}
+
+\subsection{Principio rector}
+Tres lugares y una sola dirección de conexión: el celular del cliente, la nube y el PC del negocio.
+La nube nunca entra al PC; el agente sale hacia la nube, recibe órdenes y se las entrega a una persona.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=elitekey, line width=0.8pt, fill=white, minimum height=0.9cm, text width=2.9cm, align=center, font=\small},
+  zone/.style={draw=eliterule, dashed, rounded corners=3pt, inner sep=8pt},
+  arr/.style={-{Stealth[length=2.2mm]}, elitekey, line width=0.7pt},
+  wss/.style={-{Stealth[length=2.2mm]}, elitecyan, line width=1.3pt, dashed},
+  node distance=0.55cm and 0.9cm]
+  \node[box] (spa) {Tienda web\\\scriptsize React, celular};
+  \node[box, below=of spa] (adm) {Panel\\\scriptsize cola en vivo};
+  \node[box, right=1.4cm of spa] (edge) {Entrada nginx\\\scriptsize TLS, proxy};
+  \node[box, below=of edge, minimum height=1.6cm] (core) {commerce (FastAPI)\\\scriptsize auth, órdenes, recargas, impresiones, catálogo, pagos, avisos, agente};
+  \node[box, below=of core] (db) {PostgreSQL\\\scriptsize órdenes y auditoría};
+  \node[box, right=2.3cm of core] (agent) {Agente Elite\\\scriptsize Node.js + Playwright};
+  \node[box, below=of agent] (bim) {Bimóvil};
+  \node[box, below=of bim] (prn) {Impresora};
+  \begin{scope}[on background layer]
+    \node[zone, fit=(spa)(adm), label={[font=\scriptsize\color{elitemuted}]above:Cliente}] {};
+    \node[zone, fit=(edge)(core)(db), label={[font=\scriptsize\color{elitemuted}]above:Nube}] {};
+    \node[zone, fit=(agent)(bim)(prn), label={[font=\scriptsize\color{elitemuted}]above:PC del negocio}] {};
+  \end{scope}
+  \draw[arr] (spa) -- (edge);
+  \draw[arr] (adm.east) -| ([xshift=-0.35cm]edge.south west) |- (edge.west);
+  \draw[arr] (edge) -- (core);
+  \draw[arr] (core) -- (db);
+  \draw[wss] (agent) -- node[above, font=\scriptsize, text=elitecyan] {WSS saliente} (core);
+  \draw[arr] (agent) -- (bim);
+  \draw[arr] (bim) -- (prn);
+\end{tikzpicture}
+\caption{Arquitectura lógica del MVP. La línea punteada es la única conexión con el negocio y la inicia el PC.}
+\end{figure}
+
+\subsection{Decisiones de arquitectura}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{ADR} & \textbf{Decisión} & \textbf{Razón} \\
+\midrule
+1 & Monolito modular \code{commerce} con un módulo por servicio del SPEC & Los riesgos reales son el canal del agente y la idempotencia, no la escala; un despliegue cabe en el presupuesto de una tienda \\
+2 & nginx como entrada; Laravel 12 + Reverb en Fase 1 & El protocolo WebSocket está documentado para que Reverb lo asuma sin cambiar el agente \\
+3 & Bus de eventos en proceso con los nombres del SPEC & Pasar a Redis Streams cambia el transporte, no los contratos \\
+4 & SQLAlchemy asíncrono & HTTP y WebSockets comparten un solo ciclo de eventos \\
+5 & Archivos en volumen con URLs HMAC que expiran & Interfaz de almacenamiento lista para MinIO o S3 \\
+6 & Pasarela intercambiable, \textit{sandbox} en el MVP & Wompi o Mercado Pago se conectan por configuración \\
+7 & Planes administrados con marca de referencia & El \textit{scraping} de Bimóvil es frágil y depende de sus términos \\
+8 & Conector por eventos a Elite Intel, apagado por defecto & No toca datos existentes hasta que el dueño lo active \\
+9 & El agente nunca envía formularios del proveedor & Principio human-in-the-loop \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Máquina de estados de una orden}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=elitekey, rounded corners=8pt, line width=0.7pt, fill=white, font=\scriptsize\ttfamily, minimum height=0.6cm, inner xsep=5pt},
+  ok/.style={st, fill=elitecyan!18},
+  bad/.style={st, fill=elitemagenta!14},
+  arr/.style={-{Stealth[length=1.8mm]}, elitekey, line width=0.6pt},
+  node distance=0.45cm and 0.5cm]
+  \node[st] (c) at (0,0) {CREATED};
+  \node[st] (ap) at (3.3,0) {AWAITING\_PAYMENT};
+  \node[st, fill=eliteyellow!45] (po) at (7.6,0) {PENDING\_OPERATOR};
+  \node[bad] (ca) at (3.3,-1.5) {CANCELLED};
+  \node[st] (ip) at (7.6,-1.5) {IN\_PROGRESS};
+  \node[bad] (fa) at (4.2,-3) {FAILED};
+  \node[ok] (co) at (7.6,-3) {COMPLETED};
+  \node[ok] (rp) at (11.2,-3) {READY\_FOR\_PICKUP};
+  \node[bad] (re) at (4.2,-4.4) {REFUNDED};
+  \node[ok] (de) at (11.2,-4.4) {DELIVERED};
+  \draw[arr] (c) -- (ap);
+  \draw[arr] (ap) -- node[above, font=\tiny] {pago} (po);
+  \draw[arr] (ap) -- node[left, font=\tiny] {expira} (ca);
+  \draw[arr] (po) -- node[right, font=\tiny] {ack del agente} (ip);
+  \draw[arr] (ip) -- node[left, font=\tiny] {recarga} (co);
+  \draw[arr] (ip) -- node[right, font=\tiny] {impresión, papelería} (rp);
+  \draw[arr] (rp) -- node[right, font=\tiny] {con código} (de);
+  \draw[arr] (ip) -- node[above, font=\tiny] {motivo} (fa);
+  \draw[arr] (fa) -- (re);
+\end{tikzpicture}
+\caption{Transiciones permitidas. Cualquier otra responde HTTP 409 \code{invalid\_transition}.}
+\end{figure}
+
+% ========================================
+\section{Flujos Principales}
+
+\subsection{Recarga pagada en la tienda}
+\begin{enumerate}
+  \item El cliente elige operador, número y plan, y toca ``Pagar en la tienda''.
+  \item La web envía \code{POST /api/v1/topups} con \code{Idempotency-Key}.\\ La orden pasa a \code{PENDING\_OPERATOR}.
+  \item La nube envía \code{order.dispatch} al agente; el agente responde \code{order.ack} y la orden pasa a \code{IN\_PROGRESS}.
+  \item El agente abre Bimóvil con la sesión del negocio y precarga operador, número y valor. No confirma.
+  \item El operador verifica, ejecuta en Bimóvil y marca el resultado en el panel o en el agente.
+  \item El seguimiento del cliente muestra ``Recarga exitosa''; el conector registra el ingreso en Elite Intel.
+\end{enumerate}
+
+\subsection{Impresión}
+\begin{enumerate}
+  \item El cliente pide una URL firmada, sube el archivo y el servicio valida el tipo real y cuenta páginas.
+  \item La cotización en vivo aplica copias, rango, color, tamaño y doble cara.
+  \item Al crear la orden recibe un código de retiro; el agente descarga el archivo con una URL que vence en 5 minutos.
+  \item El agente convierte DOCX a PDF si hace falta y abre el diálogo de impresión configurado.
+  \item El operador imprime y marca ``Lista para recoger''; la entrega exige el código.
+\end{enumerate}
+
+% ========================================
+\section{Especificación de la API}
+
+Base: \code{https://api.elite.com/api/v1}. Errores con el formato \code{\{"error": \{"code", "message", "field"\}\}}. Valores en pesos enteros (COP).
+
+{\small\begin{longtable}{p{1.4cm}p{5.6cm}p{1.8cm}p{4.6cm}}
+\toprule
+\textbf{Método} & \textbf{Ruta} & \textbf{Rol} & \textbf{Descripción} \\
+\midrule
+\endhead
+POST & \code{/auth/otp}, \code{/auth/verify} & público & OTP por teléfono y JWT \\
+POST & \code{/auth/login}, \code{/auth/refresh} & público & Acceso del personal \\
+GET & \code{/topups/operators} & público & Operadores activos \\
+GET & \code{/topups/operators/\{id\}/plans} & público & Planes por operador \\
+POST & \code{/topups} & cliente & Crear recarga (idempotente) \\
+POST & \code{/print-jobs/uploads} & cliente & URL firmada de subida \\
+PUT & \code{/print-jobs/uploads/\{id\}} & firmado & Subir archivo; devuelve páginas \\
+POST & \code{/print-jobs/quote} & cliente & Cotizar \\
+POST & \code{/print-jobs} & cliente & Crear impresión con código de retiro \\
+GET & \code{/products}, \code{/products/\{id\}}, \code{/categories} & público & Catálogo \\
+POST & \code{/cart/checkout} & cliente & Pedido de papelería \\
+GET & \code{/orders/track/\{codigo\}} & público & Seguimiento con datos enmascarados \\
+GET & \code{/orders/me}, \code{/orders/\{id\}} & cliente & Historial y detalle \\
+POST & \code{/payments/webhook} & pasarela & Confirmación con firma HMAC \\
+GET & \code{/admin/orders} & operador & Cola de órdenes \\
+PATCH & \code{/admin/orders/\{id\}} & operador & Cambiar estado \\
+GET & \code{/admin/agent} & operador & Estado del agente \\
+CRUD & \code{/admin/products}, \code{/admin/plans}, \code{/admin/print-rates} & admin & Gestión \\
+POST & \code{/admin/agent-devices} & admin & Emitir o revocar tokens del agente \\
+GET & \code{/admin/reports/daily} & admin & Reporte diario \\
+WSS & \code{/agent/ws} & agente & Canal de órdenes \\
+WSS & \code{/admin/ws} & operador & Eventos del panel \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Ejemplo: crear recarga}
+\begin{lstlisting}
+POST /api/v1/topups
+Authorization: Bearer <jwt>
+Idempotency-Key: 7f3c-a91e
+
+{ "operator": "claro", "phone": "3001234567",
+  "plan_id": "claro-paq-7d-5gb", "payment_method": "store" }
+
+201 { "order_id": "ord_01J9...", "status": "PENDING_OPERATOR",
+      "amount": 15000, "currency": "COP", "tracking_code": "K7M4QX" }
+\end{lstlisting}
+
+\subsection{Protocolo del agente}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Mensaje} & \textbf{Sentido} & \textbf{Contenido} \\
+\midrule
+\code{hello} & agente a nube & token de dispositivo y versión \\
+\code{welcome} & nube a agente & id del dispositivo, latido cada 15 s \\
+\code{order.dispatch} & nube a agente & orden, servicio, datos, llave de idempotencia \\
+\code{order.ack} & agente a nube & recibida; la orden pasa a \code{IN\_PROGRESS} \\
+\code{heartbeat} & agente a nube & cada 15 s; fuera de línea tras 45 s \\
+\code{order.result} & agente a nube & decisión del operador con \code{operator\_confirmed: true} \\
+\code{order.result.accepted} & nube a agente & el agente borra el resultado de su bandeja local \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Modelo de Datos}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Entidad} & \textbf{Campos principales} \\
+\midrule
+\code{orders} & id, servicio, estado, monto, método de pago, llave de idempotencia, código de seguimiento, código de retiro, cliente \\
+\code{order\_events} & estado anterior y nuevo, tipo y id del actor, origen, motivo, hora (solo inserción) \\
+\code{topup\_details} & operador, plan, teléfono \\
+\code{print\_uploads}, \code{print\_files} & archivo, tipo, páginas, copias, rango, color, tamaño, doble cara, subtotal, fecha de purga \\
+\code{products}, \code{categories} & SKU, nombre, precio, existencias, umbral de inventario bajo, activo \\
+\code{operators}, \code{plans}, \code{print\_rates} & catálogo administrable con marca de referencia \\
+\code{payments}, \code{webhook\_events} & pasarela, estado, eventos ya procesados \\
+\code{agent\_devices} & nombre, hash del token, revocado, último latido \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Agente Local}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Aspecto} & \textbf{Detalle} \\
+\midrule
+Runtime & Node.js 20 y TypeScript; servicio de Windows con NSSM \\
+Conexión & WebSocket saliente, latido cada 15 s, reconexión con espera exponencial de 1 a 30 s \\
+Recargas & Playwright con perfil persistente del navegador; precarga operador, número y valor; nunca confirma \\
+Plan B & Si el formulario cambió, copia los datos al portapapeles y avisa al operador \\
+Impresiones & Descarga firmada, conversión con LibreOffice, diálogo de impresión con SumatraPDF \\
+Resiliencia & Llaves procesadas y bandeja de resultados en disco con escritura atómica \\
+Modo de prueba & \code{dry-run}: prepara archivos y registra lo que haría, sin abrir el navegador \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\noindent\textbf{Riesgo principal:} la automatización depende del HTML de Bimóvil. Se mitiga con selectores configurables, prueba de humo diaria, el plan B del portapapeles y, si existe, la API de distribuidor.
+
+% ========================================
+\section{Integración con Elite Intel}
+
+Cada orden \code{COMPLETED} o \code{DELIVERED} se envía a la API existente de Elite Intel (\code{POST /api/v1/transactions}) como ingreso:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Servicio} & \textbf{Categoría en Elite Intel} \\
+\midrule
+Recargas & Otros (configurable) \\
+Impresiones & Impresiones \\
+Papelería & Papelería \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.2cm}
+El envío corre en segundo plano con reintentos; si Elite Intel está apagado, la venta no se detiene.
+La nota de cada transacción incluye el número de orden para conciliar.
+
+% ========================================
+\section{Seguridad}
+\begin{itemize}
+  \item TLS en todo el tráfico; nginx como única entrada pública.
+  \item Contraseñas con bcrypt, JWT de corta vida y roles verificados en cada ruta.
+  \item Validación de archivos por contenido, tamaño máximo de 25 MB y URLs firmadas con expiración.
+  \item Webhooks de pago con firma HMAC-SHA256 y eventos deduplicados.
+  \item Tokens del agente guardados con hash y revocables desde el panel.
+  \item Credenciales de Bimóvil solo en el PC del negocio.
+  \item Secretos en variables de entorno, nunca en el repositorio.
+  \item Respaldos diarios cifrados de PostgreSQL (Fase 1).
+\end{itemize}
+
+% ========================================
+\section{Infraestructura y Despliegue}
+
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Servicio} & \textbf{Puerto local} & \textbf{Descripción} \\
+\midrule
+\code{frontend} & 3300 & nginx: tienda, panel y proxy de \code{/api} y WebSockets \\
+\code{commerce} & 9302 & FastAPI con todos los módulos \\
+\code{postgres} & 5732 & PostgreSQL 16 \\
+\code{agent} & - & Perfil opcional en modo \code{dry-run}; en producción corre en el PC \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\noindent\code{docker compose up -d} levanta el sistema completo con datos semilla.
+En producción: VPS con Docker Compose, TLS con Let's Encrypt, CI/CD en GitHub Actions, entornos de desarrollo, staging y producción.
+
+% ========================================
+\section{Estrategia de Pruebas}
+
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Capa} & \textbf{Herramienta} & \textbf{Cubre} \\
+\midrule
+Unitarias & Pytest, Vitest & máquina de estados, teléfonos, rangos de páginas, precios, firmas, espera exponencial \\
+Integración & Pytest + cliente WebSocket & cada escenario de las especificaciones, incluida la reentrega al agente \\
+Punta a punta & Playwright & recarga, impresión y papelería contra el sistema en Docker \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Entregables y Cronograma}
+
+\subsection{Ya entregado con este documento}
+\begin{itemize}
+  \item Repositorio con servicios, tienda, panel, agente y Docker Compose.
+  \item Especificaciones, diseño y tareas en \code{openspec/}.
+  \item Presentación interactiva \code{docs/demo.html} y este PRD.
+\end{itemize}
+
+\subsection{Cronograma}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Semana} & \textbf{Fase} & \textbf{Hito} \\
+\midrule
+1 & 0 & Instalación en la nube y en el PC; carga de planes y tarifas reales \\
+2--3 & 0 & Piloto con clientes reales y medición \\
+4--6 & 1 & Pasarela de pago, WhatsApp, gateway Laravel \\
+7--9 & 1 & Agente como servicio de Windows con bandeja, monitoreo y alertas \\
+10--11 & 1 & Pruebas de punta a punta, respaldos y manual del operador \\
+12 & 1 & Salida a producción y capacitación \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Términos Económicos}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Concepto} & \textbf{Detalle} \\
+\midrule
+Fase 0 - Piloto & \fasecerovalor \\
+Fase 1 - Producción & \faseunovalor \\
+Fase 2 & Se cotiza tras medir la Fase 1 \\
+Mantenimiento & USD 90 a 150 mensuales, incluye vigilancia de cambios en Bimóvil \\
+Servidor (VPS) & USD 12 a 30 mensuales, a cargo del cliente \\
+WhatsApp Business & Costo por mensaje según Meta, a cargo del cliente \\
+Forma de pago & 50\% al inicio de cada fase, 50\% contra entrega \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Criterios de Aceptación}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{ID} & \textbf{Criterio} \\
+\midrule
+CA-01 & \code{docker compose up} levanta el sistema completo sin pasos manuales \\
+CA-02 & Una recarga hecha desde un celular aparece en el agente en menos de 3 s \\
+CA-03 & Con el agente apagado, las órdenes se entregan una sola vez y en orden al reconectar \\
+CA-04 & Ninguna orden llega a completada sin una acción del operador \\
+CA-05 & Un PDF muestra páginas contadas y precio antes de pagar \\
+CA-06 & Un pedido de papelería descuenta inventario y genera alerta de inventario bajo \\
+CA-07 & El catálogo muestra los 139 productos reales con su precio de mostrador \\
+CA-08 & Todo valor de referencia está marcado como tal \\
+CA-09 & La tienda funciona en un celular de 390 px sin desplazamiento horizontal \\
+CA-10 & Las suites de pruebas pasan en el pipeline sin advertencias \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Riesgos y Supuestos}
+
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Riesgo} & \textbf{Impacto} & \textbf{Mitigación} \\
+\midrule
+Cambios en el HTML de Bimóvil & Alto: la precarga falla & Selectores configurables, prueba diaria, plan B del portapapeles \\
+Términos de uso de Bimóvil & Alto & Solo se precarga con la sesión del operador; preferir API de distribuidor \\
+PC del negocio apagado & Medio & Cola en la nube y reentrega ordenada \\
+Planes desactualizados & Medio & Panel de planes y marca de referencia \\
+Costo de WhatsApp & Bajo & Avisos web en el piloto; WhatsApp medido en Fase 1 \\
+Adopción del cliente & Medio & Piloto de dos semanas y código de seguimiento en el mostrador \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Preguntas Abiertas}
+\label{sec:preguntas}
+
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Pregunta} & \textbf{Por qué importa} \\
+\midrule
+\textbf{La lista real de planes por operador} & Reemplaza los valores de referencia \\
+\textbf{Las tarifas de impresión} & Define el precio que ve el cliente \\
+¿Bimóvil ofrece API o acuerdo de distribuidor? & Reemplaza la precarga por algo estable \\
+¿Wompi o Mercado Pago? & Condiciona la Fase 1 \\
+¿Cuántos días guardar los archivos? & Dato de privacidad; proponemos 7 \\
+¿Quién opera el panel y en qué horario? & Usuarios, alertas y tiempos de atención \\
+Dominio definitivo & \code{elite.com} es un marcador de posición \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Firmas}
+
+\vspace{1.5cm}
+\begin{minipage}{0.45\textwidth}
+\centering
+\rule{\textwidth}{0.5pt}\\[0.2cm]
+\textbf{Por Elite Intel}\\
+Nombre y cédula\\
+Fecha:
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\centering
+\rule{\textwidth}{0.5pt}\\[0.2cm]
+\textbf{Por MACREAT}\\
+Nombre y cédula\\
+Fecha:
+\end{minipage}
+
+\end{document}
