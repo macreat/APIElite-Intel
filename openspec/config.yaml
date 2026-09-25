@@ -1,0 +1,51 @@
+schema: spec-driven
+
+context: |
+  Project: Elite Intel Commerce Platform (APIElite-Intel).
+  Business: neighborhood stationery, printing and mobile top-up store in Colombia, already running the Elite Intel desktop BI app.
+  Source requirements: docs/mds/spec.md (SPEC v0.1, Spanish).
+  Stack (MVP): React 19 + TypeScript + Vite frontend, FastAPI (Python 3.12) commerce-core service, PostgreSQL 16, Node.js 20 + TypeScript local agent, nginx edge, Docker Compose.
+  Architecture: modular monolith with one module per spec microservice (auth, orders, topups, print, catalog, payments, notifications, agent), in-process event bus using the spec event names.
+  Testing: Pytest (backend), Vitest (frontend, agent), Playwright E2E against the compose stack.
+  Style: English technical artifacts; Spanish (Colombia) customer-facing copy.
+
+strict_tdd: false
+
+testing:
+  test_runner: "cd app/microservices/commerce && pytest; cd app/frontend && npm test; cd app/agent && npm test"
+  frameworks: "Pytest, Vitest, Playwright"
+  unit: true
+  integration: true
+  e2e: true
+  coverage: false
+  linter: "cd app/microservices/commerce && ruff check .; cd app/frontend && npm run lint"
+  type_checker: "cd app/frontend && npm run typecheck; cd app/agent && npm run typecheck"
+  formatter: "ruff format"
+
+rules:
+  proposal:
+    - State the user-visible impact for customer, operator and admin.
+    - Keep the human-in-the-loop principle explicit for every automated action.
+    - Include a rollback plan.
+  specs:
+    - Use Given/When/Then scenarios.
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY).
+    - Trace every requirement to its SPEC v0.1 identifier (RF-*, RNF-*).
+  design:
+    - Document architecture decisions with rationale and the SPEC v0.1 decision they resolve.
+    - Include sequence diagrams for cross-boundary flows (web, cloud, local agent).
+  tasks:
+    - Group by phase, use hierarchical numbering.
+    - Keep tasks independently verifiable.
+  apply:
+    tdd: false
+    guidelines:
+      - Credentials of Bimovil never leave the business PC.
+      - The agent never clicks a final confirm button on a provider portal.
+    test_command: "cd app/microservices/commerce && pytest"
+  verify:
+    test_command: "cd app/microservices/commerce && pytest; cd app/agent && npm test; cd app/frontend && npm test"
+    build_command: "docker compose build"
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas.

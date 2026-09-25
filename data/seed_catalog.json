@@ -1,0 +1,1004 @@
+{
+ "source": "PRECIOS_PRODUCTOS_PAPELERIA.xlsx (Elite Intel), columna VALOR / LOCAL",
+ "categories": [
+  {
+   "slug": "escritura",
+   "name": "Escritura"
+  },
+  {
+   "slug": "correccion-y-borrado",
+   "name": "Corrección y borrado"
+  },
+  {
+   "slug": "cuadernos-y-papel",
+   "name": "Cuadernos y papel"
+  },
+  {
+   "slug": "adhesivos-y-corte",
+   "name": "Adhesivos y corte"
+  },
+  {
+   "slug": "oficina",
+   "name": "Oficina"
+  },
+  {
+   "slug": "formatos-comerciales",
+   "name": "Formatos comerciales"
+  }
+ ],
+ "products": [
+  {
+   "sku": "almohadilla-dactilar-dacty",
+   "name": "Almohadilla Dactilar Dacty",
+   "category": "oficina",
+   "price_cop": 4500,
+   "stock": 3
+  },
+  {
+   "sku": "boligrafo-ball-point",
+   "name": "Boligrafo Ball Point",
+   "category": "escritura",
+   "price_cop": 1000,
+   "stock": 4
+  },
+  {
+   "sku": "boligrafo-doricolor-retractil-rojo-x24",
+   "name": "Boligrafo Doricolor Retractil Rojo X24",
+   "category": "escritura",
+   "price_cop": 1300,
+   "stock": 1
+  },
+  {
+   "sku": "boligrafo-eterna-retractil-negrox12",
+   "name": "Boligrafo Eterna Retractil Negrox12",
+   "category": "escritura",
+   "price_cop": 1300,
+   "stock": null
+  },
+  {
+   "sku": "boligrafo-ofice-retractil-negro",
+   "name": "Boligrafo Ofice Retractil Negro",
+   "category": "escritura",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "boligrfro-offi-p-f-negro",
+   "name": "Boligrfro Offi P.F Negro",
+   "category": "escritura",
+   "price_cop": 1300,
+   "stock": null
+  },
+  {
+   "sku": "boligrafocolores-hang-stick",
+   "name": "Boligrafocolores Hang Stick",
+   "category": "escritura",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "boligrafo-de-colores-offi",
+   "name": "Boligrafo De Colores Offi",
+   "category": "escritura",
+   "price_cop": 1300,
+   "stock": null
+  },
+  {
+   "sku": "boligrafo-negro-kilometrico",
+   "name": "Boligrafo Negro Kilometrico",
+   "category": "escritura",
+   "price_cop": 1300,
+   "stock": null
+  },
+  {
+   "sku": "boligrafo-faber-job-negro",
+   "name": "Boligrafo Faber Job Negro",
+   "category": "escritura",
+   "price_cop": 1300,
+   "stock": null
+  },
+  {
+   "sku": "boligafro-offi-colores",
+   "name": "Boligafro Offi Colores",
+   "category": "escritura",
+   "price_cop": 1300,
+   "stock": 2
+  },
+  {
+   "sku": "borrador-pelikan-miga",
+   "name": "Borrador Pelikan Miga",
+   "category": "correccion-y-borrado",
+   "price_cop": 2000,
+   "stock": null
+  },
+  {
+   "sku": "borrador-pelikan-nata",
+   "name": "Borrador Pelikan Nata",
+   "category": "correccion-y-borrado",
+   "price_cop": 1300,
+   "stock": null
+  },
+  {
+   "sku": "block-arcoiris-carta",
+   "name": "Block Arcoiris Carta",
+   "category": "cuadernos-y-papel",
+   "price_cop": 4000,
+   "stock": null
+  },
+  {
+   "sku": "block-calco-x-50-hojas",
+   "name": "Block Calco X 50 Hojas",
+   "category": "cuadernos-y-papel",
+   "price_cop": 400,
+   "stock": null
+  },
+  {
+   "sku": "calculadora-offiesco-oe-955-bolsillo",
+   "name": "Calculadora Offiesco / Oe-955 (Bolsillo)",
+   "category": "oficina",
+   "price_cop": 10000,
+   "stock": 3
+  },
+  {
+   "sku": "calculadora-offiesco-oe-970-med",
+   "name": "Calculadora Offiesco/ Oe-970 Med",
+   "category": "oficina",
+   "price_cop": 19000,
+   "stock": null
+  },
+  {
+   "sku": "caja-scribe-x-10-resmas-scribe",
+   "name": "Caja Scribe X 10 Resmas (Scribe)",
+   "category": "cuadernos-y-papel",
+   "price_cop": 20000,
+   "stock": 4
+  },
+  {
+   "sku": "cuaderno-master-cuadros-100h",
+   "name": "Cuaderno Master Cuadros (100H)",
+   "category": "cuadernos-y-papel",
+   "price_cop": 5000,
+   "stock": null
+  },
+  {
+   "sku": "cuaderno-q-nota-lineas",
+   "name": "Cuaderno Q Nota Lineas",
+   "category": "cuadernos-y-papel",
+   "price_cop": 3500,
+   "stock": null
+  },
+  {
+   "sku": "cuaderno-q-nota-cuadros",
+   "name": "Cuaderno Q Nota Cuadros",
+   "category": "cuadernos-y-papel",
+   "price_cop": 4000,
+   "stock": null
+  },
+  {
+   "sku": "cuadreno-scribe-x-100-hojas",
+   "name": "Cuadreno Scribe X 100 Hojas",
+   "category": "cuadernos-y-papel",
+   "price_cop": 7500,
+   "stock": null
+  },
+  {
+   "sku": "cuenta-de-cobro-mini-164-80",
+   "name": "Cuenta De Cobro Mini (164-80)",
+   "category": "formatos-comerciales",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "cuenta-de-cobro-marden-1-32",
+   "name": "Cuenta De Cobro Marden 1/32",
+   "category": "formatos-comerciales",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "cuenta-de-cobro-autocopiante",
+   "name": "Cuenta De Cobro Autocopiante",
+   "category": "formatos-comerciales",
+   "price_cop": 3200,
+   "stock": 44
+  },
+  {
+   "sku": "cosedora-mimiofiesco",
+   "name": "Cosedora Mimiofiesco",
+   "category": "oficina",
+   "price_cop": 6000,
+   "stock": null
+  },
+  {
+   "sku": "caratula-empastar-carta-humo",
+   "name": "Caratula Empastar Carta /Humo",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1400,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-broche-grafi-oficio",
+   "name": "Carpeta Broche Grafi/Oficio",
+   "category": "cuadernos-y-papel",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-broche-oficio",
+   "name": "Carpeta Broche Oficio",
+   "category": "cuadernos-y-papel",
+   "price_cop": 3500,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-broche-carta",
+   "name": "Carpeta Broche Carta",
+   "category": "cuadernos-y-papel",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-yoyo-oficio",
+   "name": "Carpeta Yoyo Oficio",
+   "category": "cuadernos-y-papel",
+   "price_cop": 3000,
+   "stock": 5
+  },
+  {
+   "sku": "carpeta-bisel-transparente",
+   "name": "Carpeta Bisel Transparente",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1800,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-bisel-carta",
+   "name": "Carpeta Bisel Carta",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1800,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-legajador-oficio",
+   "name": "Carpeta Legajador Oficio",
+   "category": "cuadernos-y-papel",
+   "price_cop": 4000,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-presentacion-carta-x50",
+   "name": "Carpeta Presentacion Carta X50",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1200,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-kimberly-carta-x20",
+   "name": "Carpeta Kimberly Carta X20",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-sobre-con-cremallera",
+   "name": "Carpeta Sobre Con Cremallera",
+   "category": "cuadernos-y-papel",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "carpeta-4-aletas-blanca",
+   "name": "Carpeta 4 Aletas Blanca",
+   "category": "cuadernos-y-papel",
+   "price_cop": 4000,
+   "stock": null
+  },
+  {
+   "sku": "carton-paja-octavo",
+   "name": "Carton Paja/ Octavo",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "cartulina-octavo-blanca-pte-x-8",
+   "name": "Cartulina Octavo/ Blanca Pte X 8",
+   "category": "cuadernos-y-papel",
+   "price_cop": 400,
+   "stock": null
+  },
+  {
+   "sku": "cartulina-negra-octavos-pte-x-7",
+   "name": "Cartulina Negra /Octavos Pte X 7",
+   "category": "cuadernos-y-papel",
+   "price_cop": 500,
+   "stock": null
+  },
+  {
+   "sku": "clips-color-eterna-caja-x-100",
+   "name": "Clips Color Eterna (Caja X 100)",
+   "category": "oficina",
+   "price_cop": 2500,
+   "stock": null
+  },
+  {
+   "sku": "clips-artesco",
+   "name": "Clips Artesco",
+   "category": "oficina",
+   "price_cop": 3200,
+   "stock": null
+  },
+  {
+   "sku": "colbon-si-pega-20gr",
+   "name": "Colbon Si Pega (20Gr)",
+   "category": "adhesivos-y-corte",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "colbon-si-pega-40-gr",
+   "name": "Colbon Si Pega 40 Gr",
+   "category": "adhesivos-y-corte",
+   "price_cop": 1400,
+   "stock": null
+  },
+  {
+   "sku": "colbon-sipega-125gr",
+   "name": "Colbon Sipega 125Gr",
+   "category": "adhesivos-y-corte",
+   "price_cop": 3800,
+   "stock": null
+  },
+  {
+   "sku": "cinta-correctora-offi-x-6mt",
+   "name": "Cinta Correctora Offi X 6Mt",
+   "category": "correccion-y-borrado",
+   "price_cop": 3800,
+   "stock": null
+  },
+  {
+   "sku": "cinta-correctora-eterna",
+   "name": "Cinta Correctora Eterna",
+   "category": "correccion-y-borrado",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "cinta-primavera-empaque-48x40",
+   "name": "Cinta Primavera Empaque 48X40",
+   "category": "adhesivos-y-corte",
+   "price_cop": 4500,
+   "stock": null
+  },
+  {
+   "sku": "cinta-tesa-enmascarar-18x25",
+   "name": "Cinta Tesa /Enmascarar: 18X25",
+   "category": "adhesivos-y-corte",
+   "price_cop": 4500,
+   "stock": null
+  },
+  {
+   "sku": "cinta-tesa-enmascarar-24x25",
+   "name": "Cinta Tesa Enmascarar 24X25",
+   "category": "adhesivos-y-corte",
+   "price_cop": 6000,
+   "stock": null
+  },
+  {
+   "sku": "cinta-tesa-transparente-12x20",
+   "name": "Cinta Tesa Transparente 12X20",
+   "category": "adhesivos-y-corte",
+   "price_cop": 1800,
+   "stock": null
+  },
+  {
+   "sku": "cinta-tesa-transparente-12x5",
+   "name": "Cinta Tesa Transparente 12X5",
+   "category": "adhesivos-y-corte",
+   "price_cop": 500,
+   "stock": null
+  },
+  {
+   "sku": "cintaoffiesco-empaque48x50",
+   "name": "Cintaoffiesco Empaque48X50",
+   "category": "adhesivos-y-corte",
+   "price_cop": 4500,
+   "stock": null
+  },
+  {
+   "sku": "contrato-de-vehiculo-x-12",
+   "name": "Contrato De Vehiculo X 12",
+   "category": "formatos-comerciales",
+   "price_cop": 5000,
+   "stock": null
+  },
+  {
+   "sku": "cordon-escarapela",
+   "name": "Cordon Escarapela",
+   "category": "oficina",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "corrector-lapiz-eterna",
+   "name": "Corrector Lapiz Eterna",
+   "category": "escritura",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "corrector-lapiz-doricolor",
+   "name": "Corrector Lapiz Doricolor",
+   "category": "escritura",
+   "price_cop": 1800,
+   "stock": 5
+  },
+  {
+   "sku": "corrector-lapiz-artesco",
+   "name": "Corrector Lapiz Artesco",
+   "category": "escritura",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "cuenta-facil-pelikan",
+   "name": "Cuenta Facil Pelikan",
+   "category": "oficina",
+   "price_cop": 2300,
+   "stock": 6
+  },
+  {
+   "sku": "cuenta-de-cobro-marden-132-40",
+   "name": "Cuenta De Cobro Marden 132-40",
+   "category": "formatos-comerciales",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "cuenta-de-cobro-fabri-auto-copiante",
+   "name": "Cuenta De Cobro Fabri Auto Copiante",
+   "category": "formatos-comerciales",
+   "price_cop": 3900,
+   "stock": null
+  },
+  {
+   "sku": "cuenta-de-cobro-marden-mini-64-80",
+   "name": "Cuenta De Cobro Marden Mini :64/80",
+   "category": "formatos-comerciales",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "escarapela",
+   "name": "Escarapela",
+   "category": "oficina",
+   "price_cop": 600,
+   "stock": null
+  },
+  {
+   "sku": "folder-plastificado-color",
+   "name": "Folder Plastificado Color",
+   "category": "cuadernos-y-papel",
+   "price_cop": 2000,
+   "stock": null
+  },
+  {
+   "sku": "folder-celuguia-carta",
+   "name": "Folder Celuguia Carta",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "folder-celuguia-oficio",
+   "name": "Folder Celuguia Oficio",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1600,
+   "stock": null
+  },
+  {
+   "sku": "gancho-cosedora-eterna",
+   "name": "Gancho Cosedora Eterna",
+   "category": "oficina",
+   "price_cop": 5000,
+   "stock": null
+  },
+  {
+   "sku": "gancho-cosedora-industrial",
+   "name": "Gancho Cosedora Industrial",
+   "category": "oficina",
+   "price_cop": 5850,
+   "stock": null
+  },
+  {
+   "sku": "gancho-cosedora-triton-5000",
+   "name": "Gancho Cosedora Triton/5000",
+   "category": "oficina",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "gancho-legajador-barana-plastico",
+   "name": "Gancho Legajador/Barana Plastico",
+   "category": "oficina",
+   "price_cop": 300,
+   "stock": null
+  },
+  {
+   "sku": "gancho-lagajador-x-20",
+   "name": "Gancho Lagajador X 20",
+   "category": "oficina",
+   "price_cop": 300,
+   "stock": null
+  },
+  {
+   "sku": "gancho-legajador-trton-plasticox20",
+   "name": "Gancho Legajador Trton Plasticox20",
+   "category": "oficina",
+   "price_cop": 300,
+   "stock": 7
+  },
+  {
+   "sku": "gancho-legajador-triton-mixtox20",
+   "name": "Gancho Legajador Triton Mixtox20",
+   "category": "oficina",
+   "price_cop": 300,
+   "stock": null
+  },
+  {
+   "sku": "hoja-papel-fotografico",
+   "name": "Hoja Papel Fotografico",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "hoja-de-vida-sencilla",
+   "name": "Hoja De Vida Sencilla",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "lapicero-kilo-retra-negro",
+   "name": "Lapicero Kilo Retra Negro",
+   "category": "escritura",
+   "price_cop": 1300,
+   "stock": null
+  },
+  {
+   "sku": "lapiz-chequeo-color",
+   "name": "Lapiz Chequeo Color",
+   "category": "escritura",
+   "price_cop": 2000,
+   "stock": null
+  },
+  {
+   "sku": "lapiz-mirado-2-caja-x-12",
+   "name": "Lapiz Mirado #2 Caja X 12",
+   "category": "escritura",
+   "price_cop": 1200,
+   "stock": null
+  },
+  {
+   "sku": "lapiz-eterna-arcoiris-x-12",
+   "name": "Lapiz Eterna Arcoiris X 12",
+   "category": "escritura",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "lapiz-eterna-pastel-x12",
+   "name": "Lapiz Eterna Pastel X12",
+   "category": "escritura",
+   "price_cop": 1500,
+   "stock": 3
+  },
+  {
+   "sku": "lapiz-faber-castell",
+   "name": "Lapiz Faber Castell",
+   "category": "escritura",
+   "price_cop": 2500,
+   "stock": null
+  },
+  {
+   "sku": "letra-de-cambio-fabri-x-100",
+   "name": "Letra De Cambio Fabri X 100",
+   "category": "formatos-comerciales",
+   "price_cop": 6000,
+   "stock": null
+  },
+  {
+   "sku": "letra-cambio-mardenx-100",
+   "name": "Letra Cambio Mardenx 100",
+   "category": "formatos-comerciales",
+   "price_cop": 300,
+   "stock": null
+  },
+  {
+   "sku": "lluvia-sobre-primavera-cumpleanos",
+   "name": "Lluvia Sobre Primavera Cumpleaños",
+   "category": "cuadernos-y-papel",
+   "price_cop": 2000,
+   "stock": null
+  },
+  {
+   "sku": "lluvia-sobre-primavera-grado",
+   "name": "Lluvia Sobre Primavera Grado",
+   "category": "cuadernos-y-papel",
+   "price_cop": 2000,
+   "stock": null
+  },
+  {
+   "sku": "lluvia-de-sobre-x12-primavera",
+   "name": "Lluvia De Sobre X12 Primavera",
+   "category": "cuadernos-y-papel",
+   "price_cop": 2000,
+   "stock": null
+  },
+  {
+   "sku": "lluvia-de-sobre-x-11-lukis",
+   "name": "Lluvia De Sobre X 11 Lukis",
+   "category": "cuadernos-y-papel",
+   "price_cop": 2000,
+   "stock": null
+  },
+  {
+   "sku": "micropunta-pelikan-negro-x-10",
+   "name": "Micropunta Pelikan Negro X 10",
+   "category": "escritura",
+   "price_cop": 2200,
+   "stock": null
+  },
+  {
+   "sku": "marcador-pelikan-permanente-negro",
+   "name": "Marcador Pelikan Permanente Negro",
+   "category": "escritura",
+   "price_cop": 2600,
+   "stock": null
+  },
+  {
+   "sku": "marcador-sharpie-doble-punta",
+   "name": "Marcador Sharpie Doble Punta",
+   "category": "escritura",
+   "price_cop": 6000,
+   "stock": null
+  },
+  {
+   "sku": "marcador-sharpie-colores",
+   "name": "Marcador Sharpie Colores",
+   "category": "escritura",
+   "price_cop": 4000,
+   "stock": 1
+  },
+  {
+   "sku": "marcador-sharpie-negro",
+   "name": "Marcador Sharpie Negro",
+   "category": "escritura",
+   "price_cop": 3500,
+   "stock": null
+  },
+  {
+   "sku": "marcador-doricolor-grafic-pte-x-10",
+   "name": "Marcador Doricolor Grafic (Pte X 10)",
+   "category": "escritura",
+   "price_cop": 3200,
+   "stock": null
+  },
+  {
+   "sku": "marcador-doricolor-permanente",
+   "name": "Marcador Doricolor Permanente",
+   "category": "escritura",
+   "price_cop": 2600,
+   "stock": null
+  },
+  {
+   "sku": "marcador-pelikan-seco-742",
+   "name": "Marcador Pelikan Seco 742",
+   "category": "escritura",
+   "price_cop": 3600,
+   "stock": null
+  },
+  {
+   "sku": "marcador-pelikan-permanente-420-negro",
+   "name": "Marcador Pelikan Permanente 420 (Negro)",
+   "category": "escritura",
+   "price_cop": 2500,
+   "stock": null
+  },
+  {
+   "sku": "marcador-pelikan-borrable-426",
+   "name": "Marcador Pelikan Borrable 426",
+   "category": "escritura",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "marcador-doricolor-metalizado",
+   "name": "Marcador Doricolor Metalizado",
+   "category": "escritura",
+   "price_cop": 3500,
+   "stock": 2
+  },
+  {
+   "sku": "mininotas",
+   "name": "Mininotas",
+   "category": "cuadernos-y-papel",
+   "price_cop": 2500,
+   "stock": null
+  },
+  {
+   "sku": "opalina-icopel-blanca-x-20-hojas",
+   "name": "Opalina Icopel Blanca X 20 Hojas",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "pad-mouse-estampado",
+   "name": "Pad Mouse Estampado",
+   "category": "oficina",
+   "price_cop": 5000,
+   "stock": null
+  },
+  {
+   "sku": "papel-ministro-x-40",
+   "name": "Papel Ministro X 40",
+   "category": "cuadernos-y-papel",
+   "price_cop": 400,
+   "stock": null
+  },
+  {
+   "sku": "papel-regalo-kraf-primavera-navidad",
+   "name": "Papel Regalo Kraf Primavera Navidad",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "papel-regalo-kraft",
+   "name": "Papel Regalo Kraft",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "papel-fotogarfico-adhesivo-cartax20",
+   "name": "Papel Fotogarfico Adhesivo Cartax20",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "papel-fotografico-180gr-pte-x20",
+   "name": "Papel Fotografico(180Gr)Pte X20",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "papel-fotografico-a4-photomaster-180g",
+   "name": "Papel Fotografico A4 Photomaster (180G)",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "papel-fotogafico-240gr-pte-x20",
+   "name": "Papel Fotogafico (240Gr) Pte X20",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "pegante-barra-si-pega-25-gr",
+   "name": "Pegante Barra Si Pega 25 Gr)",
+   "category": "adhesivos-y-corte",
+   "price_cop": 3800,
+   "stock": null
+  },
+  {
+   "sku": "pegante-barra-si-pega-40-gr",
+   "name": "Pegante Barra Si Pega (40 Gr)",
+   "category": "adhesivos-y-corte",
+   "price_cop": 4500,
+   "stock": null
+  },
+  {
+   "sku": "perforadora-huecos",
+   "name": "Perforadora Huecos",
+   "category": "oficina",
+   "price_cop": 24400,
+   "stock": null
+  },
+  {
+   "sku": "portamina-pelikan-0-5-tynky",
+   "name": "Portamina Pelikan 0.5 Tynky",
+   "category": "escritura",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "portamina-pelikan-0-7-tynky",
+   "name": "Portamina Pelikan 0.7 Tynky",
+   "category": "escritura",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "porta-lapiceros",
+   "name": "Porta Lapiceros",
+   "category": "escritura",
+   "price_cop": 4400,
+   "stock": null
+  },
+  {
+   "sku": "protector-acetato-carta-x25",
+   "name": "Protector Acetato Carta X25",
+   "category": "cuadernos-y-papel",
+   "price_cop": 600,
+   "stock": null
+  },
+  {
+   "sku": "protector-acetato-c-4-carta-x25",
+   "name": "Protector Acetato C.4 Carta X25",
+   "category": "cuadernos-y-papel",
+   "price_cop": 1000,
+   "stock": null
+  },
+  {
+   "sku": "resma-scribe-oficio",
+   "name": "Resma Scribe Oficio",
+   "category": "cuadernos-y-papel",
+   "price_cop": 19600,
+   "stock": 1
+  },
+  {
+   "sku": "recibo-con-talon-x-80",
+   "name": "Recibo Con Talon X 80",
+   "category": "formatos-comerciales",
+   "price_cop": 3500,
+   "stock": null
+  },
+  {
+   "sku": "recibo-fabri-pqno-x40-40hojas",
+   "name": "Recibo Fabri Pqño X40 40Hojas",
+   "category": "formatos-comerciales",
+   "price_cop": 1700,
+   "stock": null
+  },
+  {
+   "sku": "recibo-fabri-pno-x-80-hojas",
+   "name": "Recibo Fabri Pño X 80 Hojas",
+   "category": "formatos-comerciales",
+   "price_cop": 2000,
+   "stock": 1
+  },
+  {
+   "sku": "repuestos-portaminas-pelik-0-7",
+   "name": "Repuestos Portaminas Pelik(0,7)",
+   "category": "escritura",
+   "price_cop": 2600,
+   "stock": null
+  },
+  {
+   "sku": "repuestos-portaminas-pelik-0-5",
+   "name": "Repuestos Portaminas Pelik(0,5)",
+   "category": "escritura",
+   "price_cop": 2600,
+   "stock": null
+  },
+  {
+   "sku": "resaltador-doricolor-colores",
+   "name": "Resaltador Doricolor/ Colores",
+   "category": "escritura",
+   "price_cop": 2200,
+   "stock": 1
+  },
+  {
+   "sku": "rollo-termico-80mmx60mts",
+   "name": "Rollo Termico 80Mmx60Mts",
+   "category": "cuadernos-y-papel",
+   "price_cop": 7000,
+   "stock": null
+  },
+  {
+   "sku": "sacapuntas-kores-doble",
+   "name": "Sacapuntas Kores / Doble",
+   "category": "correccion-y-borrado",
+   "price_cop": 3000,
+   "stock": null
+  },
+  {
+   "sku": "sharpie",
+   "name": "Sharpie",
+   "category": "escritura",
+   "price_cop": 3500,
+   "stock": null
+  },
+  {
+   "sku": "sobre-blanco",
+   "name": "Sobre Blanco",
+   "category": "cuadernos-y-papel",
+   "price_cop": 300,
+   "stock": 1
+  },
+  {
+   "sku": "sobre-manila-carta",
+   "name": "Sobre Manila Carta",
+   "category": "cuadernos-y-papel",
+   "price_cop": 700,
+   "stock": null
+  },
+  {
+   "sku": "sobre-manila-oficio",
+   "name": "Sobre Manila Oficio",
+   "category": "cuadernos-y-papel",
+   "price_cop": 900,
+   "stock": null
+  },
+  {
+   "sku": "silicona-barra-delgada",
+   "name": "Silicona Barra Delgada",
+   "category": "adhesivos-y-corte",
+   "price_cop": 800,
+   "stock": 1
+  },
+  {
+   "sku": "silicona-liquida",
+   "name": "Silicona Liquida",
+   "category": "adhesivos-y-corte",
+   "price_cop": 4000,
+   "stock": null
+  },
+  {
+   "sku": "silicona-barra-gruesa",
+   "name": "Silicona Barra Gruesa",
+   "category": "adhesivos-y-corte",
+   "price_cop": 1500,
+   "stock": null
+  },
+  {
+   "sku": "taco-adhes-neon-7-6x7-6",
+   "name": "Taco Adhes Neon 7.6X7.6",
+   "category": "cuadernos-y-papel",
+   "price_cop": 3500,
+   "stock": null
+  },
+  {
+   "sku": "taco-adhe-gigo-3-8-x-3-8",
+   "name": "Taco Adhe Gigo 3.8 X 3.8",
+   "category": "cuadernos-y-papel",
+   "price_cop": 3500,
+   "stock": null
+  },
+  {
+   "sku": "tarjeta-navidad",
+   "name": "Tarjeta Navidad",
+   "category": "cuadernos-y-papel",
+   "price_cop": 3570,
+   "stock": 1
+  },
+  {
+   "sku": "tijera-artesco-duo-color",
+   "name": "Tijera Artesco Duo Color",
+   "category": "adhesivos-y-corte",
+   "price_cop": 4500,
+   "stock": null
+  },
+  {
+   "sku": "tijeras-scissor",
+   "name": "Tijeras Scissor",
+   "category": "adhesivos-y-corte",
+   "price_cop": 5000,
+   "stock": null
+  },
+  {
+   "sku": "verificador-de-billetes",
+   "name": "Verificador De Billetes",
+   "category": "oficina",
+   "price_cop": 6000,
+   "stock": null
+  }
+ ]
+}

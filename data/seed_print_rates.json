@@ -1,0 +1,35 @@
+{
+ "note": "Reference print rates in COP per printed page.",
+ "rates": [
+  {
+   "key": "bw_carta",
+   "label": "Blanco y negro, carta",
+   "price_cop": 300,
+   "reference": true
+  },
+  {
+   "key": "bw_oficio",
+   "label": "Blanco y negro, oficio",
+   "price_cop": 400,
+   "reference": true
+  },
+  {
+   "key": "color_carta",
+   "label": "Color, carta",
+   "price_cop": 1200,
+   "reference": true
+  },
+  {
+   "key": "color_oficio",
+   "label": "Color, oficio",
+   "price_cop": 1500,
+   "reference": true
+  },
+  {
+   "key": "duplex_extra",
+   "label": "Recargo doble cara por página",
+   "price_cop": 50,
+   "reference": true
+  }
+ ]
+}

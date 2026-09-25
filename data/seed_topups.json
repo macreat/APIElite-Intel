@@ -1,0 +1,307 @@
+{
+ "note": "Reference values for the demo. The owner replaces them from the admin console.",
+ "operators": [
+  {
+   "id": "claro",
+   "name": "Claro",
+   "color": "#DA291C"
+  },
+  {
+   "id": "movistar",
+   "name": "Movistar",
+   "color": "#019DF4"
+  },
+  {
+   "id": "tigo",
+   "name": "Tigo",
+   "color": "#00377B"
+  },
+  {
+   "id": "wom",
+   "name": "WOM",
+   "color": "#6A0DAD"
+  }
+ ],
+ "plans": [
+  {
+   "id": "claro-rec-5k",
+   "operator_id": "claro",
+   "name": "Recarga $5.000",
+   "kind": "recarga",
+   "amount_cop": 5000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "claro-rec-10k",
+   "operator_id": "claro",
+   "name": "Recarga $10.000",
+   "kind": "recarga",
+   "amount_cop": 10000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "claro-rec-20k",
+   "operator_id": "claro",
+   "name": "Recarga $20.000",
+   "kind": "recarga",
+   "amount_cop": 20000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "claro-rec-50k",
+   "operator_id": "claro",
+   "name": "Recarga $50.000",
+   "kind": "recarga",
+   "amount_cop": 50000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "claro-paq-7d-5gb",
+   "operator_id": "claro",
+   "name": "Paquete 7 días 5 GB",
+   "kind": "paquete",
+   "amount_cop": 15000,
+   "validity_days": 7,
+   "data_gb": 5,
+   "reference": true
+  },
+  {
+   "id": "claro-paq-15d-10gb",
+   "operator_id": "claro",
+   "name": "Paquete 15 días 10 GB",
+   "kind": "paquete",
+   "amount_cop": 25000,
+   "validity_days": 15,
+   "data_gb": 10,
+   "reference": true
+  },
+  {
+   "id": "claro-paq-30d-20gb",
+   "operator_id": "claro",
+   "name": "Paquete 30 días 20 GB",
+   "kind": "paquete",
+   "amount_cop": 45000,
+   "validity_days": 30,
+   "data_gb": 20,
+   "reference": true
+  },
+  {
+   "id": "movistar-rec-5k",
+   "operator_id": "movistar",
+   "name": "Recarga $5.000",
+   "kind": "recarga",
+   "amount_cop": 5000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "movistar-rec-10k",
+   "operator_id": "movistar",
+   "name": "Recarga $10.000",
+   "kind": "recarga",
+   "amount_cop": 10000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "movistar-rec-20k",
+   "operator_id": "movistar",
+   "name": "Recarga $20.000",
+   "kind": "recarga",
+   "amount_cop": 20000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "movistar-rec-50k",
+   "operator_id": "movistar",
+   "name": "Recarga $50.000",
+   "kind": "recarga",
+   "amount_cop": 50000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "movistar-paq-7d-5gb",
+   "operator_id": "movistar",
+   "name": "Paquete 7 días 5 GB",
+   "kind": "paquete",
+   "amount_cop": 15000,
+   "validity_days": 7,
+   "data_gb": 5,
+   "reference": true
+  },
+  {
+   "id": "movistar-paq-15d-10gb",
+   "operator_id": "movistar",
+   "name": "Paquete 15 días 10 GB",
+   "kind": "paquete",
+   "amount_cop": 25000,
+   "validity_days": 15,
+   "data_gb": 10,
+   "reference": true
+  },
+  {
+   "id": "movistar-paq-30d-20gb",
+   "operator_id": "movistar",
+   "name": "Paquete 30 días 20 GB",
+   "kind": "paquete",
+   "amount_cop": 45000,
+   "validity_days": 30,
+   "data_gb": 20,
+   "reference": true
+  },
+  {
+   "id": "tigo-rec-5k",
+   "operator_id": "tigo",
+   "name": "Recarga $5.000",
+   "kind": "recarga",
+   "amount_cop": 5000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "tigo-rec-10k",
+   "operator_id": "tigo",
+   "name": "Recarga $10.000",
+   "kind": "recarga",
+   "amount_cop": 10000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "tigo-rec-20k",
+   "operator_id": "tigo",
+   "name": "Recarga $20.000",
+   "kind": "recarga",
+   "amount_cop": 20000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "tigo-rec-50k",
+   "operator_id": "tigo",
+   "name": "Recarga $50.000",
+   "kind": "recarga",
+   "amount_cop": 50000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "tigo-paq-7d-5gb",
+   "operator_id": "tigo",
+   "name": "Paquete 7 días 5 GB",
+   "kind": "paquete",
+   "amount_cop": 15000,
+   "validity_days": 7,
+   "data_gb": 5,
+   "reference": true
+  },
+  {
+   "id": "tigo-paq-15d-10gb",
+   "operator_id": "tigo",
+   "name": "Paquete 15 días 10 GB",
+   "kind": "paquete",
+   "amount_cop": 25000,
+   "validity_days": 15,
+   "data_gb": 10,
+   "reference": true
+  },
+  {
+   "id": "tigo-paq-30d-20gb",
+   "operator_id": "tigo",
+   "name": "Paquete 30 días 20 GB",
+   "kind": "paquete",
+   "amount_cop": 45000,
+   "validity_days": 30,
+   "data_gb": 20,
+   "reference": true
+  },
+  {
+   "id": "wom-rec-5k",
+   "operator_id": "wom",
+   "name": "Recarga $5.000",
+   "kind": "recarga",
+   "amount_cop": 5000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "wom-rec-10k",
+   "operator_id": "wom",
+   "name": "Recarga $10.000",
+   "kind": "recarga",
+   "amount_cop": 10000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "wom-rec-20k",
+   "operator_id": "wom",
+   "name": "Recarga $20.000",
+   "kind": "recarga",
+   "amount_cop": 20000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "wom-rec-50k",
+   "operator_id": "wom",
+   "name": "Recarga $50.000",
+   "kind": "recarga",
+   "amount_cop": 50000,
+   "validity_days": null,
+   "data_gb": null,
+   "reference": true
+  },
+  {
+   "id": "wom-paq-7d-5gb",
+   "operator_id": "wom",
+   "name": "Paquete 7 días 5 GB",
+   "kind": "paquete",
+   "amount_cop": 15000,
+   "validity_days": 7,
+   "data_gb": 5,
+   "reference": true
+  },
+  {
+   "id": "wom-paq-15d-10gb",
+   "operator_id": "wom",
+   "name": "Paquete 15 días 10 GB",
+   "kind": "paquete",
+   "amount_cop": 25000,
+   "validity_days": 15,
+   "data_gb": 10,
+   "reference": true
+  },
+  {
+   "id": "wom-paq-30d-20gb",
+   "operator_id": "wom",
+   "name": "Paquete 30 días 20 GB",
+   "kind": "paquete",
+   "amount_cop": 45000,
+   "validity_days": 30,
+   "data_gb": 20,
+   "reference": true
+  }
+ ]
+}

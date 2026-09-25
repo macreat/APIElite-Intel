@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.env
+*.aux
+*.log
+*.out
+*.toc
+test-results/
+playwright-report/
+app/agent/data/
+.agent-data/
