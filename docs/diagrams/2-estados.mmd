@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> CREATED
+  CREATED --> AWAITING_PAYMENT
+  AWAITING_PAYMENT --> PENDING_OPERATOR: pago aprobado / pago en tienda
+  AWAITING_PAYMENT --> CANCELLED: expira o se rechaza
+  PENDING_OPERATOR --> IN_PROGRESS: ack del agente
+  IN_PROGRESS --> COMPLETED: recarga (solo operador)
+  IN_PROGRESS --> READY_FOR_PICKUP: impresión, papelería
+  READY_FOR_PICKUP --> DELIVERED: con código de retiro
+  IN_PROGRESS --> FAILED: con motivo
+  FAILED --> REFUNDED

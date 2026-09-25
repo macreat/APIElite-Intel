@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph Cliente
+    WEB[Tienda web<br/>React]
+    ADM[Panel<br/>/admin]
+  end
+  subgraph Nube["Nube (docker compose elite)"]
+    EDGE[nginx :3300<br/>TLS, proxy]
+    CORE[commerce :9302<br/>FastAPI, un módulo por servicio]
+    DB[(PostgreSQL :5732)]
+    FS[(Archivos<br/>URLs firmadas, 7 días)]
+  end
+  subgraph PC["PC del negocio"]
+    AG[Agente Elite<br/>Node.js + TS]
+    BIM[Bimóvil<br/>sesión del operador]
+    PRN[Impresora]
+  end
+  WEB --> EDGE
+  ADM --> EDGE
+  EDGE --> CORE
+  CORE --> DB
+  CORE --> FS
+  AG -- "WSS saliente" --> EDGE
+  AG --> BIM
+  AG --> PRN

@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant API as commerce
+  participant A as Agente
+  Note over A: PC apagado o sin internet
+  API->>API: órdenes nuevas quedan en PENDING_OPERATOR
+  A->>API: hello (token de dispositivo)
+  API-->>A: welcome
+  API->>A: order.dispatch (la más antigua primero)
+  API->>A: order.dispatch (siguiente)
+  A->>API: order.ack por cada una, llaves ya vistas se ignoran
+  A->>API: resultados pendientes de la bandeja local
+  API-->>A: order.result.accepted (deduplicado por result_id)

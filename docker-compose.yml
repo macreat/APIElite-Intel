@@ -1,0 +1,76 @@
+name: elite
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: elite_postgres
+    environment:
+      POSTGRES_USER: elite
+      POSTGRES_PASSWORD: elite
+      POSTGRES_DB: elite
+    ports:
+      - "5732:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elite -d elite"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  commerce:
+    build: ./app/microservices/commerce
+    container_name: elite_commerce
+    environment:
+      DATABASE_URL: postgresql+asyncpg://elite:elite@postgres:5432/elite
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+      SIGNING_SECRET: ${SIGNING_SECRET:-dev-signing-secret-change-me}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-webhook-secret-change-me}
+      ADMIN_EMAIL: admin@elite.local
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin1234}
+      OPERATOR_EMAIL: operador@elite.local
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:-operador1234}
+      AGENT_BOOTSTRAP_TOKEN: ${AGENT_BOOTSTRAP_TOKEN:-dev-agent-token}
+      PUBLIC_BASE_URL: http://localhost:3300
+      UPLOAD_DIR: /data/uploads
+      SEED_CATALOG_FILE: /seed/seed_catalog.json
+      SEED_TOPUPS_FILE: /seed/seed_topups.json
+      SEED_PRINT_RATES_FILE: /seed/seed_print_rates.json
+      OTP_DEV_ECHO: "true"
+    ports:
+      - "9302:9302"
+    volumes:
+      - uploads:/data/uploads
+      - ./data:/seed:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./app/frontend
+    container_name: elite_frontend
+    ports:
+      - "3300:80"
+    depends_on:
+      - commerce
+
+  # The real agent runs on the business PC. This dry-run copy lets the whole
+  # flow be demonstrated from one machine: docker compose --profile agent up
+  agent:
+    build: ./app/agent
+    container_name: elite_agent
+    profiles: ["agent"]
+    environment:
+      ELITE_SERVER_URL: ws://frontend/agent/ws
+      ELITE_DEVICE_TOKEN: ${AGENT_BOOTSTRAP_TOKEN:-dev-agent-token}
+      AGENT_MODE: dry-run
+      DATA_DIR: /data
+    volumes:
+      - agentdata:/data
+    depends_on:
+      - frontend
+
+volumes:
+  pgdata:
+  uploads:
+  agentdata:
