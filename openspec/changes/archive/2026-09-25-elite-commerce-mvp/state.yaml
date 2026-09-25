@@ -1,5 +1,6 @@
 change: elite-commerce-mvp
 created: 2026-09-25
+archived: 2026-09-25
 phases:
   init: done
   explore: done
@@ -7,6 +8,6 @@ phases:
   spec: done
   design: done
   tasks: done
-  apply: in_progress
-  verify: pending
-  archive: pending
+  apply: done
+  verify: done
+  archive: done
