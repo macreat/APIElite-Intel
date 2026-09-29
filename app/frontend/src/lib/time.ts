@@ -6,3 +6,10 @@ export function relativeTime(iso: string | null, nowMs: number): string {
   if (minutes === 1) return "hace 1 minuto";
   return `hace ${minutes} minutos`;
 }
+
+/** Compact order age for the queue: "8 min", "3 h", "4 d". */
+export function formatAge(minutes: number): string {
+  if (minutes < 60) return `${Math.max(0, minutes)} min`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} h`;
+  return `${Math.floor(minutes / (60 * 24))} d`;
+}

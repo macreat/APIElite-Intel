@@ -15,6 +15,7 @@ import { isValidColombianMobile, formatPhoneInput, normalizePhone } from "../../
 import { Money } from "../../components/ui/Money";
 import { ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 interface FileEntry {
   localId: string;
@@ -207,7 +208,7 @@ export function Impresiones() {
 
   return (
     <div className="container mt-6 mb-6">
-      <h1>Imprime tus documentos</h1>
+      <PageHeader title="Imprime tus documentos" subtitle="Sube tus archivos, elige cómo imprimirlos y ve el precio antes de pagar." />
 
       <div
         className={`dropzone mt-4${dragActive ? " dropzone--active" : ""}`}
@@ -254,7 +255,7 @@ export function Impresiones() {
                     {entry.totalPages ? `${entry.totalPages} páginas` : "El precio se confirma al validar el archivo"}
                   </p>
                   <div className="file-row__grid">
-                    <div className="field">
+                    <div className="form-row">
                       <span className="label" id={`copies-${entry.localId}`}>Copias</span>
                       <div className="stepper" role="group" aria-labelledby={`copies-${entry.localId}`}>
                         <button
@@ -276,22 +277,22 @@ export function Impresiones() {
                         </button>
                       </div>
                     </div>
-                    <div className="field">
+                    <div className="form-row">
                       <label htmlFor={`range-${entry.localId}`}>Páginas (vacío = todas)</label>
                       <input
                         id={`range-${entry.localId}`}
-                        className={`input${!rangeCheck.valid ? " input--invalid" : ""}`}
+                        className={`field${!rangeCheck.valid ? " field--invalid" : ""}`}
                         placeholder="1-3,5"
                         value={entry.pageRange}
                         onChange={(event) => updateFile(entry.localId, { pageRange: event.target.value })}
                       />
                       {!rangeCheck.valid && <span className="field-error">{rangeCheck.error}</span>}
                     </div>
-                    <div className="field">
+                    <div className="form-row">
                       <label htmlFor={`size-${entry.localId}`}>Tamaño</label>
                       <select
                         id={`size-${entry.localId}`}
-                        className="select"
+                        className="field"
                         value={entry.size}
                         onChange={(event) => updateFile(entry.localId, { size: event.target.value as PrintSize })}
                       >
@@ -299,7 +300,7 @@ export function Impresiones() {
                         <option value="oficio">Oficio</option>
                       </select>
                     </div>
-                    <div className="field">
+                    <div className="form-row">
                       <span className="label" id={`ink-${entry.localId}`}>Tinta</span>
                       <div className="row" role="group" aria-labelledby={`ink-${entry.localId}`}>
                         <button
@@ -337,7 +338,7 @@ export function Impresiones() {
       </div>
 
       {files.length > 0 && (
-        <div className="ticket mt-4">
+        <div className="card mt-4">
           <h3>Cotización</h3>
           {quoting && <p className="muted">Calculando...</p>}
           {!quoting && quote && (
@@ -349,26 +350,26 @@ export function Impresiones() {
               {quote.estimated && <p className="muted">Estimado: el precio de los archivos Word se confirma al validarlos en la tienda.</p>}
             </>
           )}
-          <div className="field mt-4">
+          <div className="form-row mt-4">
             <label htmlFor="printName">Tu nombre</label>
             <input
               id="printName"
-              className="input"
+              className="field"
               value={customerName}
               onChange={(event) => setCustomerName(event.target.value)}
             />
           </div>
-          <div className="field">
+          <div className="form-row">
             <label htmlFor="printPhone">Tu celular</label>
             <input
               id="printPhone"
-              className={`input${phoneInput && !phoneValid ? " input--invalid" : ""}`}
+              className={`field${phoneInput && !phoneValid ? " field--invalid" : ""}`}
               inputMode="numeric"
               value={formatPhoneInput(phoneInput)}
               onChange={(event) => setPhoneInput(event.target.value)}
             />
           </div>
-          <div className="field">
+          <div className="form-row">
             <label>Cómo pagas</label>
             <div className="row">
               <button

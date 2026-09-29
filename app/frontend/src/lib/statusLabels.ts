@@ -17,16 +17,16 @@ export interface StatusPresentation {
 }
 
 export const STATUS_PRESENTATION: Record<OrderStatus, StatusPresentation> = {
-  CREATED: { label: "Creada", chipClass: "chip--outline-muted" },
-  AWAITING_PAYMENT: { label: "Esperando pago", chipClass: "chip--fill-yellow" },
-  PENDING_OPERATOR: { label: "Esperando operador", chipClass: "chip--fill-yellow" },
-  IN_PROGRESS: { label: "En preparación", chipClass: "chip--outline-cyan" },
-  COMPLETED: { label: "Completada", chipClass: "chip--fill-cyan" },
-  READY_FOR_PICKUP: { label: "Lista para recoger", chipClass: "chip--fill-cyan" },
-  DELIVERED: { label: "Entregada", chipClass: "chip--fill-cyan" },
-  FAILED: { label: "Fallida", chipClass: "chip--fill-magenta" },
-  CANCELLED: { label: "Cancelada", chipClass: "chip--fill-magenta" },
-  REFUNDED: { label: "Reembolsada", chipClass: "chip--outline-muted" },
+  CREATED: { label: "Creada", chipClass: "chip--neutral" },
+  AWAITING_PAYMENT: { label: "Esperando pago", chipClass: "chip--neutral" },
+  PENDING_OPERATOR: { label: "Esperando operador", chipClass: "chip--waiting" },
+  IN_PROGRESS: { label: "En preparación", chipClass: "chip--progress" },
+  COMPLETED: { label: "Completada", chipClass: "chip--done" },
+  READY_FOR_PICKUP: { label: "Lista para recoger", chipClass: "chip--done" },
+  DELIVERED: { label: "Entregada", chipClass: "chip--done" },
+  FAILED: { label: "Fallida", chipClass: "chip--failed" },
+  CANCELLED: { label: "Cancelada", chipClass: "chip--failed" },
+  REFUNDED: { label: "Reembolsada", chipClass: "chip--neutral" },
 };
 
 export function statusLabel(status: string): string {
@@ -34,5 +34,5 @@ export function statusLabel(status: string): string {
 }
 
 export function statusChipClass(status: string): string {
-  return STATUS_PRESENTATION[status as OrderStatus]?.chipClass ?? "chip--outline-muted";
+  return STATUS_PRESENTATION[status as OrderStatus]?.chipClass ?? "chip--neutral";
 }

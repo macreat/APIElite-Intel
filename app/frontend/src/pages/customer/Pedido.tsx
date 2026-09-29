@@ -61,7 +61,7 @@ export function Pedido() {
           <h2 className="mt-6">Notificaciones</h2>
           <ul className="stack mt-3">
             {order.notifications.map((notification, index) => (
-              <li key={index} className="ticket">
+              <li key={index} className="card">
                 <p>{notification}</p>
               </li>
             ))}

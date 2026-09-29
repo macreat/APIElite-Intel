@@ -1,9 +1,9 @@
 /**
- * There are no product photos: catalog tiles are typographic, coloured from
- * the four process inks (never yellow as a background for legibility of
- * white text, so yellow gets a key-coloured text treatment instead).
+ * There are no product photos: catalog tiles are typographic, tinted per
+ * category from Elite Intel's accent family (mint, cyan, slate), so the grid
+ * stays on-brand and no category borrows a status color (amber, rose).
  */
-const INK_CYCLE = ["#0093D0", "#CF0A6E", "#23264A", "#FFC400"] as const;
+const INK_CYCLE = ["#2dd4bf", "#22d3ee", "#94a3b8", "#5eead4", "#06b6d4", "#cbd5e1"] as const;
 
 function hashString(value: string): number {
   let hash = 0;

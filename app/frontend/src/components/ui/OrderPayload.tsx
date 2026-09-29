@@ -70,7 +70,7 @@ export function OrderPayload({ order }: { order: StaffOrder }) {
 
 function DetailList({ rows }: { rows: Row[] }) {
   return (
-    <dl className="detail-list ticket">
+    <dl className="detail-list card">
       {rows.map(([label, value]) => (
         <div key={label} className="row-between">
           <dt className="muted">{label}</dt>

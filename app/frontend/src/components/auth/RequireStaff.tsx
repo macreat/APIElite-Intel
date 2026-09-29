@@ -14,7 +14,7 @@ export function AdminOnly({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   if (user?.role !== "admin") {
     return (
-      <div className="ticket mt-4">
+      <div className="card mt-4">
         <h2>Solo administradores</h2>
         <p>Tu cuenta de operador no tiene acceso a esta sección.</p>
       </div>

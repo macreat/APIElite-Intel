@@ -9,6 +9,7 @@ import { StatusChip } from "../../components/ui/StatusChip";
 import { Money } from "../../components/ui/Money";
 import { ErrorNote, Spinner } from "../../components/ui/Feedback";
 import { useAuth } from "../../state/AuthContext";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 export function Cuenta() {
   const { user, isAuthenticated, login, logout } = useAuth();
@@ -78,7 +79,7 @@ export function Cuenta() {
         {!ordersLoading && orders.length === 0 && <p className="muted mt-3">Todavía no tienes pedidos.</p>}
         <div className="stack mt-3">
           {orders.map((order) => (
-            <Link key={order.id} to={`/pedido/${order.tracking_code}`} className="ticket row-between">
+            <Link key={order.id} to={`/pedido/${order.tracking_code}`} className="card row-between">
               <div>
                 <strong>{order.tracking_code}</strong>
                 <p className="muted">{order.service}</p>
@@ -98,13 +99,13 @@ export function Cuenta() {
 
   return (
     <div className="container mt-6 mb-6">
-      <h1>Entra con tu celular</h1>
-      <div className="ticket mt-4">
-        <div className="field">
+      <PageHeader title="Entra con tu celular" subtitle="Te enviamos un código de 6 dígitos para ver tus pedidos." />
+      <div className="card mt-4">
+        <div className="form-row">
           <label htmlFor="accountPhone">Celular</label>
           <input
             id="accountPhone"
-            className={`input${phoneInput && !phoneValid ? " input--invalid" : ""}`}
+            className={`field${phoneInput && !phoneValid ? " field--invalid" : ""}`}
             inputMode="numeric"
             value={formatPhoneInput(phoneInput)}
             onChange={(event) => setPhoneInput(event.target.value)}
@@ -117,11 +118,11 @@ export function Cuenta() {
         ) : (
           <>
             {devCode && <p className="callout mt-3">Código de prueba: {devCode}</p>}
-            <div className="field mt-3">
+            <div className="form-row mt-3">
               <label htmlFor="otpCode">Código de 6 dígitos</label>
               <input
                 id="otpCode"
-                className="input"
+                className="field"
                 inputMode="numeric"
                 maxLength={6}
                 value={code}

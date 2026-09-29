@@ -6,6 +6,7 @@ import type { Category, Product } from "../../api/types";
 import { Money } from "../../components/ui/Money";
 import { Spinner, ErrorNote } from "../../components/ui/Feedback";
 import { inkColorFor, initialsFor } from "../../lib/inkColor";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 const PAGE_SIZE = 24;
 
@@ -50,12 +51,12 @@ export function Tienda() {
 
   return (
     <div className="container container--site mt-6 mb-6">
-      <h1>Papelería</h1>
-      <div className="field mt-4">
+      <PageHeader title="Papelería" subtitle="Precios de mostrador. Pides aquí y recoges en la tienda." />
+      <div className="form-row mt-4">
         <label htmlFor="search">Buscar</label>
         <input
           id="search"
-          className="input"
+          className="field"
           placeholder="Cuaderno, resma, marcador..."
           value={query}
           onChange={(event) => {
@@ -68,7 +69,7 @@ export function Tienda() {
       <div className="row" style={{ flexWrap: "wrap" }}>
         <button
           type="button"
-          className={`chip ${activeCategory === null ? "chip--fill-cyan" : "chip--outline-muted"}`}
+          className={`chip ${activeCategory === null ? "chip--active" : "chip--idle"}`}
           onClick={() => {
             setActiveCategory(null);
             setPage(1);
@@ -80,7 +81,7 @@ export function Tienda() {
           <button
             key={category.id}
             type="button"
-            className={`chip ${activeCategory === category.slug ? "chip--fill-cyan" : "chip--outline-muted"}`}
+            className={`chip ${activeCategory === category.slug ? "chip--active" : "chip--idle"}`}
             onClick={() => {
               setActiveCategory(category.slug);
               setPage(1);
@@ -120,7 +121,7 @@ export function Tienda() {
             <strong>{product.name}</strong>
             <Money amountCop={product.price_cop} />
             {product.stock !== null && product.stock <= product.low_stock_threshold && (
-              <span className="chip chip--outline-muted">Pocas unidades</span>
+              <span className="chip chip--idle">Pocas unidades</span>
             )}
           </Link>
         ))}

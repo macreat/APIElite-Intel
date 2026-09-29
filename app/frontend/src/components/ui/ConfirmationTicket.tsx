@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { CircleCheck } from "lucide-react";
 import { Money } from "./Money";
 
 interface ConfirmationTicketProps {
@@ -9,39 +9,41 @@ interface ConfirmationTicketProps {
   note?: string;
 }
 
-/**
- * The order-confirmation headline is the other place (besides the hero) that
- * uses the "out of register" signature effect. Here it animates INTO
- * register on mount to read as the moment the order locks in.
- */
+/** The moment an order locks in: a mint check, the codes the customer needs, and the next step. */
 export function ConfirmationTicket({ trackingCode, amountCop, pickupCode, note }: ConfirmationTicketProps) {
-  const [registered, setRegistered] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setRegistered(true), 60);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
-    <div className="ticket text-center">
-      <h2 className={`signature${registered ? " signature--registered" : ""}`}>Pedido confirmado</h2>
-      <p className="mt-3">
+    <div className="card text-center confirmation">
+      <span className="success-mark" aria-hidden="true">
+        <CircleCheck />
+      </span>
+      <h2>Pedido confirmado</h2>
+      <p className="muted mt-2">
         {pickupCode
-          ? "Con el código de seguimiento ves el estado de tu pedido. El código de retiro lo muestras en el mostrador."
+          ? "Con el código de seguimiento ves el estado. El código de retiro lo muestras en el mostrador."
           : "Con este código ves el estado de tu pedido en cualquier momento."}
       </p>
-      <p className="muted mt-3">Código de seguimiento</p>
-      <p className="big-code" data-testid="tracking-code">{trackingCode}</p>
-      {pickupCode && (
-        <p className="mt-3">
-          Código de retiro: <span className="big-code" data-testid="pickup-code">{pickupCode}</span>
-        </p>
-      )}
-      <p className="mt-3">
-        Total: <Money amountCop={amountCop} />
+      <div className={`code-grid${pickupCode ? " code-grid--two" : ""}`}>
+        <div>
+          <p className="muted">Código de seguimiento</p>
+          <p className="big-code" data-testid="tracking-code">
+            {trackingCode}
+          </p>
+        </div>
+        {pickupCode && (
+          <div>
+            <p className="muted">Código de retiro</p>
+            <p className="big-code big-code--accent" data-testid="pickup-code">
+              {pickupCode}
+            </p>
+          </div>
+        )}
+      </div>
+      <p className="total-line">
+        <span>Total</span>
+        <Money amountCop={amountCop} />
       </p>
-      {note && <p className="muted mt-3">{note}</p>}
-      <Link to={`/pedido/${trackingCode}`} className="btn btn-primary mt-4">
+      {note && <p className="muted">{note}</p>}
+      <Link to={`/pedido/${trackingCode}`} className="btn btn-primary btn-block mt-3">
         Seguir mi pedido
       </Link>
     </div>

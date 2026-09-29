@@ -4,6 +4,7 @@ import { decideSandboxCheckout, getSandboxCheckout } from "../../api/payments";
 import type { SandboxPaymentSummary } from "../../api/types";
 import { Money } from "../../components/ui/Money";
 import { Spinner, ErrorNote } from "../../components/ui/Feedback";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 export function PagoSandbox() {
   const { token } = useParams<{ token: string }>();
@@ -42,8 +43,8 @@ export function PagoSandbox() {
       {!summary && !error && <Spinner label="Cargando el pago" />}
 
       {summary && (
-        <div className="ticket mt-4">
-          <h1>Confirma el pago</h1>
+        <div className="card mt-4">
+          <PageHeader title="Confirma el pago" subtitle="Pasarela de prueba: no se cobra dinero real." />
           <p className="mt-3">
             Monto: <Money amountCop={summary.amount_cop} />
           </p>

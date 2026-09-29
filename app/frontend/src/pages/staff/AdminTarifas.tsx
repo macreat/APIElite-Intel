@@ -4,6 +4,7 @@ import type { PrintRate } from "../../api/types";
 import { AdminOnly } from "../../components/auth/RequireStaff";
 import { Money } from "../../components/ui/Money";
 import { ErrorNote, Spinner } from "../../components/ui/Feedback";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 const RATE_LABELS: Record<string, string> = {
   bw_carta: "Blanco y negro, carta",
@@ -38,9 +39,10 @@ function TarifasContent() {
 
   return (
     <div>
-      <h1>Tarifas de impresión</h1>
+      <PageHeader title="Tarifas de impresión" subtitle="Precio por página. Al guardar, deja de mostrarse como valor de referencia." />
       {error && <ErrorNote message={error} />}
-      <table className="admin-table mt-4">
+      <div className="card table-card mt-4">
+        <table className="admin-table">
         <thead>
           <tr>
             <th>Concepto</th>
@@ -54,7 +56,7 @@ function TarifasContent() {
               <td data-label="Concepto">{RATE_LABELS[rate.key] ?? rate.key}</td>
               <td data-label="Precio">
                 <input
-                  className="input"
+                  className="field"
                   inputMode="numeric"
                   defaultValue={rate.price_cop}
                   onBlur={(event) => {
@@ -70,6 +72,7 @@ function TarifasContent() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

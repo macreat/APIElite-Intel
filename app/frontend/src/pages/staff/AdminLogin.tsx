@@ -4,7 +4,7 @@ import { staffLogin } from "../../api/auth";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../../state/AuthContext";
 import { ErrorNote } from "../../components/ui/Feedback";
-import { RegistrationMark } from "../../components/ui/RegistrationMark";
+import { Brand } from "../../components/brand/Brand";
 
 export function AdminLogin() {
   const { login } = useAuth();
@@ -30,23 +30,23 @@ export function AdminLogin() {
   }
 
   return (
-    <div className="container mt-7" style={{ maxWidth: 360 }}>
-      <span className="wordmark">
-        <RegistrationMark />
-        Elite
-      </span>
-      <h1 className="mt-4">Entrada de personal</h1>
-      <form onSubmit={handleSubmit} className="ticket mt-4 stack">
-        <div className="field">
+    <div className="login">
+      <div className="login__brand">
+        <Brand product="Mostrador" to="/admin/login" />
+      </div>
+      <form onSubmit={handleSubmit} className="card login__card">
+        <h1>Entrada de personal</h1>
+        <p className="muted">Cola de pedidos, catálogo y reportes de la tienda.</p>
+        <div className="form-row">
           <label htmlFor="email">Correo</label>
-          <input id="email" type="email" className="input" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          <input id="email" type="email" className="field" value={email} onChange={(event) => setEmail(event.target.value)} required />
         </div>
-        <div className="field">
+        <div className="form-row">
           <label htmlFor="password">Contraseña</label>
           <input
             id="password"
             type="password"
-            className="input"
+            className="field"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required

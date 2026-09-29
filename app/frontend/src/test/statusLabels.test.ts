@@ -21,21 +21,21 @@ describe("statusLabel", () => {
 
 describe("statusChipClass", () => {
   it("uses a yellow fill for PENDING_OPERATOR", () => {
-    expect(statusChipClass("PENDING_OPERATOR")).toBe("chip--fill-yellow");
+    expect(statusChipClass("PENDING_OPERATOR")).toBe("chip--waiting");
   });
 
   it("uses a cyan outline for IN_PROGRESS", () => {
-    expect(statusChipClass("IN_PROGRESS")).toBe("chip--outline-cyan");
+    expect(statusChipClass("IN_PROGRESS")).toBe("chip--progress");
   });
 
   it("uses a magenta fill for FAILED and CANCELLED", () => {
-    expect(statusChipClass("FAILED")).toBe("chip--fill-magenta");
-    expect(statusChipClass("CANCELLED")).toBe("chip--fill-magenta");
+    expect(statusChipClass("FAILED")).toBe("chip--failed");
+    expect(statusChipClass("CANCELLED")).toBe("chip--failed");
   });
 
   it("uses a cyan fill for the completed-family statuses", () => {
-    expect(statusChipClass("COMPLETED")).toBe("chip--fill-cyan");
-    expect(statusChipClass("READY_FOR_PICKUP")).toBe("chip--fill-cyan");
-    expect(statusChipClass("DELIVERED")).toBe("chip--fill-cyan");
+    expect(statusChipClass("COMPLETED")).toBe("chip--done");
+    expect(statusChipClass("READY_FOR_PICKUP")).toBe("chip--done");
+    expect(statusChipClass("DELIVERED")).toBe("chip--done");
   });
 });

@@ -11,6 +11,7 @@ import { formatCOP } from "../../lib/money";
 import { Money } from "../../components/ui/Money";
 import { Spinner, ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 const STEPS = ["Operador", "Número", "Plan", "Confirmar"];
 
@@ -96,11 +97,11 @@ export function Recargas() {
 
   return (
     <div className="container mt-6 mb-6">
-      <h1>Recarga tu celular</h1>
+      <PageHeader title="Recarga tu celular" subtitle="Operador, número y plan. Pagas en línea o en la tienda." />
       <StepIndicator steps={STEPS} activeIndex={step} />
 
       {step === 0 && (
-        <div className="ticket">
+        <div className="card">
           <h2>Elige el operador</h2>
           {operatorsError && <ErrorNote message={operatorsError} />}
           {!operatorsError && operators.length === 0 && <Spinner label="Cargando operadores" />}
@@ -129,13 +130,13 @@ export function Recargas() {
       )}
 
       {step === 1 && (
-        <div className="ticket">
+        <div className="card">
           <h2>Número a recargar</h2>
-          <div className="field mt-4">
+          <div className="form-row mt-4">
             <label htmlFor="phone">Número celular</label>
             <input
               id="phone"
-              className={`input input--big${phoneInput && !phoneValid ? " input--invalid" : ""}`}
+              className={`field field--big${phoneInput && !phoneValid ? " field--invalid" : ""}`}
               inputMode="numeric"
               placeholder="300 123 4567"
               value={formatPhoneInput(phoneInput)}
@@ -157,7 +158,7 @@ export function Recargas() {
       )}
 
       {step === 2 && (
-        <div className="ticket">
+        <div className="card">
           <h2>Elige el plan</h2>
           <div className="plan-tabs mt-4">
             <button
@@ -210,7 +211,7 @@ export function Recargas() {
       )}
 
       {step === 3 && selectedOperator && selectedPlan && (
-        <div className="ticket">
+        <div className="card">
           <h2>Confirma y paga</h2>
           <p className="mt-3">
             {selectedOperator.name}, número {formatPhoneInput(phoneInput)}
@@ -218,16 +219,16 @@ export function Recargas() {
           <p>
             {selectedPlan.name}: <Money amountCop={selectedPlan.amount_cop} reference={selectedPlan.reference} />
           </p>
-          <div className="field mt-4">
+          <div className="form-row mt-4">
             <label htmlFor="customerName">Tu nombre (opcional)</label>
             <input
               id="customerName"
-              className="input"
+              className="field"
               value={customerName}
               onChange={(event) => setCustomerName(event.target.value)}
             />
           </div>
-          <div className="field">
+          <div className="form-row">
             <label>Cómo pagas</label>
             <div className="row">
               <button

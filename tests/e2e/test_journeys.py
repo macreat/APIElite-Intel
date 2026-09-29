@@ -58,6 +58,7 @@ def test_topup_reaches_the_shop_and_the_operator_closes_it(page: Page):
     expect(page.locator(".drawer")).to_contain_text("Paquete 7 días 5 GB")
     shot(page, "topup-console")
     act(page, "Marcar como completada")
+    expect(page.locator(".drawer")).to_contain_text("Completada")
 
     page.goto(f"{BASE_URL}/pedido/{tracking}")
     expect(page.get_by_text("Recarga exitosa.")).to_be_visible(timeout=5000)

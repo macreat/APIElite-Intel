@@ -3,11 +3,18 @@ import { getAgentStatus, listAdminOrders, listStockAlerts, updateOrderStatus } f
 import type { AgentStatus, OrderService, OrderStatus, StaffOrder, StockAlert } from "../../api/types";
 import { useAdminSocket, type ConnectionStatus } from "../../hooks/useAdminSocket";
 import { formatPhoneInput } from "../../lib/phone";
-import { relativeTime } from "../../lib/time";
+import { formatAge, relativeTime } from "../../lib/time";
 import { StatusChip } from "../../components/ui/StatusChip";
 import { OrderPayload } from "../../components/ui/OrderPayload";
 import { Money } from "../../components/ui/Money";
 import { ErrorNote } from "../../components/ui/Feedback";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { KpiCard } from "../../components/ui/KpiCard";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { PackageMinus, X } from "lucide-react";
+import { computeQueueKpis } from "../../lib/queueKpis";
+import { formatCOP } from "../../lib/money";
+import { HIDDEN_AMOUNT, useAmountPrivacy } from "../../state/AmountPrivacy";
 
 const SERVICE_LABELS: Record<OrderService, string> = {
   topup: "Recarga",
@@ -73,6 +80,7 @@ export function AdminQueue() {
   const [pickupDraft, setPickupDraft] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const { hidden } = useAmountPrivacy();
 
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 15000);
@@ -111,6 +119,15 @@ export function AdminQueue() {
 
   const selectedOrder = orders.find((order) => order.id === selectedId) ?? null;
 
+  useEffect(() => {
+    if (!selectedId) return undefined;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setSelectedId(null);
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [selectedId]);
+
   function openDrawer(order: StaffOrder) {
     setSelectedId(order.id);
     setReasonDraft("");
@@ -142,32 +159,44 @@ export function AdminQueue() {
     }
   }
 
+  const kpis = computeQueueKpis(orders);
+
   return (
     <div>
-      <div className="row-between">
-        <h1>Cola en vivo</h1>
-        <ConnectionIndicator status={connectionStatus} />
-      </div>
+      <PageHeader
+        title="Cola en vivo"
+        subtitle="Pedidos de la tienda en tiempo real. Ábrelos para ver qué preparar."
+        actions={
+          <>
+            <span className="conn-indicator">
+              <span className={`conn-dot${agent?.online ? " conn-dot--online" : " conn-dot--offline"}`} />
+              Agente {agent?.online ? "en línea" : "desconectado"}, {relativeTime(agent?.last_seen_at ?? null, nowMs)}
+            </span>
+            <ConnectionIndicator status={connectionStatus} />
+          </>
+        }
+      />
 
-      <div className="row mt-3">
-        <span className="conn-indicator">
-          <span className={`conn-dot${agent?.online ? " conn-dot--online" : " conn-dot--offline"}`} />
-          Agente {agent?.online ? "en línea" : "desconectado"}, último aviso {relativeTime(agent?.last_seen_at ?? null, nowMs)}
-        </span>
+      <div className="kpi-grid">
+        <KpiCard label="Esperando operador" value={String(kpis.waiting)} tone="waiting" />
+        <KpiCard label="En preparación" value={String(kpis.inProgress)} tone="progress" />
+        <KpiCard label="Listos para recoger" value={String(kpis.readyForPickup)} tone="positive" />
+        <KpiCard label="Ventas de hoy" value={hidden ? HIDDEN_AMOUNT : formatCOP(kpis.salesToday)} tone="neutral" />
       </div>
 
       {alerts.length > 0 && (
-        <div className="callout mt-3">
-          Pocas unidades: {alerts.map((alert) => `${alert.product_name} (${alert.stock})`).join(", ")}
+        <div className="callout callout--warning mt-4" role="status">
+          <PackageMinus aria-hidden="true" />
+          <span>Pocas unidades: {alerts.map((alert) => `${alert.product_name} (${alert.stock})`).join(", ")}</span>
         </div>
       )}
 
-      <div className="row mt-4">
-        <div className="field" style={{ marginBottom: 0 }}>
+      <div className="card filter-card mt-4">
+        <div className="form-row">
           <label htmlFor="serviceFilter">Servicio</label>
           <select
             id="serviceFilter"
-            className="select"
+            className="field"
             value={serviceFilter}
             onChange={(event) => setServiceFilter(event.target.value as OrderService | "all")}
           >
@@ -177,11 +206,11 @@ export function AdminQueue() {
             <option value="catalog">Papelería</option>
           </select>
         </div>
-        <div className="field" style={{ marginBottom: 0 }}>
+        <div className="form-row">
           <label htmlFor="statusFilter">Estado</label>
           <select
             id="statusFilter"
-            className="select"
+            className="field"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as OrderStatus | "all")}
           >
@@ -197,86 +226,109 @@ export function AdminQueue() {
         </div>
       </div>
 
-      <table className="admin-table mt-4">
-        <thead>
-          <tr>
-            <th>Código</th>
-            <th>Servicio</th>
-            <th>Estado</th>
-            <th>Monto</th>
-            <th>Edad</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {filteredOrders.map((order) => {
-            const age = ageMinutes(order.created_at, nowMs);
-            const stale = order.status === "PENDING_OPERATOR" && age > STALE_MINUTES;
-            return (
-              <tr key={order.id} className={stale ? "row--stale" : ""}>
-                <td data-label="Código">{order.tracking_code}</td>
-                <td data-label="Servicio">{SERVICE_LABELS[order.service]}</td>
-                <td data-label="Estado">
-                  <StatusChip status={order.status} />
-                </td>
-                <td data-label="Monto">
-                  <Money amountCop={order.amount_cop} />
-                </td>
-                <td data-label="Edad">{age} min</td>
-                <td data-label="Detalle">
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDrawer(order)}>
-                    Ver
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {filteredOrders.length === 0 && <p className="muted mt-4">No hay pedidos con este filtro.</p>}
+      {filteredOrders.length === 0 ? (
+        <div className="mt-4">
+          <EmptyState
+            title={orders.length === 0 ? "Todavía no hay pedidos" : "No hay pedidos con este filtro"}
+            hint={orders.length === 0 ? "Los pedidos nuevos aparecen aquí al instante, sin recargar." : "Prueba con otro servicio o estado."}
+          />
+        </div>
+      ) : (
+        <div className="card table-card mt-4">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Servicio</th>
+              <th>Estado</th>
+              <th>Monto</th>
+              <th>Edad</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {filteredOrders.map((order) => {
+              const age = ageMinutes(order.created_at, nowMs);
+              const stale = order.status === "PENDING_OPERATOR" && age > STALE_MINUTES;
+              return (
+                <tr key={order.id} className={stale ? "row--stale" : ""}>
+                  <td data-label="Código">{order.tracking_code}</td>
+                  <td data-label="Servicio">{SERVICE_LABELS[order.service]}</td>
+                  <td data-label="Estado">
+                    <StatusChip status={order.status} />
+                  </td>
+                  <td data-label="Monto">
+                    <Money amountCop={order.amount_cop} />
+                  </td>
+                  <td data-label="Edad">{formatAge(age)}</td>
+                  <td data-label="Detalle">
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDrawer(order)}>
+                      Ver
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        </div>
+      )}
 
       {selectedOrder && (
         <>
           <div className="drawer-backdrop" onClick={() => setSelectedId(null)} />
-          <div className="drawer">
+          <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
             <div className="row-between">
-              <h2>{selectedOrder.tracking_code}</h2>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelectedId(null)}>
-                Cerrar
+              <h2 id="drawer-title">{selectedOrder.tracking_code}</h2>
+              <button type="button" className="icon-btn" onClick={() => setSelectedId(null)} aria-label="Cerrar detalle">
+                <X aria-hidden="true" />
               </button>
             </div>
-            <StatusChip status={selectedOrder.status} />
-            <p className="mt-3">
+            <div className="row mt-2">
+              <StatusChip status={selectedOrder.status} />
+              <span className="muted">{SERVICE_LABELS[selectedOrder.service]}</span>
+            </div>
+            <p className="drawer__amount">
               <Money amountCop={selectedOrder.amount_cop} />
             </p>
-            <p className="muted">{selectedOrder.customer_name ?? "Cliente sin nombre"}</p>
-            <p className="muted">{selectedOrder.customer_phone ? formatPhoneInput(selectedOrder.customer_phone) : ""}</p>
 
-            <h3 className="mt-4">Detalle</h3>
+            <h3>Cliente</h3>
+            <dl className="detail-list card">
+              <div className="row-between">
+                <dt>Nombre</dt>
+                <dd>{selectedOrder.customer_name ?? "Sin nombre"}</dd>
+              </div>
+              <div className="row-between">
+                <dt>Celular</dt>
+                <dd>{selectedOrder.customer_phone ? formatPhoneInput(selectedOrder.customer_phone) : "Sin celular"}</dd>
+              </div>
+            </dl>
+
+            <h3>Qué preparar</h3>
             <OrderPayload order={selectedOrder} />
 
-            <h3 className="mt-4">Acciones</h3>
+            <h3>Acciones</h3>
             {actionError && <ErrorNote message={actionError} />}
             <div className="stack mt-3">
               {nextActions(selectedOrder).map((action) => (
-                <div key={action.status} className="ticket">
+                <div key={action.status} className="card">
                   {action.needsReason && (
-                    <div className="field">
+                    <div className="form-row">
                       <label htmlFor="reason">Motivo</label>
                       <input
                         id="reason"
-                        className="input"
+                        className="field"
                         value={reasonDraft}
                         onChange={(event) => setReasonDraft(event.target.value)}
                       />
                     </div>
                   )}
                   {action.needsPickupCode && (
-                    <div className="field">
+                    <div className="form-row">
                       <label htmlFor="pickup">Código de retiro</label>
                       <input
                         id="pickup"
-                        className="input"
+                        className="field"
                         value={pickupDraft}
                         onChange={(event) => setPickupDraft(event.target.value)}
                       />

@@ -1,24 +1,74 @@
 /*
- * Design tokens for the Elite storefront and admin console.
- * The subject is a print-and-top-up counter: paper, process inks, registration marks.
- * Yellow is never used as text on paper -- only as a fill behind key-colored text.
+ * Elite design tokens.
+ * One-to-one port of Elite Intel's tailwind.config.cjs (repository/elite-intel/frontend),
+ * plus the Tailwind default ramps it relies on (slate, rose, cyan) and amber for
+ * "waiting" states. Names match the Tailwind keys so both codebases read the same:
+ * navy.900 -> --navy-900, mint.600 -> --mint-600, and so on.
+ *
+ * Contrast of every text/background pair is checked by scripts/check-contrast.mjs.
  */
 :root {
-  /* Process-ink palette */
-  --paper: #f3f5f7;
-  --sheet: #ffffff;
-  --key: #23264a;
-  --cyan: #0093d0;
-  --magenta: #cf0a6e;
-  --yellow: #ffc400;
-  --rule: #cbd2da;
-  --muted: #5a6079;
+  color-scheme: dark;
 
-  /* Typography */
-  --font-display: "Archivo", system-ui, sans-serif;
-  --font-body: "Archivo", system-ui, sans-serif;
+  /* navy (Elite Intel) */
+  --navy-900: #0a0e1a;
+  --navy-800: #0f1629;
+  --navy-700: #151d35;
+  --navy-600: #1c2541;
+  --navy-500: #243050;
 
-  /* Spacing scale */
+  /* mint (Elite Intel) */
+  --mint-400: #5eead4;
+  --mint-500: #2dd4bf;
+  --mint-600: #00d4aa;
+  --mint-700: #00b894;
+
+  /* cyan (Elite Intel) */
+  --cyan-400: #22d3ee;
+  --cyan-500: #06b6d4;
+
+  /* Tailwind defaults used by Elite Intel */
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --rose-400: #fb7185;
+  --rose-500: #f43f5e;
+  --rose-600: #e11d48;
+  --amber-400: #fbbf24;
+
+  /* Brand mark (Elite Intel EliteLogo) */
+  --brand-hex-dim: #0f2d4a;
+  --brand-node-dim: #14365e;
+  --brand-node: #7eead4;
+
+  /* Lines and depth (Elite Intel boxShadow and border utilities) */
+  --hairline: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.1);
+  /* Input boundaries need 3:1 (WCAG 1.4.11); Elite Intel's white/10 is about 1.4:1. */
+  --field-border: #5a6480;
+  --card-bg: rgba(21, 29, 53, 0.6); /* navy-700 / 60 % */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-glow: 0 0 20px rgba(0, 212, 170, 0.15);
+  --glass: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+
+  /* Semantic aliases */
+  --bg: var(--navy-900);
+  --text: var(--slate-100);
+  --text-muted: var(--slate-400);
+  --text-faint: var(--slate-500);
+  --accent: var(--mint-500);
+  --primary: var(--mint-600);
+  --on-primary: var(--navy-900);
+  --danger-text: var(--rose-400);
+  --waiting: var(--amber-400);
+  --progress: var(--cyan-400);
+
+  /* Type (Inter, loaded in index.html; Elite Intel only named it) */
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Space, shape, motion */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -27,24 +77,19 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
-
-  /* Shape */
-  --radius-input: 2px;
+  --radius-lg: 8px;   /* rounded-lg: buttons, fields */
+  --radius-xl: 12px;  /* rounded-xl: cards */
   --radius-pill: 999px;
-
-  /* Interaction */
   --tap-target: 44px;
-  --focus-ring: 0 0 0 2px var(--cyan);
-  --transition-fast: 120ms ease;
-  --transition-base: 220ms ease;
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
 
-  /* Layout */
   --gutter: 16px;
   --content-max: 720px;
   --site-max: 1120px;
   --admin-max: 1280px;
-
-  color-scheme: light;
+  --topbar-h: 64px;
+  --tabbar-h: 64px;
 }
 
 @media (prefers-reduced-motion: reduce) {

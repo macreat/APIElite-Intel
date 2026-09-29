@@ -3,6 +3,7 @@ import { getDailyReport } from "../../api/admin";
 import type { DailyReport } from "../../api/types";
 import { Money } from "../../components/ui/Money";
 import { ErrorNote, Spinner } from "../../components/ui/Feedback";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 const SERVICE_LABELS: Record<string, string> = {
   topup: "Recargas",
@@ -33,10 +34,10 @@ export function AdminReportes() {
 
   return (
     <div>
-      <h1>Reporte diario</h1>
-      <div className="field mt-4" style={{ maxWidth: 220 }}>
+      <PageHeader title="Reporte diario" subtitle="Ventas cerradas, fallas y tiempo de atención del día." />
+      <div className="form-row mt-4" style={{ maxWidth: 220 }}>
         <label htmlFor="reportDate">Fecha</label>
-        <input id="reportDate" type="date" className="input" value={date} onChange={(event) => setDate(event.target.value)} />
+        <input id="reportDate" type="date" className="field" value={date} onChange={(event) => setDate(event.target.value)} />
       </div>
 
       {loading && <Spinner label="Cargando reporte" />}
@@ -44,7 +45,7 @@ export function AdminReportes() {
 
       {report && !loading && (
         <>
-          <h2 className="mt-5">Ventas por servicio</h2>
+          <h2 className="section-title">Ventas por servicio</h2>
           <div className="bars mt-3">
             {sales.length === 0 && <p className="muted">No hubo ventas cerradas este día.</p>}
             {sales.map(([service, amount]) => (
@@ -58,17 +59,18 @@ export function AdminReportes() {
             ))}
           </div>
 
-          <h2 className="mt-5">Tiempo mediano de atención</h2>
+          <h2 className="section-title">Tiempo mediano de atención</h2>
           <p>
             {report.median_minutes_to_close !== null
               ? `${report.median_minutes_to_close.toLocaleString("es-CO", { maximumFractionDigits: 1 })} minutos desde que llega a la tienda hasta que se cierra`
               : "Sin datos suficientes"}
           </p>
 
-          <h2 className="mt-5">Pedidos fallidos</h2>
+          <h2 className="section-title">Pedidos fallidos</h2>
           {report.failed_orders.length === 0 && <p className="muted">Ningún pedido falló este día.</p>}
           {report.failed_orders.length > 0 && (
-          <table className="admin-table mt-3">
+          <div className="card table-card mt-4">
+            <table className="admin-table">
             <thead>
               <tr>
                 <th>Pedido</th>
@@ -86,6 +88,7 @@ export function AdminReportes() {
               ))}
             </tbody>
           </table>
+          </div>
           )}
         </>
       )}

@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
+import { TabBar } from "./TabBar";
 import { DiscoveryTour } from "../tour/DiscoveryTour";
 
 export function SiteLayout() {
@@ -10,10 +11,11 @@ export function SiteLayout() {
         Saltar al contenido
       </a>
       <SiteHeader />
-      <main id="main">
+      <main id="main" className="site-main">
         <Outlet />
       </main>
       <SiteFooter />
+      <TabBar />
       <DiscoveryTour />
     </>
   );

@@ -22,7 +22,7 @@ export default tseslint.config(
       "react-refresh/only-export-components": [
         "error",
         // Context modules export their provider plus its hook, by design.
-        { allowConstantExport: true, allowExportNames: ["useAuth", "useCart", "useTour"] },
+        { allowConstantExport: true, allowExportNames: ["useAuth", "useCart", "useTour", "useAmountPrivacy"] },
       ],
       "@typescript-eslint/no-unused-vars": [
         "error",

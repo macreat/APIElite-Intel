@@ -4,6 +4,7 @@ import type { Category, Product } from "../../api/types";
 import { AdminOnly } from "../../components/auth/RequireStaff";
 import { Money } from "../../components/ui/Money";
 import { ErrorNote, Spinner } from "../../components/ui/Feedback";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 function CatalogoContent() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -59,21 +60,21 @@ function CatalogoContent() {
 
   return (
     <div>
-      <h1>Catálogo</h1>
+      <PageHeader title="Catálogo" subtitle="Productos, precios de mostrador y existencias." />
       {error && <ErrorNote message={error} />}
 
-      <div className="ticket mt-4">
+      <div className="card mt-4">
         <h3>Nuevo producto</h3>
         <div className="row mt-3">
-          <input className="input" placeholder="Nombre" value={newName} onChange={(event) => setNewName(event.target.value)} />
+          <input className="field" placeholder="Nombre" value={newName} onChange={(event) => setNewName(event.target.value)} />
           <input
-            className="input"
+            className="field"
             placeholder="Precio"
             inputMode="numeric"
             value={newPrice}
             onChange={(event) => setNewPrice(event.target.value)}
           />
-          <select className="select" value={newCategory} onChange={(event) => setNewCategory(event.target.value ? Number(event.target.value) : "")}>
+          <select className="field" value={newCategory} onChange={(event) => setNewCategory(event.target.value ? Number(event.target.value) : "")}>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -86,7 +87,9 @@ function CatalogoContent() {
         </div>
       </div>
 
-      <table className="admin-table mt-4">
+      <div className="card table-card mt-4">
+
+        <table className="admin-table">
         <thead>
           <tr>
             <th>Nombre</th>
@@ -101,7 +104,7 @@ function CatalogoContent() {
             <tr key={product.id}>
               <td data-label="Nombre">
                 <input
-                  className="input"
+                  className="field"
                   defaultValue={product.name}
                   onBlur={(event) => {
                     if (event.target.value !== product.name) saveProduct(product, { name: event.target.value });
@@ -111,7 +114,7 @@ function CatalogoContent() {
               <td data-label="Categoría">{product.category_name}</td>
               <td data-label="Precio">
                 <input
-                  className="input"
+                  className="field"
                   defaultValue={product.price_cop}
                   inputMode="numeric"
                   onBlur={(event) => {
@@ -122,7 +125,7 @@ function CatalogoContent() {
               </td>
               <td data-label="Existencias">
                 <input
-                  className="input"
+                  className="field"
                   defaultValue={product.stock ?? ""}
                   inputMode="numeric"
                   placeholder="Sin control"
@@ -135,7 +138,7 @@ function CatalogoContent() {
               <td data-label="Activo">
                 <button
                   type="button"
-                  className={`chip ${product.active ? "chip--fill-cyan" : "chip--outline-muted"}`}
+                  className={`chip ${product.active ? "chip--active" : "chip--idle"}`}
                   onClick={() => saveProduct(product, { active: !product.active })}
                 >
                   {product.active ? "Activo" : "Inactivo"}
@@ -145,6 +148,7 @@ function CatalogoContent() {
           ))}
         </tbody>
       </table>
+      </div>
       <p className="muted mt-3">
         Referencia de precios totales: {products.length} productos, valor promedio{" "}
         <Money amountCop={products.length ? Math.round(products.reduce((sum, p) => sum + p.price_cop, 0) / products.length) : 0} />

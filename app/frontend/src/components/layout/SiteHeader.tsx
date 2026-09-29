@@ -1,7 +1,10 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { CircleHelp, ShoppingCart, UserRound } from "lucide-react";
 import { useCart } from "../../state/CartContext";
 import { useTour } from "../../state/TourContext";
-import { RegistrationMark } from "../ui/RegistrationMark";
+import { Brand } from "../brand/Brand";
+import { SERVICES } from "../../lib/navigation";
+
 
 export function SiteHeader() {
   const { count } = useCart();
@@ -17,22 +20,26 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="container container--site site-header__row">
-        <Link to="/" className="wordmark">
-          <RegistrationMark />
-          Elite
-        </Link>
-        <nav className="site-nav" aria-label="Principal">
-          <NavLink to="/recargas">Recargas</NavLink>
-          <NavLink to="/impresiones">Impresiones</NavLink>
-          <NavLink to="/tienda">Papelería</NavLink>
+        <Brand product="Tienda" />
+        <nav className="pill-nav pill-nav--services" aria-label="Servicios">
+          {SERVICES.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to}>
+              <Icon aria-hidden="true" />
+              {label}
+            </NavLink>
+          ))}
         </nav>
-        <div className="site-header__tools">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={startTour} aria-label="Descubre cómo funciona">
-            <span className="site-header__tour-label">Descubre cómo funciona</span>
-            <span aria-hidden="true" className="site-header__tour-short">?</span>
+        <div className="site-header__tools pill-nav">
+          <button type="button" onClick={startTour} aria-label="Descubre cómo funciona" title="Descubre cómo funciona">
+            <CircleHelp aria-hidden="true" />
+            <span className="hide-phone">Cómo funciona</span>
           </button>
-          <NavLink to="/cuenta">Mi cuenta</NavLink>
-          <Link to="/carrito" aria-label={`Carrito, ${count} productos`}>
+          <NavLink to="/cuenta" aria-label="Mi cuenta">
+            <UserRound aria-hidden="true" />
+            <span className="hide-phone">Mi cuenta</span>
+          </NavLink>
+          <Link to="/carrito" className="hide-phone" aria-label={`Carrito, ${count} productos`}>
+            <ShoppingCart aria-hidden="true" />
             Carrito
             {count > 0 && <span className="cart-count">{count}</span>}
           </Link>

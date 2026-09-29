@@ -4,6 +4,7 @@ import type { AgentDevice } from "../../api/types";
 import { AdminOnly } from "../../components/auth/RequireStaff";
 import { ErrorNote, Spinner } from "../../components/ui/Feedback";
 import { relativeTime } from "../../lib/time";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 function AgenteContent() {
   const [devices, setDevices] = useState<AgentDevice[]>([]);
@@ -58,13 +59,13 @@ function AgenteContent() {
 
   return (
     <div>
-      <h1>Dispositivo del agente</h1>
+      <PageHeader title="Agente" subtitle="El computador del mostrador que recibe los pedidos. Solo se conecta hacia afuera." />
       {error && <ErrorNote message={error} />}
 
-      <div className="ticket mt-4">
+      <div className="card mt-4">
         <h3>Nuevo dispositivo</h3>
         <div className="row mt-3">
-          <input className="input" placeholder="Nombre del equipo" value={newName} onChange={(event) => setNewName(event.target.value)} />
+          <input className="field" placeholder="Nombre del equipo" value={newName} onChange={(event) => setNewName(event.target.value)} />
           <button type="button" className="btn btn-primary" onClick={handleIssue}>
             Generar token
           </button>
@@ -82,7 +83,9 @@ function AgenteContent() {
         )}
       </div>
 
-      <table className="admin-table mt-4">
+      <div className="card table-card mt-4">
+
+        <table className="admin-table">
         <thead>
           <tr>
             <th>Nombre</th>
@@ -96,7 +99,7 @@ function AgenteContent() {
             <tr key={device.id}>
               <td data-label="Nombre">{device.name}</td>
               <td data-label="Estado">
-                <span className={`chip ${device.revoked ? "chip--fill-magenta" : "chip--fill-cyan"}`}>
+                <span className={`chip ${device.revoked ? "chip--failed" : "chip--active"}`}>
                   {device.revoked ? "Revocado" : "Activo"}
                 </span>
               </td>
@@ -112,6 +115,7 @@ function AgenteContent() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

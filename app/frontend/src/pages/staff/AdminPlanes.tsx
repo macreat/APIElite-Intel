@@ -5,6 +5,7 @@ import type { Operator, Plan } from "../../api/types";
 import { AdminOnly } from "../../components/auth/RequireStaff";
 import { Money } from "../../components/ui/Money";
 import { ErrorNote, Spinner } from "../../components/ui/Feedback";
+import { PageHeader } from "../../components/ui/PageHeader";
 
 function PlanesContent() {
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -64,26 +65,26 @@ function PlanesContent() {
 
   return (
     <div>
-      <h1>Planes</h1>
+      <PageHeader title="Planes" subtitle="Recargas y paquetes que ven los clientes, por operador." />
       {error && <ErrorNote message={error} />}
 
-      <div className="ticket mt-4">
+      <div className="card mt-4">
         <h3>Nuevo plan</h3>
         <div className="row mt-3">
-          <select className="select" value={newOperator} onChange={(event) => setNewOperator(event.target.value)}>
+          <select className="field" value={newOperator} onChange={(event) => setNewOperator(event.target.value)}>
             {operators.map((operator) => (
               <option key={operator.id} value={operator.id}>
                 {operator.name}
               </option>
             ))}
           </select>
-          <select className="select" value={newKind} onChange={(event) => setNewKind(event.target.value as "recarga" | "paquete")}>
+          <select className="field" value={newKind} onChange={(event) => setNewKind(event.target.value as "recarga" | "paquete")}>
             <option value="recarga">Recarga</option>
             <option value="paquete">Paquete</option>
           </select>
-          <input className="input" placeholder="Nombre" value={newName} onChange={(event) => setNewName(event.target.value)} />
+          <input className="field" placeholder="Nombre" value={newName} onChange={(event) => setNewName(event.target.value)} />
           <input
-            className="input"
+            className="field"
             placeholder="Monto"
             inputMode="numeric"
             value={newAmount}
@@ -95,7 +96,9 @@ function PlanesContent() {
         </div>
       </div>
 
-      <table className="admin-table mt-4">
+      <div className="card table-card mt-4">
+
+        <table className="admin-table">
         <thead>
           <tr>
             <th>Operador</th>
@@ -119,7 +122,7 @@ function PlanesContent() {
               <td data-label="Activo">
                 <button
                   type="button"
-                  className={`chip ${plan.active ? "chip--fill-cyan" : "chip--outline-muted"}`}
+                  className={`chip ${plan.active ? "chip--active" : "chip--idle"}`}
                   onClick={() => toggleActive(plan)}
                 >
                   {plan.active ? "Activo" : "Inactivo"}
@@ -129,6 +132,7 @@ function PlanesContent() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

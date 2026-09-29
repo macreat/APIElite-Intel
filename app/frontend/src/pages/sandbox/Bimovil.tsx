@@ -19,38 +19,39 @@ export function Bimovil() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#eef1f4", padding: "32px 16px" }}>
-      <div className="container" style={{ maxWidth: 420 }}>
-        <div className="callout callout--practice">
+    // Deliberately unbranded and light: it stands in for a third-party portal, not for Elite.
+    <div className="practice-portal">
+      <div className="practice-portal__inner">
+        <div className="practice-portal__banner" role="note">
           Página de práctica. No es Bimóvil y no hace recargas reales.
         </div>
-        <div className="ticket mt-4">
+        <div className="practice-portal__panel">
           <h1>Recargas</h1>
           <form onSubmit={handleSubmit} className="stack mt-4">
-            <div className="field">
+            <div className="form-row">
               <label htmlFor="operator">Operador</label>
-              <select id="operator" className="select" value={operator} onChange={(event) => setOperator(event.target.value)}>
+              <select id="operator" className="field" value={operator} onChange={(event) => setOperator(event.target.value)}>
                 <option value="claro">Claro</option>
                 <option value="movistar">Movistar</option>
                 <option value="tigo">Tigo</option>
                 <option value="wom">WOM</option>
               </select>
             </div>
-            <div className="field">
+            <div className="form-row">
               <label htmlFor="phone">Número</label>
               <input
                 id="phone"
-                className="input"
+                className="field"
                 inputMode="numeric"
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
               />
             </div>
-            <div className="field">
+            <div className="form-row">
               <label htmlFor="amount">Monto</label>
               <input
                 id="amount"
-                className="input"
+                className="field"
                 inputMode="numeric"
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}

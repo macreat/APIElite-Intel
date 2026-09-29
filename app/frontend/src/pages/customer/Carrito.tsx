@@ -9,6 +9,8 @@ import { extractCheckoutToken } from "../../lib/checkoutToken";
 import { Money } from "../../components/ui/Money";
 import { ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { EmptyState } from "../../components/ui/EmptyState";
 
 export function Carrito() {
   const { state, dispatch, total } = useCart();
@@ -68,20 +70,25 @@ export function Carrito() {
   if (state.items.length === 0) {
     return (
       <div className="container mt-6 mb-6">
-        <h1>Tu carrito está vacío</h1>
-        <Link to="/tienda" className="btn btn-primary mt-4">
-          Ir a la tienda
-        </Link>
+        <EmptyState
+          title="Tu carrito está vacío"
+          hint="Agrega productos desde la tienda y confirma aquí para recoger en el mostrador."
+          action={
+            <Link to="/tienda" className="btn btn-primary">
+              Ir a la tienda
+            </Link>
+          }
+        />
       </div>
     );
   }
 
   return (
     <div className="container mt-6 mb-6">
-      <h1>Tu carrito</h1>
+      <PageHeader title="Tu carrito" subtitle="Revisa cantidades y confirma. Recoges en el mostrador con tu código." />
       <div className="stack mt-4">
         {state.items.map((item) => (
-          <div className="ticket row-between" key={item.productId}>
+          <div className="card row-between" key={item.productId}>
             <div>
               <strong>{item.name}</strong>
               <p className="muted">
@@ -120,31 +127,31 @@ export function Carrito() {
         ))}
       </div>
 
-      <div className="ticket mt-4">
+      <div className="card mt-4">
         <p className="total-line">
           <span>Total</span>
           <Money amountCop={total} />
         </p>
-        <div className="field mt-3">
+        <div className="form-row mt-3">
           <label htmlFor="cartName">Tu nombre</label>
           <input
             id="cartName"
-            className="input"
+            className="field"
             value={customerName}
             onChange={(event) => setCustomerName(event.target.value)}
           />
         </div>
-        <div className="field">
+        <div className="form-row">
           <label htmlFor="cartPhone">Tu celular</label>
           <input
             id="cartPhone"
-            className={`input${phoneInput && !phoneValid ? " input--invalid" : ""}`}
+            className={`field${phoneInput && !phoneValid ? " field--invalid" : ""}`}
             inputMode="numeric"
             value={formatPhoneInput(phoneInput)}
             onChange={(event) => setPhoneInput(event.target.value)}
           />
         </div>
-        <div className="field">
+        <div className="form-row">
           <label>Cómo pagas</label>
           <div className="row">
             <button
