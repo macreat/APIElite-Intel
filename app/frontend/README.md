@@ -21,8 +21,17 @@ The staff queue listens to `/admin/ws` and reconnects with backoff.
 
 ## Visual system
 
-Process printing: paper, the four inks and registration marks, shared with `docs/demo.html`.
-Tokens are in `src/styles/tokens.css`; there is no UI kit.
+The Elite Intel design system, shared with the desktop app in `repository/elite-intel`.
+
+- `src/styles/tokens.css` ports Elite Intel's `tailwind.config.cjs` one to one (`navy.900` becomes `--navy-900`, `mint.600` becomes `--mint-600`).
+- `src/styles/global.css` keeps Elite Intel's component names: `card`, `btn-primary`, `btn-secondary`, `btn-danger`, `field`, `label`.
+- Inter is loaded explicitly, icons come from `lucide-react`, and the brand is the three-hexagon mark with the ELITE INTEL wordmark (`src/components/brand/Brand.tsx`).
+- Staff pages mirror Elite Intel's shell (centered brand, pill navigation, KPI cards, filter and table cards) and its eye toggle that hides amounts.
+- Phones get a bottom tab bar; the home page opens an order by tracking code.
+- `/sandbox/bimovil` is deliberately unbranded and light: it stands in for a third-party portal.
+
+`npm test` runs `scripts/check-contrast.mjs` first: every text and status pair must meet WCAG AA, and field borders 3:1.
+Four places where Elite Intel itself falls short (CSS `zoom`, white text on mint, unloaded Inter, `white/10` field borders) are intentionally not copied; see `openspec/changes/archive/2026-09-29-elite-design-integration/verify-report.md`.
 
 ## Run
 

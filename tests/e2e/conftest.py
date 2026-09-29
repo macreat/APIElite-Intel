@@ -33,7 +33,7 @@ def page(browser, request):
     page = context.new_page()
     errors: list[str] = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.on("console", lambda msg: msg.type == "error" and errors.append(msg.text))
+    page.on("console", lambda msg: msg.type == "error" and not _host_network_event(msg.text) and errors.append(msg.text))
     page.errors = errors
     page.viewport_tag = request.node.callspec.id
     yield page
@@ -50,6 +50,13 @@ def shot(page: Page, name: str) -> None:
 def no_horizontal_scroll(page: Page) -> None:
     width = page.evaluate("document.documentElement.scrollWidth")
     assert width <= page.viewport_size["width"], f"horizontal scroll: {width}px"
+
+
+def _host_network_event(text: str) -> bool:
+    """Chrome reports ERR_NETWORK_CHANGED when Docker re-plumbs host interfaces
+    (for example right after `docker compose up` recreates a container). It is an
+    event of the machine running the tests, not a defect of the page."""
+    return "ERR_NETWORK_CHANGED" in text
 
 
 TRACKING_RE = re.compile(r"\b[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\b")
