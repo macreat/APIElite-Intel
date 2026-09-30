@@ -1,0 +1,52 @@
+# Production override for the store server.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Differences from development:
+# - every secret and the public URL come from .env.production (required, no defaults);
+# - OTP codes are never echoed in API responses;
+# - PostgreSQL and the API are not published on the host: only nginx is, for the store LAN;
+# - Cloudflare Tunnel publishes the site over HTTPS without opening router ports.
+
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+    ports: !reset []
+    restart: unless-stopped
+
+  commerce:
+    environment:
+      DATABASE_URL: postgresql+asyncpg://elite:${POSTGRES_PASSWORD}@postgres:5432/elite
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      SIGNING_SECRET: ${SIGNING_SECRET:?set SIGNING_SECRET}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?set WEBHOOK_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:?set OPERATOR_EMAIL}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?set OPERATOR_PASSWORD}
+      AGENT_BOOTSTRAP_TOKEN: ""
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL, for example https://tudominio.com}
+      CORS_ORIGINS: ${PUBLIC_BASE_URL}
+      OTP_DEV_ECHO: "false"
+      # The sandbox lets anyone approve their own payment: keep online payment off until a real gateway exists.
+      ONLINE_PAYMENTS_ENABLED: ${ONLINE_PAYMENTS_ENABLED:-false}
+      ELITE_CONNECTOR_URL: ${ELITE_CONNECTOR_URL:-}
+      ELITE_CONNECTOR_TOKEN: ${ELITE_CONNECTOR_TOKEN:-}
+    ports: !reset []
+    restart: unless-stopped
+
+  frontend:
+    # Reachable on the store LAN (the counter PC) and by the tunnel. Never port-forward it on the router.
+    ports: !override
+      - "${LAN_PORT:-3300}:80"
+    restart: unless-stopped
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: elite_tunnel
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - frontend
+    restart: unless-stopped

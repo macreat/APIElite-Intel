@@ -58,7 +58,8 @@ docker compose --profile agent up -d --build
 Place a top-up at `/recargas` and watch it arrive in the admin console: the dry-run agent acknowledges it within a second, and you close it from the console.
 Stop the agent (`docker stop elite_agent`), place two orders, start it again, and both arrive in order, exactly once.
 
-Development credentials and secrets are compose defaults; override `JWT_SECRET`, `SIGNING_SECRET`, `WEBHOOK_SECRET`, the passwords and `AGENT_BOOTSTRAP_TOKEN` through the environment for any shared deployment.
+Development credentials and secrets are compose defaults, suitable only for a local machine.
+For production use `docker-compose.prod.yml`, which requires every secret, turns off the OTP echo and the sandbox payment, and publishes the site through Cloudflare Tunnel: follow [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ---
 
@@ -136,6 +137,7 @@ tests/e2e/.venv/bin/python -m pytest -q tests/e2e
 
 ## Documents
 
+- **[Despliegue en el servidor del local](docs/DEPLOY.md)** - servidor, dominio, HTTPS con Cloudflare Tunnel, agente en el mostrador, respaldos (paso a paso, en español)
 - [Interactive proposal](docs/demo.html) - a guided journey: you place a top-up, follow it to the shop PC and confirm it as the operator
 - [Product Requirements Document](docs/prdElite.pdf) - scope, requirements, architecture, API, timeline, pricing
 - [Architecture](docs/architecture/architecture.md) - how it is built and how it evolves

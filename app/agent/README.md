@@ -15,7 +15,7 @@ npm install
 npm run build
 ```
 
-Copy `env.example` to `.env` (or otherwise export the same variables) before starting the agent.
+The agent reads its configuration from environment variables only; it does not load a `.env` file. `env.example` lists them; export them in the shell, the service definition or the start script.
 
 Run in development with hot reload:
 
@@ -30,6 +30,9 @@ npm start
 ```
 
 ## Install as a Windows service (NSSM)
+
+> **Only for `dry-run` mode.** A Windows service runs in session 0, which has no desktop, so in `desktop` mode the Bimovil window would never appear to the operator.
+> For `desktop` mode, start the agent with the operator's Windows session through Task Scheduler ("At log on", "Run only when user is logged on"); see `docs/DEPLOY.md`, step 8.
 
 The agent is a long-running Node.js process, so on the business PC it should run as a Windows service that restarts automatically if the PC reboots.
 

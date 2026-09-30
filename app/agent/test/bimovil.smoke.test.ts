@@ -4,6 +4,8 @@
  * Runs the real desktop executor against a live form and proves two things:
  * the selectors still fill every field, and the agent never submits.
  * Opt-in: set BIMOVIL_SMOKE_URL (for example http://localhost:3300/sandbox/bimovil).
+ * Against the real Bimovil, also set DATA_DIR to the agent's data folder so the logged-in
+ * profile is used, and stop the running agent first (a profile opens in one browser at a time).
  */
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,7 +25,9 @@ describe.skipIf(!url)("Bimovil pre-fill smoke test", () => {
       AGENT_BROWSER_HEADLESS: "true",
       AGENT_BROWSER_PATH: process.env.AGENT_BROWSER_PATH,
     }),
-    dataDir: mkdtempSync(path.join(tmpdir(), "elite-agent-smoke-")),
+    // With DATA_DIR the test reuses the operator's browser profile (and its open Bimovil
+    // session); without it, a throwaway profile is enough for the practice page.
+    dataDir: process.env.DATA_DIR || mkdtempSync(path.join(tmpdir(), "elite-agent-smoke-")),
   };
   const log = createLogger("smoke");
 
