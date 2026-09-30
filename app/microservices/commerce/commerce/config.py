@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     retention_days: int = 7
     payment_expiry_minutes: int = 30
     otp_dev_echo: bool = True
+    # Off in production until a real gateway (Wompi, Mercado Pago) replaces the sandbox:
+    # the sandbox lets anyone approve their own payment.
+    online_payments_enabled: bool = True
+    # Business days (daily report) follow the store's clock, not UTC.
+    store_timezone: str = "America/Bogota"
 
     cors_origins: str = "http://localhost:3300,http://localhost:5173"
 

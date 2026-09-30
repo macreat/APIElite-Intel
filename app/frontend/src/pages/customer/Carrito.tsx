@@ -11,8 +11,10 @@ import { ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { useOnlinePayments } from "../../hooks/useOnlinePayments";
 
 export function Carrito() {
+  const onlineEnabled = useOnlinePayments();
   const { state, dispatch, total } = useCart();
   const navigate = useNavigate();
 
@@ -162,14 +164,16 @@ export function Carrito() {
             >
               En la tienda
             </button>
-            <button
-              type="button"
-              className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
-              aria-pressed={paymentMethod === "online"}
-              onClick={() => setPaymentMethod("online")}
-            >
-              En línea
-            </button>
+            {onlineEnabled && (
+              <button
+                type="button"
+                className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
+                aria-pressed={paymentMethod === "online"}
+                onClick={() => setPaymentMethod("online")}
+              >
+                En línea
+              </button>
+            )}
           </div>
         </div>
         {submitError && <ErrorNote message={submitError} />}

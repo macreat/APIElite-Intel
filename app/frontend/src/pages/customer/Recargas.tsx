@@ -12,6 +12,7 @@ import { Money } from "../../components/ui/Money";
 import { Spinner, ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { useOnlinePayments } from "../../hooks/useOnlinePayments";
 
 const STEPS = ["Operador", "Número", "Plan", "Confirmar"];
 
@@ -22,6 +23,7 @@ function planDetail(plan: Plan): string {
 }
 
 export function Recargas() {
+  const onlineEnabled = useOnlinePayments();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
 
@@ -239,14 +241,16 @@ export function Recargas() {
               >
                 En la tienda
               </button>
-              <button
-                type="button"
-                className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
-                aria-pressed={paymentMethod === "online"}
-                onClick={() => setPaymentMethod("online")}
-              >
-                En línea
-              </button>
+              {onlineEnabled && (
+                <button
+                  type="button"
+                  className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
+                  aria-pressed={paymentMethod === "online"}
+                  onClick={() => setPaymentMethod("online")}
+                >
+                  En línea
+                </button>
+              )}
             </div>
           </div>
           {submitError && <ErrorNote message={submitError} />}

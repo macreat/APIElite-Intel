@@ -16,6 +16,7 @@ import { Money } from "../../components/ui/Money";
 import { ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { useOnlinePayments } from "../../hooks/useOnlinePayments";
 
 interface FileEntry {
   localId: string;
@@ -37,6 +38,7 @@ function newLocalId(): string {
 }
 
 export function Impresiones() {
+  const onlineEnabled = useOnlinePayments();
   const navigate = useNavigate();
   const [files, setFiles] = useState<FileEntry[]>([]);
   const [dragActive, setDragActive] = useState(false);
@@ -380,14 +382,16 @@ export function Impresiones() {
               >
                 En la tienda
               </button>
-              <button
-                type="button"
-                className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
-                aria-pressed={paymentMethod === "online"}
-                onClick={() => setPaymentMethod("online")}
-              >
-                En línea
-              </button>
+              {onlineEnabled && (
+                <button
+                  type="button"
+                  className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
+                  aria-pressed={paymentMethod === "online"}
+                  onClick={() => setPaymentMethod("online")}
+                >
+                  En línea
+                </button>
+              )}
             </div>
           </div>
           {submitError && <ErrorNote message={submitError} />}

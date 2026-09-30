@@ -2,12 +2,14 @@
 
 import statistics
 from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from ulid import ULID
 
 from ...bus import bus
+from ...config import settings
 from ...errors import ApiError
 from ...security import generate_pickup_code, generate_tracking_code
 from . import hooks
@@ -47,6 +49,19 @@ async def find_by_idempotency_key(session: AsyncSession, idempotency_key: str) -
     return result.scalar_one_or_none()
 
 
+def ensure_payment_method_available(payment_method: str) -> None:
+    """Reject unknown methods, and online payment while no real gateway is configured."""
+    if payment_method not in ("online", "store"):
+        raise ApiError("invalid_payment_method", 422, "Use online or store.", "payment_method")
+    if payment_method == "online" and not settings.online_payments_enabled:
+        raise ApiError(
+            "online_payments_disabled",
+            422,
+            "Online payment is not available yet. Pay in the store.",
+            "payment_method",
+        )
+
+
 async def creation_status(session: AsyncSession, idempotency_key: str) -> int:
     """201 for a new order, 200 when the key replays an existing one (RNF-07)."""
     return 200 if await find_by_idempotency_key(session, idempotency_key) else 201
@@ -81,6 +96,7 @@ async def create_order(
 
     Caller is responsible for the idempotency lookup before calling this.
     """
+    ensure_payment_method_available(payment_method)
     order = Order(
         id=new_order_id(),
         service=service,
@@ -231,9 +247,16 @@ async def expire_stale_payments(session: AsyncSession, minutes: int) -> int:
     return count
 
 
+def store_today() -> date:
+    return datetime.now(ZoneInfo(settings.store_timezone)).date()
+
+
 async def daily_report(session: AsyncSession, report_date: date) -> dict:
-    day_start = datetime.combine(report_date, time.min, tzinfo=UTC)
-    day_end = datetime.combine(report_date, time.max, tzinfo=UTC)
+    # A business day runs midnight to midnight in the store's timezone: in Colombia,
+    # an 8 p.m. sale is already the next day in UTC and must still count today.
+    store_tz = ZoneInfo(settings.store_timezone)
+    day_start = datetime.combine(report_date, time.min, tzinfo=store_tz)
+    day_end = datetime.combine(report_date, time.max, tzinfo=store_tz)
 
     result = await session.execute(
         select(Order).where(Order.created_at >= day_start, Order.created_at <= day_end)

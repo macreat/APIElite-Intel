@@ -14,3 +14,5 @@ test-results/
 playwright-report/
 app/agent/data/
 .agent-data/
+.env.production
+*.tsbuildinfo

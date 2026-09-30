@@ -62,3 +62,30 @@ def test_store_payment(client):
     created = create_topup(client, "k-shop").json()
     assert created["checkout_url"] is None
     assert created["status"] == "PENDING_OPERATOR"
+
+
+def test_online_payment_can_be_switched_off(client, monkeypatch):
+    from commerce.config import settings
+
+    assert client.get("/api/v1/payments/methods").json() == {"store": True, "online": True}
+    online = create_topup(client, "k-before-off", pay="online").json()
+
+    monkeypatch.setattr(settings, "online_payments_enabled", False)
+    assert client.get("/api/v1/payments/methods").json() == {"store": True, "online": False}
+    res = create_topup(client, "k-off", pay="online")
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "online_payments_disabled"
+    # A leftover sandbox link cannot be used to approve a payment.
+    token = token_of(online)
+    assert (
+        client.post(f"/api/v1/payments/sandbox/{token}", json={"decision": "approve"}).status_code
+        == 404
+    )
+    assert run(lambda s: get_order(s, online["order_id"])).status == "AWAITING_PAYMENT"
+    assert create_topup(client, "k-store-still", pay="store").status_code == 201
+
+
+def test_unknown_payment_method_rejected(client):
+    res = create_topup(client, "k-cash", pay="efectivo")
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "invalid_payment_method"

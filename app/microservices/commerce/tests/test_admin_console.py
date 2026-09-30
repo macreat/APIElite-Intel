@@ -6,6 +6,7 @@ import pytest
 from helpers import create_topup, login, set_status
 
 from commerce.modules.connector import service as connector
+from commerce.modules.orders.service import daily_report, store_today
 
 
 def test_operator_blocked_from_crud(client):
@@ -61,7 +62,7 @@ def test_report_totals(client):
         order_id = create_topup(client, key, plan=plan).json()["order_id"]
         set_status(client, admin, order_id, "IN_PROGRESS")
         set_status(client, admin, order_id, "COMPLETED")
-    today = datetime.date.today().isoformat()
+    today = store_today().isoformat()
     report = client.get("/api/v1/admin/reports/daily", params={"date": today}, headers=admin).json()
     assert "sales_by_service" in report, report
     assert report["sales_by_service"]["topup"] == 15000
@@ -106,3 +107,29 @@ def test_staff_queue_includes_the_service_payload(client):
     assert order["payload"]["operator_name"] == "Claro"
     assert order["payload"]["amount_cop"] == 15000
     assert order["amount_cop"] == 15000
+
+
+def test_report_follows_the_store_clock(client):
+    """An 8 p.m. sale in Bogotá is 01:00 UTC the next day; it must count on the store's day."""
+    from helpers import run
+    from sqlalchemy import update
+
+    from commerce.modules.orders.models import Order
+
+    admin = login(client)
+    order_id = create_topup(client, "k-evening", plan="claro-rec-10k").json()["order_id"]
+    set_status(client, admin, order_id, "IN_PROGRESS")
+    set_status(client, admin, order_id, "COMPLETED")
+    evening = datetime.datetime(
+        2026, 9, 30, 1, 0, tzinfo=datetime.UTC
+    )  # 2026-09-29 20:00 in Bogotá
+
+    async def at_evening(session):
+        await session.execute(update(Order).where(Order.id == order_id).values(created_at=evening))
+        await session.commit()
+
+    run(at_evening)
+    store_day = run(lambda s: daily_report(s, datetime.date(2026, 9, 29)))
+    next_day = run(lambda s: daily_report(s, datetime.date(2026, 9, 30)))
+    assert store_day["sales_by_service"].get("topup") == 10000
+    assert "topup" not in next_day["sales_by_service"]
