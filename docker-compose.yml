@@ -31,7 +31,8 @@ services:
       OPERATOR_EMAIL: operador@elite.local
       OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:-operador1234}
       AGENT_BOOTSTRAP_TOKEN: ${AGENT_BOOTSTRAP_TOKEN:-dev-agent-token}
-      PUBLIC_BASE_URL: http://localhost:3300
+      # Follows WEB_PORT so signed file and checkout links point at the published site.
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:${WEB_PORT:-3300}}
       UPLOAD_DIR: /data/uploads
       SEED_CATALOG_FILE: /seed/seed_catalog.json
       SEED_TOPUPS_FILE: /seed/seed_topups.json
@@ -50,7 +51,8 @@ services:
     build: ./app/frontend
     container_name: elite_frontend
     ports:
-      - "3300:80"
+      # WEB_PORT=80 publishes the site on the main HTTP port: WEB_PORT=80 docker compose up -d
+      - "${WEB_PORT:-3300}:80"
     depends_on:
       - commerce
 
