@@ -1,0 +1,838 @@
+/*
+ * Immersive home (references: hydroflowdrink.com, revvideoproductions.com, essentiasafari.com),
+ * rebuilt in Elite Intel's identity: the hexagon is the shape, the mint line is the stroke.
+ * Uses the tokens in tokens.css only. Motion lives in Home.tsx (GSAP + ScrollTrigger + Lenis)
+ * and is skipped entirely under prefers-reduced-motion (.xp--still).
+ */
+
+html.has-smooth-scroll {
+  scroll-behavior: auto;
+}
+
+.xp {
+  overflow-x: clip;
+}
+
+.xp-eyebrow {
+  margin: 0 0 var(--space-3);
+  color: var(--mint-500);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.xp-glyph {
+  width: 14px;
+  height: 15px;
+  flex: none;
+}
+
+.xp-glyph path {
+  fill: none;
+  stroke: var(--mint-500);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* ---------- Preloader (Essentia: the logo draws itself) ---------- */
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  background: var(--navy-900);
+  pointer-events: none;
+  transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+  clip-path: inset(0 0 0 0);
+}
+
+.preloader--leaving {
+  clip-path: inset(0 0 100% 0);
+}
+
+.preloader__mark {
+  width: 96px;
+  height: 104px;
+}
+
+.preloader .draw {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: xp-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.preloader .draw--mint {
+  stroke: var(--mint-600);
+}
+
+.preloader .draw--dim {
+  stroke: #2b6cb0;
+}
+
+.preloader .d2 {
+  animation-delay: 0.25s;
+}
+
+.preloader .d3 {
+  animation-delay: 0.4s;
+}
+
+.preloader__node {
+  fill: var(--brand-node);
+  opacity: 0;
+  transform-origin: 50px 56.4px;
+  animation: xp-pop 0.4s 0.95s ease-out forwards;
+}
+
+.preloader__word {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  opacity: 0;
+  animation: xp-fade 0.6s 0.7s ease-out forwards;
+}
+
+.preloader__word b {
+  color: var(--mint-500);
+}
+
+.preloader__line {
+  width: 160px;
+  height: 1px;
+  background: var(--mint-500);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: xp-line 0.8s 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes xp-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes xp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes xp-fade {
+  to {
+    opacity: 1;
+    letter-spacing: 0.22em;
+  }
+}
+
+@keyframes xp-line {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Hero (Hydroflow: the object over giant type) ---------- */
+
+.xp-hero {
+  position: relative;
+  min-height: calc(100svh - var(--topbar-h));
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(55% 60% at 50% 45%, rgba(0, 212, 170, 0.12), transparent 70%), var(--navy-900);
+}
+
+/* Hexagonal grid, the Elite answer to Hydroflow's graph paper. */
+.xp-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='55.4' height='96' viewBox='0 0 55.4 96'%3E%3Cpath d='M27.7 0 L55.4 16 L55.4 48 L27.7 64 L0 48 L0 16 Z M27.7 64 L27.7 96' fill='none' stroke='%23ffffff' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 55.4px 96px;
+  mask-image: radial-gradient(70% 70% at 50% 45%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 45%, #000 30%, transparent 85%);
+}
+
+.xp-hero__title {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding-top: var(--space-6);
+  line-height: 0.82;
+  font-size: clamp(4.2rem, 19vw, 17rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.xp-word-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.06em;
+}
+
+.xp-word {
+  display: block;
+  will-change: transform;
+}
+
+.xp-word--left {
+  color: #ffffff;
+  transform: translateX(-6%);
+}
+
+/* The linear identity in type: INTEL is only a mint stroke. */
+.xp-word--right {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--mint-500);
+  transform: translateX(6%);
+}
+
+.xp-hero__object {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.hexscene {
+  width: min(78vw, 640px);
+  aspect-ratio: 1;
+}
+
+.hexscene canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.xp-hero__fallback {
+  width: min(48vw, 320px);
+  height: auto;
+  filter: drop-shadow(0 0 32px rgba(0, 212, 170, 0.35));
+}
+
+.xp-hero__foot {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: var(--space-4);
+  align-items: end;
+  padding: var(--space-5) var(--gutter) var(--space-6);
+  max-width: var(--site-max);
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+  .xp-hero__foot {
+    grid-template-columns: 1fr auto auto;
+  }
+}
+
+.xp-hero__lede {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--slate-300);
+  font-size: 1.05rem;
+}
+
+.xp-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.xp-scrollcue {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 52px;
+  color: var(--mint-500);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: rgba(0, 212, 170, 0.1);
+  animation: xp-bob 2.4s ease-in-out infinite;
+}
+
+.xp-scrollcue svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (min-width: 900px) {
+  .xp-scrollcue {
+    display: grid;
+  }
+}
+
+@keyframes xp-bob {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- Marquee (Hydroflow's partner row) ---------- */
+
+.xp-marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--hairline);
+  background: var(--navy-800);
+}
+
+.xp-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: xp-marquee 36s linear infinite;
+}
+
+.xp-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-6) var(--space-4) 0;
+  color: var(--slate-300);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@keyframes xp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Hexagon reveal (Essentia's arch, as a hexagon) ---------- */
+
+.xp-reveal {
+  position: relative;
+  height: 100svh;
+}
+
+.xp-reveal__stage {
+  --r: 13vmax;
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--navy-900);
+}
+
+.xp-reveal__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Pointy-top hexagon of radius --r around the center: the logo's geometry. */
+  clip-path: polygon(
+    50% calc(50% - var(--r)),
+    calc(50% + var(--r) * 0.866) calc(50% - var(--r) * 0.5),
+    calc(50% + var(--r) * 0.866) calc(50% + var(--r) * 0.5),
+    50% calc(50% + var(--r)),
+    calc(50% - var(--r) * 0.866) calc(50% + var(--r) * 0.5),
+    calc(50% - var(--r) * 0.866) calc(50% - var(--r) * 0.5)
+  );
+}
+
+.xp-reveal__outline {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  translate: -50% -50%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.xp-reveal__outline path {
+  fill: none;
+  stroke: var(--mint-500);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.xp-reveal__copy {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: var(--space-8) var(--gutter) var(--space-7);
+  background: linear-gradient(transparent, rgba(10, 14, 26, 0.92) 55%);
+  text-align: center;
+}
+
+.xp-reveal__copy h2 {
+  max-width: 18ch;
+  margin: 0 auto;
+  font-size: clamp(2rem, 5.5vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.xp-reveal__copy p {
+  margin: var(--space-4) auto 0;
+  max-width: 44ch;
+  color: var(--slate-300);
+}
+
+/* ---------- Services (Hydroflow's product spec sheet) ---------- */
+
+.xp-services {
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter) 0;
+}
+
+.xp-svc {
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+  padding: var(--space-7) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+@media (min-width: 900px) {
+  .xp-svc {
+    grid-template-columns: 1fr 1.15fr 0.8fr;
+    gap: var(--space-6);
+    min-height: 92vh;
+  }
+  .xp-svc--flip .xp-svc__copy {
+    order: 3;
+  }
+  .xp-svc--flip .xp-svc__aside {
+    order: 1;
+  }
+}
+
+.xp-svc h2 {
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.xp-specs {
+  display: grid;
+  gap: 0;
+  margin: var(--space-5) 0 0;
+}
+
+.xp-specs div {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) 0;
+  border-top: 1px dashed var(--line);
+}
+
+.xp-specs dt {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.xp-specs dd {
+  margin: 0;
+  color: var(--slate-100);
+  font-weight: 600;
+}
+
+.xp-svc__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 200 / 230;
+  width: min(100%, 460px);
+  margin-inline: auto;
+}
+
+.hexframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hexframe path {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.hexframe__main {
+  stroke: var(--mint-500);
+  stroke-width: 2;
+}
+
+.hexframe__echo {
+  stroke: #2b6cb0;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.xp-svc__img {
+  position: relative;
+  width: 86%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  /* Soft hexagonal vignette: the render's own background melts into the page. */
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  will-change: transform;
+}
+
+.xp-svc__aside p {
+  color: var(--slate-300);
+  margin-bottom: var(--space-5);
+}
+
+/* ---------- Product fan (Rev's tilted reel cards) ---------- */
+
+.xp-fan {
+  padding: var(--space-8) 0 var(--space-7);
+  overflow: hidden;
+}
+
+@media (min-width: 900px) {
+  .xp-fan {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+.xp-fan__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: var(--site-max);
+  margin: 0 auto var(--space-6);
+  padding-inline: var(--gutter);
+}
+
+.xp-fan__head h2 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.xp-fan__cart {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.xp-fan__track {
+  display: flex;
+  gap: var(--space-5);
+  padding: var(--space-5) max(var(--gutter), calc((100vw - var(--site-max)) / 2 + var(--gutter)));
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+@media (min-width: 900px) {
+  .xp-fan__track {
+    overflow: visible;
+    will-change: transform;
+  }
+}
+
+.xp-card {
+  flex: none;
+  width: min(72vw, 260px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--navy-700);
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  scroll-snap-align: center;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform var(--transition-base), border-color var(--transition-base);
+}
+
+.xp-card:hover,
+.xp-card:focus-within {
+  transform: rotate(0deg) translateY(-6px);
+  border-color: rgba(0, 212, 170, 0.5);
+}
+
+.xp-card__swatch {
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  font-size: 2.6rem;
+}
+
+.xp-card__cat {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.xp-card h3 {
+  min-height: 2.6em;
+  font-size: 0.98rem;
+  line-height: 1.3;
+}
+
+.xp-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.xp-card__foot strong {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Bento (Hydroflow's "Scan it, trade it" grid) ---------- */
+
+.xp-bento {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 900px) {
+  .xp-bento {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-rows: auto auto;
+  }
+  .xp-bento__track {
+    grid-row: span 2;
+  }
+  .xp-stat--mint {
+    grid-column: span 2;
+  }
+}
+
+.xp-cell {
+  position: relative;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--hairline);
+  background: var(--card-bg);
+  overflow: hidden;
+}
+
+.xp-bento__track h2 {
+  margin-top: var(--space-4);
+  font-size: 1.6rem;
+}
+
+.xp-bento__track .muted {
+  margin: var(--space-2) 0 0;
+}
+
+.xp-track-form {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.xp-track-form .field {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+}
+
+.xp-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-height: 160px;
+}
+
+.xp-stat::after {
+  content: "";
+  position: absolute;
+  right: -28px;
+  top: -24px;
+  width: 120px;
+  height: 138px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(160deg, rgba(0, 212, 170, 0.14), transparent 70%);
+}
+
+.xp-stat strong {
+  color: #ffffff;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-stat span {
+  color: var(--text-muted);
+  max-width: 26ch;
+}
+
+.xp-stat--mint strong {
+  color: var(--mint-500);
+}
+
+/* ---------- How it works (Essentia's ruled columns) ---------- */
+
+.xp-how {
+  padding-top: var(--space-8);
+  text-align: center;
+}
+
+.xp-how h2 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.xp-steps {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+@media (min-width: 900px) {
+  .xp-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+}
+
+.xp-steps li {
+  --line: 1;
+  position: relative;
+  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+}
+
+.xp-steps li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(var(--mint-500), transparent);
+  transform: scaleY(var(--line));
+  transform-origin: top;
+}
+
+.xp-steps h3 {
+  font-size: 1.15rem;
+}
+
+.xp-steps p {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+}
+
+/* ---------- Outro (Hydroflow's giant footer wordmark) ---------- */
+
+.xp-outro {
+  padding: var(--space-8) 0 var(--space-6);
+}
+
+.xp-outro__word {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding-inline: var(--gutter);
+}
+
+.xp-outro__word text {
+  font-family: var(--font);
+  font-size: 200px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  fill: rgba(0, 212, 170, 0.04);
+  stroke: var(--mint-500);
+  stroke-width: 1.5;
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 0;
+}
+
+.xp-outro__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--hairline);
+}
+
+.xp-outro__row p {
+  flex: 1;
+  margin: 0;
+  color: var(--slate-300);
+}
+
+.xp-outro__mark {
+  width: 44px;
+  height: 48px;
+}
+
+/* ---------- Reduced motion: everything visible, nothing moves ---------- */
+
+.xp--still .xp-word--left,
+.xp--still .xp-word--right {
+  transform: none;
+}
+
+.xp--still .xp-reveal__stage {
+  --r: 95vmax;
+}
+
+.xp--still .xp-marquee__track,
+.xp--still .xp-scrollcue {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-marquee__track,
+  .xp-scrollcue {
+    animation: none;
+  }
+}
+
+.xp-loading {
+  min-height: 100svh;
+  background: var(--navy-900);
+}

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./state/AuthContext";
 import { CartProvider } from "./state/CartContext";
@@ -5,7 +6,6 @@ import { TourProvider } from "./state/TourContext";
 import { SiteLayout } from "./components/layout/SiteLayout";
 import { AdminLayout } from "./components/layout/AdminLayout";
 import { RequireStaff } from "./components/auth/RequireStaff";
-import { Home } from "./pages/customer/Home";
 import { Recargas } from "./pages/customer/Recargas";
 import { Impresiones } from "./pages/customer/Impresiones";
 import { Tienda } from "./pages/customer/Tienda";
@@ -22,6 +22,9 @@ import { AdminTarifas } from "./pages/staff/AdminTarifas";
 import { AdminAgente } from "./pages/staff/AdminAgente";
 import { AdminReportes } from "./pages/staff/AdminReportes";
 import { Bimovil } from "./pages/sandbox/Bimovil";
+
+// The immersive home carries GSAP, Lenis and (lazily) Three.js; only the landing downloads them.
+const Home = lazy(() => import("./pages/customer/Home").then((module) => ({ default: module.Home })));
 import { NotFound } from "./pages/NotFound";
 
 function CustomerShell() {
@@ -39,7 +42,14 @@ export function App() {
         <BrowserRouter>
           <Routes>
             <Route element={<CustomerShell />}>
-              <Route path="/" element={<Home />} />
+              <Route
+                path="/"
+                element={
+                  <Suspense fallback={<div className="xp-loading" aria-busy="true" />}>
+                    <Home />
+                  </Suspense>
+                }
+              />
               <Route path="/recargas" element={<Recargas />} />
               <Route path="/impresiones" element={<Impresiones />} />
               <Route path="/tienda" element={<Tienda />} />
