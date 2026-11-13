@@ -10,6 +10,7 @@ import { Recargas } from "./pages/customer/Recargas";
 import { Impresiones } from "./pages/customer/Impresiones";
 import { Tienda } from "./pages/customer/Tienda";
 import { ProductDetail } from "./pages/customer/ProductDetail";
+import { Cookies } from "./pages/customer/Cookies";
 import { Carrito } from "./pages/customer/Carrito";
 import { PagoSandbox } from "./pages/customer/PagoSandbox";
 import { Pedido } from "./pages/customer/Pedido";
@@ -58,6 +59,7 @@ export function App() {
               <Route path="/pago/:token" element={<PagoSandbox />} />
               <Route path="/pedido/:tracking" element={<Pedido />} />
               <Route path="/cuenta" element={<Cuenta />} />
+              <Route path="/cookies" element={<Cookies />} />
               <Route path="*" element={<NotFound />} />
             </Route>
 

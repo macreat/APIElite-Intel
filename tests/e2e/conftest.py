@@ -17,6 +17,24 @@ BASE_URL = os.environ.get("E2E_BASE_URL", "http://localhost:3300")
 SHOTS = os.environ.get("E2E_SCREENSHOTS")
 
 
+_SKIP_FIRST_VISIT = """
+try {
+  if (!localStorage.getItem('elite:consent')) {
+    localStorage.setItem('elite:consent', JSON.stringify({ version: 1, functional: true, at: new Date().toISOString() }));
+  }
+  sessionStorage.setItem('elite:intro:seen', '1');
+} catch (e) {}
+"""
+
+
+def skip_first_visit(context) -> None:
+    """Behave like a returning visitor: consent already accepted and the home intro already seen.
+
+    Fresh contexts show the cookie dialog (and the home intro) on the first visit, which would cover
+    every other journey. The script keeps an existing choice, so tests can still change it."""
+    context.add_init_script(_SKIP_FIRST_VISIT)
+
+
 @pytest.fixture(scope="session")
 def browser():
     with sync_playwright() as p:
@@ -30,6 +48,7 @@ def browser():
 def page(browser, request):
     width, height = request.param
     context = browser.new_context(viewport={"width": width, "height": height}, locale="es-CO")
+    skip_first_visit(context)
     page = context.new_page()
     errors: list[str] = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))

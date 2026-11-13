@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AmountPrivacyProvider, AmountPrivacyToggle } from "../state/AmountPrivacy";
 import { Money } from "../components/ui/Money";
+import { saveConsent } from "../lib/consent";
 
 function Harness() {
   return (
@@ -14,7 +15,10 @@ function Harness() {
 }
 
 describe("amount privacy (spec: Staff SHALL be able to hide amounts on screen)", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    saveConsent({ functional: true });
+  });
 
   it("hides every amount and remembers the choice across reloads", async () => {
     const { unmount } = render(<Harness />);

@@ -17,6 +17,8 @@ import { ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { useOnlinePayments } from "../../hooks/useOnlinePayments";
+import { useStoreContact } from "../../hooks/useStoreContact";
+import { whatsappLink } from "../../lib/whatsapp";
 
 interface FileEntry {
   localId: string;
@@ -39,6 +41,7 @@ function newLocalId(): string {
 
 export function Impresiones() {
   const onlineEnabled = useOnlinePayments();
+  const { whatsapp } = useStoreContact();
   const navigate = useNavigate();
   const [files, setFiles] = useState<FileEntry[]>([]);
   const [dragActive, setDragActive] = useState(false);
@@ -234,6 +237,20 @@ export function Impresiones() {
         </label>
         <p className="muted mt-2">PDF, Word, JPG o PNG. Hasta 25 MB por archivo.</p>
       </div>
+
+      {whatsapp && (
+        <p className="muted mt-3 text-center">
+          ¿Prefieres WhatsApp? Envíanos el archivo y lo dejamos listo.{" "}
+          <a
+            className="btn btn-ghost btn-sm"
+            href={whatsappLink(whatsapp, "Hola, quiero imprimir un archivo.")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Enviar por WhatsApp
+          </a>
+        </p>
+      )}
 
       <div className="stack mt-4">
         {files.map((entry) => {

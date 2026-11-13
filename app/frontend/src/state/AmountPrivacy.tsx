@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { readJSON, writeJSON } from "../lib/storage";
+import { functionalAllowed } from "../lib/consent";
 
 const KEY = "elite:amounts:hidden";
 export const HIDDEN_AMOUNT = "••••••";
@@ -15,7 +16,7 @@ const AmountPrivacyContext = createContext<AmountPrivacyValue>({ hidden: false, 
 
 /**
  * Elite Intel's eye toggle: the shop screen faces customers, so staff can hide
- * every amount at once. Remembered per browser; never affects API data.
+ * every amount at once. Remembered per browser only with functional cookies; never affects API data.
  */
 export function AmountPrivacyProvider({ children }: { children: ReactNode }) {
   const [hidden, setHidden] = useState<boolean>(() => readJSON<boolean>("local", KEY) ?? false);
@@ -23,7 +24,7 @@ export function AmountPrivacyProvider({ children }: { children: ReactNode }) {
     () => ({
       hidden,
       toggle: () => {
-        writeJSON("local", KEY, !hidden);
+        if (functionalAllowed()) writeJSON("local", KEY, !hidden);
         setHidden(!hidden);
       },
     }),

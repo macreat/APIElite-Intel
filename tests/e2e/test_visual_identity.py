@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 
-from conftest import BASE_URL, shot
+from conftest import BASE_URL, shot, skip_first_visit
 
 CUSTOMER_PAGES = ["/", "/recargas", "/impresiones", "/tienda", "/carrito", "/cuenta"]
 
@@ -70,6 +70,7 @@ def test_amounts_hidden_on_the_staff_console(page: Page):
 @pytest.fixture
 def phone(browser):
     context = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-CO")
+    skip_first_visit(context)
     yield context.new_page()
     context.close()
 
@@ -86,6 +87,7 @@ def test_bottom_navigation_on_phones(phone: Page):
 
 def test_no_horizontal_scroll_at_360(browser):
     context = browser.new_context(viewport={"width": 360, "height": 740}, locale="es-CO")
+    skip_first_visit(context)
     page = context.new_page()
     skip_tour(page)
     for path in [*CUSTOMER_PAGES, "/pedido/K7M4QX", "/admin/login"]:

@@ -3,6 +3,7 @@ import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { TabBar } from "./TabBar";
 import { DiscoveryTour } from "../tour/DiscoveryTour";
+import { ConsentDialog } from "../consent/ConsentDialog";
 
 export function SiteLayout() {
   return (
@@ -17,6 +18,7 @@ export function SiteLayout() {
       <SiteFooter />
       <TabBar />
       <DiscoveryTour />
+      <ConsentDialog />
     </>
   );
 }

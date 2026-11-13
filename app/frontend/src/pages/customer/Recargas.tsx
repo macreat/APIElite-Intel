@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { listOperators, listPlans, createTopup } from "../../api/topups";
 import type { CreateOrderResponse, Operator, Plan, PaymentMethod } from "../../api/types";
 import { ApiError } from "../../api/client";
@@ -25,6 +25,9 @@ function planDetail(plan: Plan): string {
 export function Recargas() {
   const onlineEnabled = useOnlinePayments();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // /recargas?operador=<id> (from the home) preselects the operator once the list loads.
+  const deepLinkedOperator = useRef(searchParams.get("operador"));
   const [step, setStep] = useState(0);
 
   const [operators, setOperators] = useState<Operator[]>([]);
@@ -46,7 +49,15 @@ export function Recargas() {
 
   useEffect(() => {
     listOperators()
-      .then(setOperators)
+      .then((loaded) => {
+        setOperators(loaded);
+        const match = loaded.find((operator) => operator.id === deepLinkedOperator.current);
+        deepLinkedOperator.current = null;
+        if (match) {
+          setSelectedOperator(match);
+          setStep(1);
+        }
+      })
       .catch((err) => setOperatorsError(err instanceof Error ? err.message : "No pudimos cargar los operadores."));
   }, []);
 

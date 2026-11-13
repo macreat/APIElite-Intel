@@ -1,0 +1,363 @@
+/* Cookie consent dialog: navy card with a 1px line, the Elite mark drawing in. */
+
+.consent {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+.consent__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 16, 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.consent__card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-xl);
+  background: var(--navy-800);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  outline: none;
+  overflow: hidden;
+  animation: consent-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.consent__close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.consent__close:hover {
+  color: var(--slate-100);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.consent__close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.consent__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+
+.consent__head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--slate-100);
+}
+
+.consent__mark {
+  width: 64px;
+  height: 68px;
+}
+
+/* The three hexagons draw in, then the nodes appear. */
+.consent__mark path {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: consent-draw 0.9s ease-out forwards;
+}
+
+.consent__mark path:nth-of-type(2) {
+  animation-delay: 0.12s;
+}
+
+.consent__mark path:nth-of-type(3) {
+  animation-delay: 0.24s;
+}
+
+.consent__mark circle {
+  opacity: 0;
+  animation: consent-fade 0.3s ease-out 0.8s forwards;
+}
+
+.consent__body {
+  padding: 0 var(--space-5);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.consent__body p {
+  margin: 0;
+}
+
+.consent__link {
+  display: inline-block;
+  margin-top: var(--space-2);
+  color: var(--mint-500);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.consent__prefs {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) var(--space-5) 0;
+}
+
+.consent__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.consent__row p {
+  margin: 0;
+}
+
+.consent__row-title {
+  font-weight: 600;
+  color: var(--slate-100);
+  font-size: 0.92rem;
+}
+
+.consent__row-text {
+  margin-top: 2px !important;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.consent__switch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--transition-base), border-color var(--transition-base);
+}
+
+.consent__switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--slate-400);
+  transition: transform var(--transition-base), background var(--transition-base);
+}
+
+.consent__switch[aria-checked="true"] {
+  border-color: var(--mint-600);
+  background: rgba(0, 212, 170, 0.16);
+}
+
+.consent__switch[aria-checked="true"] span {
+  background: var(--mint-600);
+  transform: translateX(16px);
+}
+
+.consent__switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.consent__actions {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) var(--space-4);
+}
+
+.consent__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.consent__pair .btn {
+  padding-inline: var(--space-3);
+  font-size: 0.88rem;
+}
+
+.consent__sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--hairline);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.consent__sign a {
+  display: block;
+  line-height: 0;
+}
+
+.consent__sign img {
+  width: 120px;
+  height: auto;
+  opacity: 0.85;
+  transition: opacity var(--transition-base);
+}
+
+.consent__sign a:hover img {
+  opacity: 1;
+}
+
+@keyframes consent-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes consent-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes consent-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .consent__card {
+    animation: none;
+  }
+
+  .consent__mark path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .consent__mark circle {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Footer links that reopen the dialog or open the policy. */
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.site-footer__links a,
+.site-footer__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.site-footer__links a:hover,
+.site-footer__link:hover {
+  color: var(--slate-100);
+}
+
+/* Cookie policy page. */
+.policy__scroll {
+  overflow-x: auto;
+}
+
+.policy__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.policy__table th,
+.policy__table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.policy__table thead th {
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.policy__table tbody th {
+  font-weight: 400;
+}
+
+.policy__table code {
+  color: var(--mint-400);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 719px) {
+  .policy__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .policy__table tr {
+    display: block;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .policy__table th,
+  .policy__table td {
+    display: block;
+    padding: 2px 0;
+    border: 0;
+  }
+}
+
+/* On phones the fixed tab bar covers the bottom of the page: keep the footer links clear of it. */
+@media (max-width: 719px) {
+  footer.site-footer {
+    padding-bottom: calc(var(--tabbar-h) + var(--space-5) + env(safe-area-inset-bottom));
+  }
+}
