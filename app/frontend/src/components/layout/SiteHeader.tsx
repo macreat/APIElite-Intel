@@ -38,7 +38,7 @@ export function SiteHeader() {
             <UserRound aria-hidden="true" />
             <span className="hide-phone">Mi cuenta</span>
           </NavLink>
-          <Link to="/carrito" className="hide-phone" aria-label={`Carrito, ${count} productos`}>
+          <Link to="/carrito" className="hide-phone" data-cart-target aria-label={`Carrito, ${count} productos`}>
             <ShoppingCart aria-hidden="true" />
             Carrito
             {count > 0 && <span className="cart-count">{count}</span>}

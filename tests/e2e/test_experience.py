@@ -2,9 +2,29 @@
 
 import re
 
+import pytest
 from playwright.sync_api import Page, expect
 
-from conftest import BASE_URL, no_horizontal_scroll, shot
+from conftest import BASE_URL, no_horizontal_scroll, shot, skip_first_visit
+
+SIZES = [pytest.param((390, 844), id="phone"), pytest.param((1366, 800), id="desktop")]
+
+
+def watched_page(browser, size, *, first_visit=False, reduced=False):
+    """A page in its own context that reports browser errors; `first_visit` keeps the intro and the consent dialog."""
+    context = browser.new_context(
+        viewport={"width": size[0], "height": size[1]},
+        locale="es-CO",
+        reduced_motion="reduce" if reduced else "no-preference",
+    )
+    if not first_visit:
+        skip_first_visit(context)
+    page = context.new_page()
+    errors: list[str] = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("console", lambda msg: msg.type == "error" and "ERR_NETWORK_CHANGED" not in msg.text and errors.append(msg.text))
+    page.errors = errors
+    return context, page
 
 
 def open_home(page: Page) -> None:
@@ -42,8 +62,8 @@ def test_every_section_readable_without_motion(browser):
     page.goto(f"{BASE_URL}/")
     page.evaluate("localStorage.setItem('elite:tour:seen', 'true')")
     page.reload()
-    # No preloader, no hidden-by-animation content: the reveal copy and every service are visible.
-    expect(page.locator(".preloader")).to_have_count(0)
+    # No intro, no hidden-by-animation content: the reveal copy and every service are visible.
+    expect(page.locator(".intro")).to_have_count(0)
     for heading in [
         "Tu pedido llega al mostrador antes que tú.",
         "Tu celular, recargado sin hacer fila.",
@@ -56,3 +76,129 @@ def test_every_section_readable_without_motion(browser):
         expect(target).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
     context.close()
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_intro_plays_once_and_can_be_skipped(browser, size):
+    context, page = watched_page(browser, size, first_visit=True)
+    page.goto(f"{BASE_URL}/")
+    intro = page.locator(".intro")
+    expect(intro).to_be_visible()
+    page.get_by_role("button", name="Saltar intro").click()
+    expect(intro).to_have_count(0, timeout=5000)
+    expect(page.get_by_role("heading", name=re.compile("Elite Intel"))).to_be_attached()
+    # Seen for this session: it does not come back.
+    page.reload()
+    expect(page.get_by_role("heading", name=re.compile("Elite Intel"))).to_be_attached()
+    page.wait_for_timeout(600)
+    expect(intro).to_have_count(0)
+    context.close()
+    assert not page.errors, f"browser errors: {page.errors}"
+
+
+def test_intro_skips_with_escape(browser):
+    context, page = watched_page(browser, (1366, 800), first_visit=True)
+    page.goto(f"{BASE_URL}/")
+    expect(page.locator(".intro")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator(".intro")).to_have_count(0, timeout=5000)
+    context.close()
+
+
+def test_operator_dial_opens_recargas_on_the_chosen_operator(page: Page):
+    open_home(page)
+    movistar = page.get_by_role("radio", name="Movistar")
+    movistar.scroll_into_view_if_needed()
+    movistar.click()
+    expect(movistar).to_have_attribute("aria-checked", "true")
+    expect(page.get_by_role("radio", name="Claro")).to_have_attribute("aria-checked", "false")
+    cta = page.get_by_role("link", name="Recargar con Movistar")
+    expect(cta).to_be_visible()
+    cta.click()
+    expect(page).to_have_url(f"{BASE_URL}/recargas?operador=movistar", timeout=8000)
+
+
+def test_printer_scene_opens_impresiones(page: Page):
+    open_home(page)
+    cta = page.get_by_role("link", name="Subir un archivo")
+    cta.scroll_into_view_if_needed()
+    cta.click()
+    expect(page).to_have_url(f"{BASE_URL}/impresiones", timeout=8000)
+
+
+def test_stationery_scene_opens_the_shop(page: Page):
+    open_home(page)
+    cta = page.get_by_role("link", name="Ver la papelería")
+    cta.scroll_into_view_if_needed()
+    cta.click()
+    expect(page).to_have_url(f"{BASE_URL}/tienda", timeout=8000)
+
+
+def test_adding_a_product_flies_a_swatch_to_the_cart_and_cleans_up(page: Page):
+    open_home(page)
+    page.evaluate(
+        """() => {
+          window.__flew = false;
+          new MutationObserver((records) => {
+            for (const record of records) for (const node of record.addedNodes)
+              if (node.classList && node.classList.contains('xp-fly')) window.__flew = true;
+          }).observe(document.body, { childList: true });
+        }"""
+    )
+    first_add = page.get_by_role("button", name=re.compile(r"^Agregar .+ al carrito$")).first
+    first_add.scroll_into_view_if_needed()
+    expect(first_add).to_be_visible(timeout=10000)
+    first_add.click()
+    expect(page.get_by_role("link", name="Carrito (1)")).to_be_visible()
+    expect(page.locator(".xp-fly, .xp-fly__dot")).to_have_count(0, timeout=5000)
+    assert page.evaluate("window.__flew"), "no swatch flew to the cart"
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_service_ctas_work_without_motion(browser, size):
+    context, page = watched_page(browser, size, reduced=True)
+    page.goto(f"{BASE_URL}/")
+    page.evaluate("localStorage.setItem('elite:tour:seen', 'true')")
+    page.reload()
+    expect(page.locator(".intro")).to_have_count(0)
+
+    # Recargas: the list picks the operator and the CTA goes straight to the flow.
+    wom = page.get_by_role("radio", name="WOM")
+    wom.scroll_into_view_if_needed()
+    expect(wom).to_be_visible()
+    wom.click()
+    expect(wom).to_have_attribute("aria-checked", "true")
+    expect(page.get_by_role("link", name="Recargar con WOM")).to_be_visible()
+
+    # The scenes are in their finished state: printed text drawn, three items in the bag.
+    printed = page.locator(".xp-printed-line").first
+    printed.scroll_into_view_if_needed()
+    assert page.evaluate("(el) => getComputedStyle(el).strokeDashoffset", printed.element_handle()) in ("0px", "0")
+    assert page.locator(".xp-bag__count").text_content() == "3"
+    assert page.evaluate("document.documentElement.scrollWidth") <= size[0]
+
+    page.get_by_role("link", name="Recargar con WOM").click()
+    expect(page).to_have_url(f"{BASE_URL}/recargas?operador=wom", timeout=5000)
+    for link, url in [("Subir un archivo", "/impresiones"), ("Ver la papelería", "/tienda")]:
+        page.goto(f"{BASE_URL}/")
+        target = page.get_by_role("link", name=link)
+        target.scroll_into_view_if_needed()
+        target.click()
+        expect(page).to_have_url(f"{BASE_URL}{url}", timeout=5000)
+    context.close()
+    assert not page.errors, f"browser errors: {page.errors}"
+
+
+def test_no_horizontal_scroll_at_390_through_the_whole_home(browser):
+    context, page = watched_page(browser, (390, 844))
+    page.goto(f"{BASE_URL}/")
+    page.evaluate("localStorage.setItem('elite:tour:seen', 'true')")
+    page.reload()
+    expect(page.get_by_role("heading", name=re.compile("Elite Intel"))).to_be_attached()
+    height = page.evaluate("document.documentElement.scrollHeight")
+    for y in range(0, height, 700):
+        page.evaluate(f"window.scrollTo(0, {y})")
+        page.wait_for_timeout(60)
+        assert page.evaluate("document.documentElement.scrollWidth") <= 390, f"horizontal scroll at y={y}"
+    context.close()
+    assert not page.errors, f"browser errors: {page.errors}"

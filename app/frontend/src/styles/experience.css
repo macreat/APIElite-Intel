@@ -34,113 +34,143 @@ html.has-smooth-scroll {
   stroke-linejoin: round;
 }
 
-/* ---------- Preloader (Essentia: the logo draws itself) ---------- */
+/* ---------- Intro (Essentia: the logo draws itself, then an iris opens on the hero) ---------- */
 
-.preloader {
+.intro {
   position: fixed;
   inset: 0;
   z-index: 90;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-4);
-  background: var(--navy-900);
-  pointer-events: none;
-  transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);
-  clip-path: inset(0 0 0 0);
+  overscroll-behavior: none;
+  touch-action: none;
+  cursor: pointer;
 }
 
-.preloader--leaving {
-  clip-path: inset(0 0 100% 0);
+.intro__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-.preloader__mark {
-  width: 96px;
-  height: 104px;
-}
-
-.preloader .draw {
+.intro__cell {
   fill: none;
-  stroke-width: 2.6;
+  stroke: #2b6cb0;
+  stroke-width: 1;
+  stroke-opacity: 0.6;
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: xp-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
-.preloader .draw--mint {
-  stroke: var(--mint-600);
+.intro__mark path {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
 
-.preloader .draw--dim {
-  stroke: #2b6cb0;
-}
-
-.preloader .d2 {
-  animation-delay: 0.25s;
-}
-
-.preloader .d3 {
-  animation-delay: 0.4s;
-}
-
-.preloader__node {
+.intro__node {
   fill: var(--brand-node);
-  opacity: 0;
-  transform-origin: 50px 56.4px;
-  animation: xp-pop 0.4s 0.95s ease-out forwards;
 }
 
-.preloader__word {
+.intro__rim {
+  fill: none;
+  stroke: var(--mint-500);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.intro__hud {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 28px 28px;
+  pointer-events: none;
+}
+
+.intro__word {
+  display: flex;
   margin: 0;
   color: #ffffff;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 800;
-  letter-spacing: 0.32em;
-  opacity: 0;
-  animation: xp-fade 0.6s 0.7s ease-out forwards;
+  letter-spacing: 0.3em;
 }
 
-.preloader__word b {
+.intro__mask {
+  display: block;
+  overflow: hidden;
+  line-height: 1.35;
+}
+
+.intro__mask--mint {
   color: var(--mint-500);
 }
 
-.preloader__line {
-  width: 160px;
+.intro__letter {
+  display: block;
+}
+
+.intro__count {
+  color: var(--slate-300);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.intro__line {
+  position: absolute;
+  inset: auto 0 0 0;
   height: 1px;
   background: var(--mint-500);
   transform: scaleX(0);
   transform-origin: left;
-  animation: xp-line 0.8s 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  pointer-events: none;
 }
 
-@keyframes xp-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
+.intro__skip {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  translate: -50% 0;
+  min-height: 36px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--slate-300);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--transition-base), border-color var(--transition-base);
 }
 
-@keyframes xp-pop {
-  from {
-    opacity: 0;
-    transform: scale(0);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.intro__skip:hover {
+  color: var(--mint-400);
+  border-color: var(--mint-500);
 }
 
-@keyframes xp-fade {
-  to {
-    opacity: 1;
-    letter-spacing: 0.22em;
+@media (max-width: 719px) {
+  .intro__hud {
+    padding: 0 20px 22px;
   }
-}
-
-@keyframes xp-line {
-  to {
-    transform: scaleX(1);
+  .intro__word {
+    font-size: 0.8rem;
+  }
+  .intro__count {
+    font-size: 0.8rem;
+  }
+  .intro__skip {
+    bottom: 76px;
+    min-height: 44px;
   }
 }
 
@@ -242,6 +272,13 @@ html.has-smooth-scroll {
   max-width: var(--site-max);
   width: 100%;
   margin: 0 auto;
+}
+
+/* The phone tab bar covers the bottom edge: the hero ends above it. */
+@media (max-width: 719px) {
+  .xp-hero {
+    min-height: calc(100svh - var(--topbar-h) - var(--tabbar-h));
+  }
 }
 
 @media (min-width: 900px) {
@@ -420,11 +457,17 @@ html.has-smooth-scroll {
     gap: var(--space-6);
     min-height: 92vh;
   }
-  .xp-svc--flip .xp-svc__copy {
-    order: 3;
+  .xp-svc--flip {
+    grid-template-columns: 0.8fr 1.15fr 1fr;
   }
   .xp-svc--flip .xp-svc__aside {
     order: 1;
+  }
+  .xp-svc--flip .xp-svc__stage {
+    order: 2;
+  }
+  .xp-svc--flip .xp-svc__copy {
+    order: 3;
   }
 }
 
@@ -493,20 +536,262 @@ html.has-smooth-scroll {
   opacity: 0.6;
 }
 
-.xp-svc__img {
-  position: relative;
-  width: 86%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  /* Soft hexagonal vignette: the render's own background melts into the page. */
-  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-  will-change: transform;
-}
-
 .xp-svc__aside p {
   color: var(--slate-300);
   margin-bottom: var(--space-5);
+}
+
+/* ---------- Service machines (line-art scenes inside the hexagon frame) ---------- */
+
+.xp-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 86%;
+  height: 82%;
+  translate: -50% -50%;
+  overflow: hidden;
+}
+
+.xp-scene--leaving {
+  overflow: visible;
+}
+
+.xp-s-line,
+.xp-s-dim,
+.xp-s-sheet,
+.xp-s-item {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.xp-s-line {
+  stroke: var(--mint-500);
+  stroke-width: 2px;
+}
+
+.xp-s-line--thin {
+  stroke-width: 1.5px;
+}
+
+.xp-s-line--thick {
+  stroke-width: 3px;
+}
+
+.xp-s-dim {
+  stroke: #2b6cb0;
+  stroke-width: 1.5px;
+}
+
+.xp-s-sheet {
+  fill: var(--navy-800);
+  stroke: var(--mint-500);
+  stroke-width: 1.75px;
+}
+
+.xp-s-item {
+  fill: var(--navy-900);
+  stroke: var(--mint-400);
+  stroke-width: 1.75px;
+}
+
+.xp-svc__body {
+  margin: var(--space-5) 0 0;
+  color: var(--slate-300);
+}
+
+.xp-svc__actions {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.xp-svc__actions .btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Recargas: the operator dial */
+
+.xp-svc--dial .xp-dial {
+  display: contents;
+}
+
+@media (min-width: 900px) {
+  .xp-svc--dial {
+    min-height: calc(100svh - var(--topbar-h));
+  }
+}
+
+@media (max-width: 899px) {
+  .xp-svc--dial .xp-dial {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    padding: var(--space-3) 0;
+    background: var(--navy-900);
+  }
+  .xp-svc--dial .xp-svc__stage {
+    width: min(100%, 236px);
+  }
+  .xp-svc--dial .xp-svc__aside {
+    width: 100%;
+  }
+}
+
+.xp-phone__tint {
+  fill: var(--tint);
+  fill-opacity: 0.34;
+  transition: opacity 0.45s ease;
+}
+
+.xp-phone__name {
+  fill: #ffffff;
+  font-family: var(--font);
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.xp-phone__ghost {
+  fill: rgba(255, 255, 255, 0.08);
+  animation: xp-ghost 1.6s ease-in-out infinite;
+}
+
+.xp-phone__bar {
+  fill: var(--mint-500);
+}
+
+.xp-phone__pulse {
+  fill: none;
+  stroke: var(--mint-500);
+  stroke-width: 2px;
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+}
+
+.xp-ops {
+  display: grid;
+  margin-bottom: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.xp-op {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--slate-400);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--transition-base), padding-left 0.3s ease;
+}
+
+.xp-op:hover {
+  color: var(--slate-100);
+}
+
+.xp-op[aria-checked="true"] {
+  color: var(--mint-400);
+  font-weight: 800;
+  padding-left: var(--space-3);
+}
+
+.xp-op--ghost {
+  cursor: default;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent);
+  animation: xp-ghost 1.6s ease-in-out infinite;
+}
+
+.xp-op__hex {
+  flex: none;
+  width: 18px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.xp-op__hex-core {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0;
+  transform: scale(0.3);
+  transform-origin: 10px 11px;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.xp-op[aria-checked="true"] .xp-op__hex-core {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes xp-ghost {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Impresiones and Papelería */
+
+.xp-led {
+  fill: var(--mint-500);
+  fill-opacity: 1;
+}
+
+.xp-printed-line {
+  fill: none;
+  stroke: var(--mint-400);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.xp-bag__count {
+  fill: #ffffff;
+  font-family: var(--font);
+  font-size: 38px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Add to cart: the clone that flies to the cart link and its mint trail */
+
+.xp-fly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 120;
+  margin: 0;
+  border: 1px solid var(--mint-500);
+  box-shadow: 0 0 20px rgba(0, 212, 170, 0.45);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.xp-fly__dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 119;
+  width: 6px;
+  height: 7px;
+  background: var(--mint-500);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 /* ---------- Product fan (Rev's tilted reel cards) ---------- */
@@ -821,13 +1106,23 @@ html.has-smooth-scroll {
 }
 
 .xp--still .xp-marquee__track,
-.xp--still .xp-scrollcue {
+.xp--still .xp-scrollcue,
+.xp--still .xp-phone__ghost,
+.xp--still .xp-op--ghost {
   animation: none;
+}
+
+.xp--still .xp-phone__name,
+.xp--still .xp-phone__tint,
+.xp--still .xp-op {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .xp-marquee__track,
-  .xp-scrollcue {
+  .xp-scrollcue,
+  .xp-phone__ghost,
+  .xp-op--ghost {
     animation: none;
   }
 }

@@ -7,6 +7,21 @@ gsap.registerPlugin(ScrollTrigger);
 
 export { gsap, ScrollTrigger };
 
+let activeLenis: Lenis | null = null;
+
+/**
+ * Scrolls the page to a vertical position. Goes through Lenis when the smooth scroll is
+ * active so its inertia and ScrollTrigger stay in step; plain scrolling otherwise.
+ */
+export function scrollToPosition(y: number, onComplete?: () => void): void {
+  if (activeLenis) {
+    activeLenis.scrollTo(y, { duration: 0.9, onComplete });
+    return;
+  }
+  window.scrollTo({ top: y, behavior: "auto" });
+  onComplete?.();
+}
+
 export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -31,6 +46,7 @@ export function useSmoothScroll(enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return undefined;
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    activeLenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -39,6 +55,7 @@ export function useSmoothScroll(enabled: boolean): void {
     return () => {
       gsap.ticker.remove(tick);
       lenis.destroy();
+      if (activeLenis === lenis) activeLenis = null;
       document.documentElement.classList.remove("has-smooth-scroll");
     };
   }, [enabled]);

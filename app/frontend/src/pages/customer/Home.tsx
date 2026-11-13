@@ -1,69 +1,19 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowDown, PackageSearch, Plus, ShoppingCart } from "lucide-react";
+import { ArrowDown, PackageSearch } from "lucide-react";
 import { BrandMark } from "../../components/brand/Brand";
-import { listProducts } from "../../api/catalog";
-import type { Product } from "../../api/types";
-import { useCart } from "../../state/CartContext";
-import { formatCOP } from "../../lib/money";
-import { inkColorFor, initialsFor } from "../../lib/inkColor";
 import { TRACKING_CODE_PATTERN, normalizeTrackingCode } from "../../lib/navigation";
 import { gsap, useReducedMotion, useSmoothScroll } from "../../experience/motion";
-import { Preloader } from "../../experience/Preloader";
-import { HexFrame } from "../../experience/HexFrame";
+import { Intro } from "../../experience/Intro";
+import { OperatorDial } from "../../experience/OperatorDial";
+import { PrinterScene } from "../../experience/PrinterScene";
+import { ProductFan } from "../../experience/ProductFan";
+import { StationeryScene } from "../../experience/StationeryScene";
 import type { HexSceneHandle } from "../../experience/HexScene";
 import "../../styles/experience.css";
 
 // Three.js only loads on the home page, after the first paint.
 const HexScene = lazy(() => import("../../experience/HexScene").then((module) => ({ default: module.HexScene })));
-
-const SERVICES = [
-  {
-    id: "tour-target-recargas",
-    to: "/recargas",
-    name: "Recargas",
-    title: "Tu celular, recargado sin hacer fila.",
-    image: "/experience/phone",
-    alt: "Celular flotando con la pantalla encendida en menta",
-    specs: [
-      ["Operadores", "Claro, Movistar, Tigo y WOM"],
-      ["Pasos", "Cuatro, desde tu celular"],
-      ["Confirmación", "Un operador la ejecuta y te avisa"],
-    ],
-    body: "Eliges operador, número y plan. La orden llega al computador de la tienda con los datos listos.",
-    cta: "Recargar ahora",
-  },
-  {
-    id: "tour-target-impresiones",
-    to: "/impresiones",
-    name: "Impresiones",
-    title: "Sube el archivo. Recoge la hoja.",
-    image: "/experience/printer",
-    alt: "Impresora blanca con una hoja saliendo, iluminada en menta",
-    specs: [
-      ["Formatos", "PDF, Word, JPG y PNG"],
-      ["Precio", "Lo ves antes de pagar"],
-      ["Retiro", "Con tu código de 4 dígitos"],
-    ],
-    body: "Copias, páginas, color y tamaño desde el celular. Nadie descarga nada de un chat.",
-    cta: "Subir un archivo",
-  },
-  {
-    id: "tour-target-tienda",
-    to: "/tienda",
-    name: "Papelería",
-    title: "El mostrador, en tu bolsillo.",
-    image: "/experience/stationery",
-    alt: "Libreta y bolígrafos flotando con un halo menta",
-    specs: [
-      ["Productos", "139 a precio de mostrador"],
-      ["Pedido", "Lo apartas y lo recoges"],
-      ["Existencias", "Al día con la tienda"],
-    ],
-    body: "Busca, agrega al carrito y pasa por tu pedido cuando esté listo.",
-    cta: "Ver la papelería",
-  },
-] as const;
 
 const MARQUEE = ["Recargas", "Claro", "Movistar", "Tigo", "WOM", "Impresiones", "Papelería", "Recoge en tienda"];
 
@@ -72,20 +22,6 @@ function HexGlyph() {
     <svg viewBox="0 0 20 22" className="xp-glyph" aria-hidden="true">
       <path d="M10 1 L19 6 L19 16 L10 21 L1 16 L1 6 Z" />
     </svg>
-  );
-}
-
-function Picture({ base, alt, className }: { base: string; alt: string; className?: string }) {
-  return (
-    <img
-      className={className}
-      src={`${base}.webp`}
-      srcSet={`${base}-sm.webp 550w, ${base}.webp 1100w`}
-      sizes="(max-width: 719px) 80vw, 40vw"
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-    />
   );
 }
 
@@ -143,117 +79,48 @@ function TrackBox() {
   );
 }
 
-function ProductFan({ reducedMotion }: { reducedMotion: boolean }) {
-  const { dispatch, count } = useCart();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [added, setAdded] = useState<string | null>(null);
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let active = true;
-    listProducts({ pageSize: 10, inStock: false })
-      .then((page) => active && setProducts(page.items.filter((product) => product.active)))
-      .catch(() => active && setProducts([]));
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Desktop: the vertical scroll moves the card fan sideways (Rev's reel carousel).
-  useEffect(() => {
-    const section = sectionRef.current;
-    const track = trackRef.current;
-    if (!section || !track || reducedMotion || products.length === 0) return undefined;
-    const media = gsap.matchMedia();
-    media.add("(min-width: 900px)", () => {
-      const distance = () => Math.max(0, track.scrollWidth - track.clientWidth);
-      gsap.to(track, {
-        x: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top top",
-          end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-        },
-      });
-    });
-    return () => media.revert();
-  }, [products.length, reducedMotion]);
-
-  function add(product: Product) {
-    dispatch({ type: "add", item: { productId: product.id, name: product.name, unitPriceCop: product.price_cop } });
-    setAdded(product.name);
-  }
-
-  return (
-    <section ref={sectionRef} className="xp-fan" aria-labelledby="fan-title">
-      <div className="xp-fan__head">
-        <div>
-          <p className="xp-eyebrow">Papelería de mostrador</p>
-          <h2 id="fan-title">Agrégalo desde aquí.</h2>
-        </div>
-        <div className="xp-fan__cart">
-          <p className="sr-only" aria-live="polite">
-            {added ? `Agregaste ${added} al carrito` : ""}
-          </p>
-          <Link to="/carrito" className="btn btn-secondary">
-            <ShoppingCart aria-hidden="true" />
-            Carrito{count > 0 ? ` (${count})` : ""}
-          </Link>
-          <Link to="/tienda" className="btn btn-ghost">
-            Ver los 139 productos
-          </Link>
-        </div>
-      </div>
-      <div ref={trackRef} className="xp-fan__track">
-        {products.map((product, index) => (
-          <article
-            key={product.id}
-            className="xp-card"
-            style={{ "--tilt": `${index % 2 === 0 ? -4 : 3}deg` } as CSSProperties}
-          >
-            <span
-              className="product-swatch xp-card__swatch"
-              style={{ "--swatch-color": inkColorFor(product.category_id ?? 0) } as CSSProperties}
-              aria-hidden="true"
-            >
-              {initialsFor(product.name)}
-            </span>
-            <p className="xp-card__cat">{product.category_name ?? "Papelería"}</p>
-            <h3>{product.name}</h3>
-            <div className="xp-card__foot">
-              <strong>{formatCOP(product.price_cop)}</strong>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => add(product)}
-                aria-label={`Agregar ${product.name} al carrito`}
-              >
-                <Plus aria-hidden="true" />
-                Agregar
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function Home() {
   const reducedMotion = useReducedMotion();
   useSmoothScroll(!reducedMotion);
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HexSceneHandle | null>(null);
   const [webgl, setWebgl] = useState(true);
+  const [revealed, setRevealed] = useState(false);
+  // 0 until the hero entrance plays, so the mark arrives instead of sitting there during the intro.
+  const entranceRef = useRef({ value: reducedMotion ? 1 : 0 });
 
   const onSceneReady = useCallback((handle: HexSceneHandle) => {
     sceneRef.current = handle;
+    handle.setEntrance(entranceRef.current.value);
   }, []);
+  const onReveal = useCallback(() => setRevealed(true), []);
+
+  // Hidden before the first paint; the entrance below plays once the intro opens (or at once without one).
+  useLayoutEffect(() => {
+    if (reducedMotion) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.set(".xp-word", { yPercent: 110 });
+      gsap.set(".xp-hero__lede, .xp-hero__actions", { opacity: 0, y: 24 });
+    }, rootRef);
+    return () => ctx.revert();
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || reducedMotion || !revealed) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.to(".xp-word", { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.15 });
+      gsap.to(".xp-hero__lede, .xp-hero__actions", { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.1, delay: 0.55 });
+      gsap.to(entranceRef.current, {
+        value: 1,
+        duration: 1.2,
+        ease: "power3.out",
+        delay: 0.2,
+        onUpdate: () => sceneRef.current?.setEntrance(entranceRef.current.value),
+      });
+    }, root);
+    return () => ctx.revert();
+  }, [revealed, reducedMotion]);
   const onUnsupported = useCallback(() => setWebgl(false), []);
 
   useEffect(() => {
@@ -274,22 +141,15 @@ export function Home() {
         .to(".xp-word--right", { xPercent: 18, ease: "none" }, 0)
         .to(".xp-hero__foot", { opacity: 0, y: -40, ease: "none" }, 0);
 
-      gsap.from(".xp-word", { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.2 });
-
       // Hexagon reveal (Essentia's arch): the hexagon grows until the shop fills the screen.
       gsap.timeline({
-        scrollTrigger: { trigger: ".xp-reveal", start: "top top", end: "+=140%", pin: true, scrub: 0.6 },
+        scrollTrigger: { trigger: ".xp-reveal", start: "top top", end: "+=140%", pin: true, scrub: 0.6, refreshPriority: 6 },
       })
         .fromTo(".xp-reveal__stage", { "--r": "13vmax" }, { "--r": "95vmax", ease: "power1.in" })
         .fromTo(".xp-reveal__copy", { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: "power2.out" }, 0.55);
 
-      // Services: the object floats up through its hexagon frame.
+      // Services: the copy of each scene rises in; the scenes themselves are driven by their own triggers.
       gsap.utils.toArray<HTMLElement>(".xp-svc").forEach((svc) => {
-        gsap.fromTo(
-          svc.querySelector(".xp-svc__img"),
-          { yPercent: 14, rotate: -3 },
-          { yPercent: -10, rotate: 2, ease: "none", scrollTrigger: { trigger: svc, start: "top bottom", end: "bottom top", scrub: true } },
-        );
         gsap.from(svc.querySelectorAll(".xp-reveal-up"), {
           y: 36,
           opacity: 0,
@@ -322,7 +182,7 @@ export function Home() {
 
   return (
     <div ref={rootRef} className={`xp${reducedMotion ? " xp--still" : ""}`}>
-      <Preloader reducedMotion={reducedMotion} />
+      <Intro reducedMotion={reducedMotion} onReveal={onReveal} />
 
       <section className="xp-hero" aria-labelledby="hero-title">
         <div className="xp-grid" aria-hidden="true" />
@@ -394,32 +254,9 @@ export function Home() {
       </section>
 
       <section className="xp-services" aria-label="Servicios">
-        {SERVICES.map((service, index) => (
-          <article key={service.to} className={`xp-svc${index % 2 ? " xp-svc--flip" : ""}`}>
-            <div className="xp-svc__copy">
-              <p className="xp-eyebrow xp-reveal-up">{service.name}</p>
-              <h2 className="xp-reveal-up">{service.title}</h2>
-              <dl className="xp-specs xp-reveal-up">
-                {service.specs.map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div className="xp-svc__stage">
-              <HexFrame reducedMotion={reducedMotion} />
-              <Picture base={service.image} alt={service.alt} className="xp-svc__img" />
-            </div>
-            <div className="xp-svc__aside xp-reveal-up">
-              <p>{service.body}</p>
-              <Link id={service.id} to={service.to} className="btn btn-primary">
-                {service.cta}
-              </Link>
-            </div>
-          </article>
-        ))}
+        <OperatorDial reducedMotion={reducedMotion} />
+        <PrinterScene reducedMotion={reducedMotion} />
+        <StationeryScene reducedMotion={reducedMotion} />
       </section>
 
       <ProductFan reducedMotion={reducedMotion} />

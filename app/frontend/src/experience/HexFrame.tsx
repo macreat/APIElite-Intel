@@ -5,7 +5,16 @@ import { gsap } from "./motion";
  * The linear signature: a pointy-top hexagon (the logo's geometry) drawn with one
  * mint stroke as its section scrolls into view, plus a dim echo offset behind it.
  */
-export function HexFrame({ reducedMotion, className = "" }: { reducedMotion: boolean; className?: string }) {
+export function HexFrame({
+  reducedMotion,
+  className = "",
+  drawOnEnter = false,
+}: {
+  reducedMotion: boolean;
+  className?: string;
+  /** Draws once, timed, when it enters the screen: for pinned scenes where the scroll never moves past it. */
+  drawOnEnter?: boolean;
+}) {
   const ref = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -13,17 +22,25 @@ export function HexFrame({ reducedMotion, className = "" }: { reducedMotion: boo
     if (!svg || reducedMotion) return undefined;
     const paths = svg.querySelectorAll("path");
     gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: 1 });
-    const tween = gsap.to(paths, {
-      strokeDashoffset: 0,
-      ease: "none",
-      stagger: 0.15,
-      scrollTrigger: { trigger: svg, start: "top 85%", end: "center 45%", scrub: 0.6 },
-    });
+    const tween = drawOnEnter
+      ? gsap.to(paths, {
+          strokeDashoffset: 0,
+          duration: 1.4,
+          ease: "power2.inOut",
+          stagger: 0.2,
+          scrollTrigger: { trigger: svg, start: "top 80%", once: true },
+        })
+      : gsap.to(paths, {
+          strokeDashoffset: 0,
+          ease: "none",
+          stagger: 0.15,
+          scrollTrigger: { trigger: svg, start: "top 85%", end: "center 45%", scrub: 0.6 },
+        });
     return () => {
       tween.scrollTrigger?.kill();
       tween.kill();
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, drawOnEnter]);
 
   return (
     <svg ref={ref} className={`hexframe ${className}`} viewBox="0 0 200 230" fill="none" aria-hidden="true">

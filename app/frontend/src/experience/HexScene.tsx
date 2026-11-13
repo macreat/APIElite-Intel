@@ -44,6 +44,8 @@ function hexShape(cx: number, cy: number): THREE.Shape {
 export interface HexSceneHandle {
   /** 0 at the top of the hero, 1 when it has scrolled away. */
   setProgress: (progress: number) => void;
+  /** 0 hides the mark (small, spun away), 1 is the settled mark. Drive it with a tween for the hero entrance. */
+  setEntrance: (value: number) => void;
 }
 
 interface HexSceneProps {
@@ -78,6 +80,8 @@ export function HexScene({ onReady, onUnsupported, reducedMotion }: HexSceneProp
     scene.add(mark);
 
     const materials: LineMaterial[] = [];
+    // Every material that fades in with the entrance, with its resting opacity.
+    const fades: Array<{ material: THREE.Material; base: number }> = [];
     const disposables: Array<{ dispose: () => void }> = [];
 
     for (const hex of HEXES) {
@@ -92,6 +96,7 @@ export function HexScene({ onReady, onUnsupported, reducedMotion }: HexSceneProp
         opacity: hex.glow ? 1 : 0.9,
       });
       materials.push(material);
+      fades.push({ material, base: material.opacity });
       mark.add(new LineSegments2(lines, material));
       disposables.push(solid, edges, lines, material);
 
@@ -99,6 +104,7 @@ export function HexScene({ onReady, onUnsupported, reducedMotion }: HexSceneProp
         // A wider, faint copy reads as the mint glow of the logo.
         const halo = new LineMaterial({ color: hex.color, linewidth: 9, transparent: true, opacity: 0.12, depthWrite: false });
         materials.push(halo);
+        fades.push({ material: halo, base: halo.opacity });
         mark.add(new LineSegments2(lines, halo));
         disposables.push(halo);
       }
@@ -106,7 +112,8 @@ export function HexScene({ onReady, onUnsupported, reducedMotion }: HexSceneProp
 
     for (const node of NODES) {
       const geometry = new THREE.SphereGeometry(node.r, 24, 16);
-      const material = new THREE.MeshBasicMaterial({ color: node.color });
+      const material = new THREE.MeshBasicMaterial({ color: node.color, transparent: true });
+      fades.push({ material, base: 1 });
       const sphere = new THREE.Mesh(geometry, material);
       sphere.position.set(node.x - CENTER.x, -(node.y - CENTER.y), 0);
       mark.add(sphere);
@@ -120,6 +127,7 @@ export function HexScene({ onReady, onUnsupported, reducedMotion }: HexSceneProp
     const ringGeometry = new LineSegmentsGeometry().fromEdgesGeometry(ringEdges);
     const ringMaterial = new LineMaterial({ color: 0x2dd4bf, linewidth: 1.2, transparent: true, opacity: 0.35 });
     materials.push(ringMaterial);
+    fades.push({ material: ringMaterial, base: ringMaterial.opacity });
     const ring = new LineSegments2(ringGeometry, ringMaterial);
     ring.rotation.x = RING_TILT;
     scene.add(ring);
@@ -150,9 +158,14 @@ export function HexScene({ onReady, onUnsupported, reducedMotion }: HexSceneProp
     window.addEventListener("pointermove", onPointer, { passive: true });
 
     let progress = 0;
+    let entrance = 1;
+    let appliedEntrance = -1;
     onReady?.({
       setProgress: (value) => {
         progress = value;
+      },
+      setEntrance: (value) => {
+        entrance = Math.min(1, Math.max(0, value));
       },
     });
 
@@ -174,11 +187,21 @@ export function HexScene({ onReady, onUnsupported, reducedMotion }: HexSceneProp
       // At rest the mark faces the visitor and only sways, so it reads as the logo;
       // the full turn belongs to the scroll.
       const idle = reducedMotion ? 0 : Math.sin(t * 0.6) * 0.45;
-      mark.rotation.y = idle + progress * Math.PI * 1.2 + pointer.x * 0.35;
+      // Entrance: the mark grows from half size with a spin that settles into the idle pose.
+      const settle = 1 - entrance;
+      if (entrance !== appliedEntrance) {
+        appliedEntrance = entrance;
+        const alpha = Math.min(1, entrance * 2.2);
+        for (const fade of fades) fade.material.opacity = fade.base * alpha;
+        ring.visible = entrance > 0;
+        mark.visible = entrance > 0;
+      }
+      mark.rotation.y = idle + progress * Math.PI * 1.2 + pointer.x * 0.35 + settle * settle * Math.PI * 1.6;
       mark.rotation.x = -0.18 + pointer.y * 0.25 + progress * 0.4;
       mark.position.y = reducedMotion ? 0 : Math.sin(t * 0.9) * 1.4;
-      const scale = 1 + progress * 0.35;
+      const scale = (0.5 + 0.5 * entrance) * (1 + progress * 0.35);
       mark.scale.setScalar(scale);
+      ring.scale.setScalar(0.5 + 0.5 * entrance);
       ring.rotation.z = reducedMotion ? 0 : -t * 0.15;
       ring.rotation.x = RING_TILT - pointer.y * 0.1;
       renderer.render(scene, camera);

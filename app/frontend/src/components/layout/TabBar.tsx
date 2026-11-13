@@ -15,7 +15,7 @@ export function TabBar() {
           {label}
         </NavLink>
       ))}
-      <NavLink to="/carrito" aria-label={`Carrito, ${count} productos`}>
+      <NavLink to="/carrito" data-cart-target aria-label={`Carrito, ${count} productos`}>
         <ShoppingCart aria-hidden="true" />
         Carrito
         {count > 0 && <span className="cart-count">{count}</span>}
