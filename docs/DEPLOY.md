@@ -130,6 +130,8 @@ LAN_PORT=3300
 
 ELITE_CONNECTOR_URL=
 ELITE_CONNECTOR_TOKEN=
+
+STORE_WHATSAPP=
 EOF
 chmod 600 .env.production
 nano .env.production   # cambia el dominio y las dos claves de acceso
@@ -137,6 +139,10 @@ nano .env.production   # cambia el dominio y las dos claves de acceso
 
 - `PUBLIC_BASE_URL` es tu dominio con `https://` y sin barra al final.
 - Las claves de administrador y operador deben tener al menos 12 caracteres. Guárdalas en un gestor de contraseñas.
+- `STORE_WHATSAPP` es el WhatsApp del local, con indicativo de país y solo dígitos (por ejemplo `573001234567`).
+  Los espacios y el signo `+` se ignoran.
+  Si lo dejas vacío, la tienda no muestra la opción "Enviar por WhatsApp" en Impresiones.
+  Si tiene menos de 10 o más de 15 dígitos, la plataforma no arranca y el error lo explica.
 - **Guarda una copia de `.env.production` fuera del servidor** (por ejemplo en el gestor de contraseñas): sin `POSTGRES_PASSWORD` no se pueden restaurar los respaldos.
 
 Qué cambia frente al modo de desarrollo (`docker-compose.prod.yml`):

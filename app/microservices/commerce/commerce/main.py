@@ -38,6 +38,7 @@ from .modules.printing import admin_router as printing_admin_router
 from .modules.printing import router as printing_router
 from .modules.printing import service as printing_service
 from .modules.printing.sweep import retention_sweep_loop
+from .modules.store import router as store_router
 from .modules.topups import admin_router as topups_admin_router
 from .modules.topups import router as topups_router
 from .modules.topups import service as topups_service
@@ -126,6 +127,7 @@ async def health_api():
 
 # HTTP routers under /api/v1
 app.include_router(auth_router.router, prefix=API_PREFIX)
+app.include_router(store_router.router, prefix=API_PREFIX)
 app.include_router(orders_router.router, prefix=API_PREFIX)
 app.include_router(topups_router.router, prefix=API_PREFIX)
 app.include_router(topups_admin_router.router, prefix=API_PREFIX)

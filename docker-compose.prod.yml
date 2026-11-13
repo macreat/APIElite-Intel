@@ -28,6 +28,7 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL, for example https://tudominio.com}
       CORS_ORIGINS: ${PUBLIC_BASE_URL}
       OTP_DEV_ECHO: "false"
+      STORE_WHATSAPP: ${STORE_WHATSAPP:-}
       # The sandbox lets anyone approve their own payment: keep online payment off until a real gateway exists.
       ONLINE_PAYMENTS_ENABLED: ${ONLINE_PAYMENTS_ENABLED:-false}
       ELITE_CONNECTOR_URL: ${ELITE_CONNECTOR_URL:-}

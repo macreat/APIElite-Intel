@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,6 +28,9 @@ class Settings(BaseSettings):
     # Business days (daily report) follow the store's clock, not UTC.
     store_timezone: str = "America/Bogota"
 
+    # Public WhatsApp number of the store (optional contact channel), digits with country code.
+    store_whatsapp: str | None = None
+
     cors_origins: str = "http://localhost:3300,http://localhost:5173"
 
     seed_catalog_file: str = "/data/seed_catalog.json"
@@ -50,6 +54,21 @@ class Settings(BaseSettings):
     agent_offline_after_s: int = 45
 
     model_config = SettingsConfigDict(env_file=".env", env_prefix="", extra="ignore")
+
+    @field_validator("store_whatsapp", mode="before")
+    @classmethod
+    def _normalize_whatsapp(cls, value: object) -> str | None:
+        if value is None:
+            return None
+        digits = "".join(ch for ch in str(value) if ch.isdigit())
+        if not digits:
+            return None
+        if not 10 <= len(digits) <= 15:
+            raise ValueError(
+                "STORE_WHATSAPP must have between 10 and 15 digits including the country code "
+                f"(for example 573001234567), got {len(digits)}"
+            )
+        return digits
 
     @property
     def cors_origin_list(self) -> list[str]:
