@@ -222,7 +222,7 @@ export function ConsentDialog() {
         <div className="consent__sign">
           <span>Diseñado y mantenido por</span>
           <a href="https://github.com/Macreat" target="_blank" rel="noopener noreferrer">
-            <img src="/brand/macreat.webp" alt="Macreat" width={120} height={48} />
+            <img src="/brand/macreat-signature.webp" alt="Macreat" width={124} height={48} />
           </a>
         </div>
       </div>
