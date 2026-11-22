@@ -19,16 +19,21 @@ from .config import settings
 from .db import AsyncSessionLocal, engine, init_db
 from .errors import register_error_handlers
 from .modules.admin import hub as admin_hub
+from .modules.admin import insights_router as admin_insights_router
 from .modules.admin import router as admin_router
 from .modules.agent import dispatcher as agent_dispatcher
 from .modules.agent import router as agent_router
 from .modules.agent.hub import hub as agent_hub_instance
+from .modules.analytics import router as analytics_router
 from .modules.auth import router as auth_router
+from .modules.bemovil import router as bemovil_router
+from .modules.bemovil import service as bemovil_service
 from .modules.catalog import admin_router as catalog_admin_router
 from .modules.catalog import router as catalog_router
 from .modules.catalog import service as catalog_service
 from .modules.connector import service as connector_service
 from .modules.notifications import service as notifications_service
+from .modules.notify import service as notify_service
 from .modules.orders import hooks as order_hooks
 from .modules.orders import router as orders_router
 from .modules.orders import subscribers as orders_subscribers
@@ -62,9 +67,11 @@ def wire_modules() -> None:
     catalog_service.wire()
     topups_service.wire()
     printing_service.wire()
+    bemovil_service.wire()
     agent_dispatcher.wire()
     admin_hub.wire()
     connector_service.wire()
+    notify_service.wire()
 
 
 @asynccontextmanager
@@ -78,6 +85,7 @@ async def lifespan(app: FastAPI):
         _background_tasks.append(asyncio.create_task(payment_expiry_sweep_loop()))
         _background_tasks.append(asyncio.create_task(retention_sweep_loop()))
         _background_tasks.append(asyncio.create_task(agent_dispatcher.resend_unacked_loop()))
+        _background_tasks.append(asyncio.create_task(notify_service.outbox_loop()))
 
     yield
 
@@ -139,6 +147,9 @@ app.include_router(catalog_admin_router.router, prefix=API_PREFIX)
 app.include_router(catalog_admin_router.categories_router, prefix=API_PREFIX)
 app.include_router(payments_router.router, prefix=API_PREFIX)
 app.include_router(admin_router.router, prefix=API_PREFIX)
+app.include_router(admin_insights_router.router, prefix=API_PREFIX)
+app.include_router(bemovil_router.router, prefix=API_PREFIX)
+app.include_router(analytics_router.router, prefix=API_PREFIX)
 app.include_router(agent_router.files_router, prefix=API_PREFIX)
 
 # WebSocket endpoints at the root, proxied directly by nginx.

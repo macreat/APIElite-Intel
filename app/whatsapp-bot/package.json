@@ -1,0 +1,28 @@
+{
+  "name": "elite-whatsapp-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WhatsApp linked-device bot for Elite Intel: sends order and payment notifications for the store's number.",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "pino": "10.4.0",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "~5.7.3",
+    "vitest": "^5.0.2"
+  }
+}

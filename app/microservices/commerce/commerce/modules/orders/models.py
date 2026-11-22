@@ -32,6 +32,9 @@ class Order(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
     dispatched_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     acked_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    # Bank transfer: when the customer said they paid, and when staff confirmed the money.
+    transfer_reported_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    payment_confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
     events: Mapped[list["OrderEvent"]] = relationship(
         back_populates="order", order_by="OrderEvent.at", lazy="selectin"

@@ -25,8 +25,17 @@ class OrderOut(BaseModel):
     customer_phone: str | None
     created_at: datetime
     updated_at: datetime
+    transfer_reported_at: datetime | None = None
+    payment_confirmed_at: datetime | None = None
 
     model_config = {"from_attributes": True}
+
+
+class TransferDetails(BaseModel):
+    account: str
+    bank: str | None = None
+    holder: str | None = None
+    expires_in_hours: int
 
 
 class OrderTrackOut(BaseModel):
@@ -34,10 +43,15 @@ class OrderTrackOut(BaseModel):
     service: str
     status: str
     amount_cop: int
+    payment_method: str
     pickup_code: str | None
     customer_phone_masked: str | None
     timeline: list[OrderEventOut]
     notifications: list[str]
+    created_at: datetime
+    # Present while a transfer order waits for its money.
+    transfer: TransferDetails | None = None
+    transfer_reported_at: datetime | None = None
 
 
 class AdminOrderPatch(BaseModel):

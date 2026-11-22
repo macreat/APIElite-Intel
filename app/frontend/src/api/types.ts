@@ -1,8 +1,8 @@
 import type { OrderStatus } from "../lib/statusLabels";
 export type { OrderStatus } from "../lib/statusLabels";
 
-export type PaymentMethod = "online" | "store";
-export type OrderService = "topup" | "print" | "catalog";
+export type PaymentMethod = "online" | "store" | "transfer" | "cod";
+export type OrderService = "topup" | "print" | "catalog" | "bemovil";
 
 export interface ApiErrorBody {
   error: {
@@ -28,6 +28,8 @@ export interface Plan {
   data_gb: number | null;
   reference: boolean;
   active: boolean;
+  /** What the package includes beyond data (minutes, SMS, apps). */
+  description?: string | null;
 }
 
 export interface CreateTopupPayload {
@@ -61,7 +63,10 @@ export interface UploadResult {
 }
 
 export type PrintColor = "bw" | "color";
-export type PrintSize = "carta" | "oficio";
+export type PrintSize = "carta" | "oficio" | "10x15";
+/** laser: receipts and barcodes; normal: everyday inkjet; photo: photo paper. */
+export type PrintType = "laser" | "normal" | "photo";
+export type PrintPaper = "bond" | "opalina";
 
 export interface PrintFileOptions {
   upload_id: string;
@@ -95,6 +100,8 @@ export interface CreatePrintJobPayload {
     color: boolean;
     size: PrintSize;
     duplex: boolean;
+    print_type: PrintType;
+    paper: PrintPaper;
   }>;
   payment_method: PaymentMethod;
   customer_name: string;
@@ -149,16 +156,28 @@ export interface OrderTimelineEvent {
   at: string;
 }
 
+export interface TransferDetails {
+  account: string;
+  bank: string | null;
+  holder: string | null;
+  expires_in_hours: number;
+}
+
 export interface TrackedOrder {
   tracking_code: string;
   service: OrderService;
   status: OrderStatus;
   amount_cop: number;
+  payment_method: PaymentMethod;
   pickup_code: string | null;
   customer_phone_masked: string | null;
   timeline: OrderTimelineEvent[];
   /** Customer-facing messages, oldest first. */
   notifications: string[];
+  created_at: string;
+  /** Present while a transfer order waits for its money. */
+  transfer: TransferDetails | null;
+  transfer_reported_at: string | null;
 }
 
 export interface SandboxPaymentSummary {
@@ -175,6 +194,8 @@ export interface AuthUser {
   phone?: string | null;
   email?: string | null;
   name?: string | null;
+  accepts_offers?: boolean;
+  created_at?: string | null;
 }
 
 export interface AuthTokens {
@@ -196,6 +217,8 @@ export interface OrderSummary {
   customer_phone: string | null;
   created_at: string;
   updated_at: string;
+  transfer_reported_at?: string | null;
+  payment_confirmed_at?: string | null;
 }
 
 /** An order as staff see it: the same fields plus the service payload the agent receives. */
@@ -229,4 +252,155 @@ export interface DailyReport {
   failed_orders: Array<{ order_id: string; service: OrderService; reason: string | null }>;
   failed_count: number;
   median_minutes_to_close: number | null;
+}
+
+// ---- Store, payments and Bemóvil ----
+
+export interface StoreAbout {
+  employee_name: string | null;
+  employee_role: string | null;
+  intro: string | null;
+  video_url: string | null;
+  photo_url: string | null;
+}
+
+export interface StoreInfo {
+  whatsapp: string | null;
+  address: string;
+  hours: string;
+  maps_query: string;
+  transfer: TransferDetails | null;
+  about: StoreAbout;
+}
+
+export interface PaymentMethods {
+  store: boolean;
+  cod: boolean;
+  online: boolean;
+  transfer: TransferDetails | null;
+}
+
+export type BemovilMode = "link" | "fixed" | "customer" | "quote" | "in_store";
+
+export interface BemovilProduct {
+  id: string;
+  name: string;
+  price_cop?: number;
+}
+
+export interface BemovilCategory {
+  id: string;
+  name: string;
+  icon: string;
+  summary: string;
+  mode: BemovilMode;
+  link?: string;
+  reference_label?: string;
+  reference_placeholder?: string;
+  reference_optional?: boolean;
+  products: BemovilProduct[];
+  steps: string[];
+}
+
+export interface BemovilRequestPayload {
+  category_id: string;
+  product_id: string;
+  reference: string;
+  details?: string;
+  amount_cop?: number;
+  customer_name: string;
+  customer_phone: string;
+  payment_method: PaymentMethod;
+}
+
+// ---- Console: notifications, growth, customers, visits, channels ----
+
+export interface StaffNotification {
+  id: number;
+  kind: string;
+  title: string;
+  body: string;
+  speak: string | null;
+  order_id: string | null;
+  tracking_code: string | null;
+  created_at: string;
+  read_at: string | null;
+}
+
+export interface GrowthMetrics {
+  days: number;
+  from: string;
+  to: string;
+  revenue: number;
+  revenue_prev: number;
+  revenue_growth_pct: number | null;
+  orders: number;
+  orders_prev: number;
+  orders_growth_pct: number | null;
+  avg_ticket: number;
+  by_service: Array<{ service: OrderService; revenue: number; orders: number }>;
+  daily: Array<{ date: string; revenue: number; orders: number }>;
+  customers_total: number;
+  customers_new: number;
+  customers_growth_pct: number | null;
+  customers_accept_offers: number;
+  top_products: Array<{ name: string; quantity: number; revenue: number }>;
+  inventory_units: number;
+  inventory_value: number;
+  products_active: number;
+  low_stock: number;
+  awaiting_transfer: number;
+}
+
+export interface CustomerRow {
+  id: string;
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  accepts_offers: boolean;
+  has_password: boolean;
+  created_at: string | null;
+  last_login_at: string | null;
+  orders: number;
+  spent: number;
+  last_order_at: string | null;
+}
+
+export interface VisitAnalytics {
+  days: number;
+  visits: number;
+  pageviews: number;
+  avg_visit_seconds: number;
+  total_seconds: number;
+  bounce_rate: number;
+  daily: Array<{ date: string; visits: number; pageviews: number }>;
+  top_pages: Array<{ path: string; views: number; avg_seconds: number }>;
+  devices: { mobile: number; desktop: number };
+  referrers: Array<{ host: string; visits: number }>;
+  events: Array<{ name: string; label: string | null; count: number }>;
+  orders_by_service: Array<{ service: OrderService; orders: number }>;
+  bemovil_by_category: Array<{ category: string; orders: number }>;
+}
+
+export interface ChannelsStatus {
+  whatsapp: {
+    configured: boolean;
+    state: "disabled" | "unreachable" | "starting" | "qr" | "connected" | "reconnecting" | "logged_out";
+    qr?: string | null;
+    me?: { id: string; name: string | null } | null;
+    since?: string;
+  };
+  sms: { configured: boolean };
+}
+
+export interface OutboxRow {
+  id: number;
+  channel: "whatsapp" | "sms";
+  recipient: string;
+  kind: string;
+  status: "pending" | "sent" | "failed" | "skipped";
+  attempts: number;
+  last_error: string | null;
+  created_at: string;
+  sent_at: string | null;
 }

@@ -4,7 +4,7 @@ import statistics
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from ulid import ULID
 
@@ -33,7 +33,7 @@ TRANSITIONS: dict[str, set[str]] = {
 
 # Terminal statuses reachable only by specific services.
 SERVICE_ONLY_TERMINALS: dict[str, set[str]] = {
-    "COMPLETED": {"topup"},
+    "COMPLETED": {"topup", "bemovil"},
     "READY_FOR_PICKUP": {"print", "catalog"},
 }
 
@@ -49,15 +49,35 @@ async def find_by_idempotency_key(session: AsyncSession, idempotency_key: str) -
     return result.scalar_one_or_none()
 
 
-def ensure_payment_method_available(payment_method: str) -> None:
-    """Reject unknown methods, and online payment while no real gateway is configured."""
-    if payment_method not in ("online", "store"):
-        raise ApiError("invalid_payment_method", 422, "Use online or store.", "payment_method")
+PAYMENT_METHODS = ("online", "store", "transfer", "cod")
+
+
+def ensure_payment_method_available(payment_method: str, amount_cop: int | None = None) -> None:
+    """Reject unknown methods, online payment without a real gateway, transfers without a
+    configured account, and prepaid methods on orders whose price is still to be quoted."""
+    if payment_method not in PAYMENT_METHODS:
+        raise ApiError(
+            "invalid_payment_method", 422, "Use online, store, transfer or cod.", "payment_method"
+        )
     if payment_method == "online" and not settings.online_payments_enabled:
         raise ApiError(
             "online_payments_disabled",
             422,
             "Online payment is not available yet. Pay in the store.",
+            "payment_method",
+        )
+    if payment_method == "transfer" and not settings.transfer_account:
+        raise ApiError(
+            "transfer_unavailable",
+            422,
+            "Bank transfer is not available yet. Pay in the store.",
+            "payment_method",
+        )
+    if payment_method in ("online", "transfer") and amount_cop is not None and amount_cop <= 0:
+        raise ApiError(
+            "amount_required",
+            422,
+            "This order has no price yet; pay in the store or on delivery.",
             "payment_method",
         )
 
@@ -96,7 +116,7 @@ async def create_order(
 
     Caller is responsible for the idempotency lookup before calling this.
     """
-    ensure_payment_method_available(payment_method)
+    ensure_payment_method_available(payment_method, amount_cop)
     order = Order(
         id=new_order_id(),
         service=service,
@@ -222,14 +242,23 @@ def mask_phone(phone: str | None) -> str | None:
     return "*" * max(len(phone) - len(tail), 0) + tail
 
 
-async def expire_stale_payments(session: AsyncSession, minutes: int) -> int:
-    """Move AWAITING_PAYMENT online orders older than `minutes` to CANCELLED."""
-    cutoff = datetime.now(UTC) - timedelta(minutes=minutes)
+async def expire_stale_payments(
+    session: AsyncSession, minutes: int, transfer_hours: int | None = None
+) -> int:
+    """Cancel unpaid orders: online checkouts after `minutes`, bank transfers nobody confirmed
+    after `transfer_hours` (a transfer takes longer and is checked by hand)."""
+    now = datetime.now(UTC)
+    online_cutoff = now - timedelta(minutes=minutes)
+    transfer_cutoff = now - timedelta(
+        hours=transfer_hours if transfer_hours is not None else settings.transfer_expiry_hours
+    )
     result = await session.execute(
         select(Order).where(
             Order.status == "AWAITING_PAYMENT",
-            Order.payment_method == "online",
-            Order.created_at < cutoff,
+            or_(
+                (Order.payment_method == "online") & (Order.created_at < online_cutoff),
+                (Order.payment_method == "transfer") & (Order.created_at < transfer_cutoff),
+            ),
         )
     )
     orders = result.scalars().all()

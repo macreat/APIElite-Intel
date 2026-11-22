@@ -1,0 +1,152 @@
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { deleteAboutMedia, updateAbout, uploadAboutMedia } from "../../api/admin";
+import { getStoreInfo } from "../../api/store";
+import type { StoreAbout } from "../../api/types";
+import { invalidateStoreInfo } from "../../hooks/useStoreInfo";
+import { AdminOnly } from "../../components/auth/RequireStaff";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { ErrorNote, Spinner } from "../../components/ui/Feedback";
+
+function Contenido() {
+  const [about, setAbout] = useState<StoreAbout | null>(null);
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
+  const [intro, setIntro] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function apply(next: StoreAbout) {
+    setAbout(next);
+    setName(next.employee_name ?? "");
+    setRole(next.employee_role ?? "");
+    setIntro(next.intro ?? "");
+    invalidateStoreInfo();
+  }
+
+  useEffect(() => {
+    getStoreInfo()
+      .then((info) => apply(info.about))
+      .catch(() => setError("No pudimos cargar el contenido."));
+  }, []);
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setBusy("text");
+    setError(null);
+    try {
+      apply(await updateAbout({ employee_name: name, employee_role: role, intro }));
+      setMessage("Guardado. Ya se ve en la página de inicio.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pudimos guardar.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function upload(slot: "video" | "photo", event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setBusy(slot);
+    setError(null);
+    try {
+      apply(await uploadAboutMedia(slot, file));
+      setMessage(slot === "video" ? "Video publicado." : "Foto publicada.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pudimos subir el archivo.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function remove(slot: "video" | "photo") {
+    setBusy(slot);
+    try {
+      apply(await deleteAboutMedia(slot));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pudimos quitar el archivo.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (!about) return error ? <ErrorNote message={error} /> : <Spinner label="Cargando" />;
+
+  return (
+    <div>
+      <PageHeader title="Conócenos" subtitle="El video del local y la foto de quien atiende, en la página de inicio." />
+      {error && <ErrorNote message={error} />}
+      {message && (
+        <p className="callout mt-3" role="status">
+          {message}
+        </p>
+      )}
+      <div className="admin-split mt-4">
+        <form className="card stack" onSubmit={save}>
+          <h2 className="section-title">Quién atiende</h2>
+          <div className="form-row">
+            <label htmlFor="empName">Nombre</label>
+            <input id="empName" className="field" maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />
+          </div>
+          <div className="form-row">
+            <label htmlFor="empRole">Cargo o frase</label>
+            <input id="empRole" className="field" maxLength={80} value={role} onChange={(event) => setRole(event.target.value)} />
+          </div>
+          <div className="form-row">
+            <label htmlFor="intro">Presentación de la tienda</label>
+            <textarea id="intro" className="field" rows={4} maxLength={600} value={intro} onChange={(event) => setIntro(event.target.value)} />
+          </div>
+          <button type="submit" className="btn btn-primary" disabled={busy !== null}>
+            {busy === "text" ? "Guardando" : "Guardar"}
+          </button>
+        </form>
+
+        <div className="stack">
+          <div className="card stack">
+            <h2 className="section-title">Foto</h2>
+            {about.photo_url ? <img className="media-preview media-preview--photo" src={about.photo_url} alt="Foto actual" /> : <p className="muted">Sin foto. JPG, PNG o WebP, hasta 8 MB.</p>}
+            <div className="row">
+              <label className="btn btn-secondary">
+                {busy === "photo" ? "Subiendo" : about.photo_url ? "Cambiar foto" : "Subir foto"}
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => void upload("photo", event)} />
+              </label>
+              {about.photo_url && (
+                <button type="button" className="btn btn-ghost" onClick={() => void remove("photo")}>
+                  Quitar
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="card stack">
+            <h2 className="section-title">Video del local</h2>
+            {about.video_url ? (
+              <video className="media-preview" src={about.video_url} controls muted playsInline />
+            ) : (
+              <p className="muted">Sin video: se muestra una foto del mostrador. MP4 o WebM, hasta 60 MB; mejor de 15 a 30 segundos.</p>
+            )}
+            <div className="row">
+              <label className="btn btn-secondary">
+                {busy === "video" ? "Subiendo" : about.video_url ? "Cambiar video" : "Subir video"}
+                <input type="file" accept="video/mp4,video/webm" hidden onChange={(event) => void upload("video", event)} />
+              </label>
+              {about.video_url && (
+                <button type="button" className="btn btn-ghost" onClick={() => void remove("video")}>
+                  Quitar
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AdminContenido() {
+  return (
+    <AdminOnly>
+      <Contenido />
+    </AdminOnly>
+  );
+}

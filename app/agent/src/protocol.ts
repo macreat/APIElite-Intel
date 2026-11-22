@@ -19,7 +19,7 @@ export const WelcomeMessageSchema = z.object({
 });
 export type WelcomeMessage = z.infer<typeof WelcomeMessageSchema>;
 
-export const ServiceTypeSchema = z.enum(["topup", "print", "catalog"]);
+export const ServiceTypeSchema = z.enum(["topup", "print", "catalog", "bemovil"]);
 export type ServiceType = z.infer<typeof ServiceTypeSchema>;
 
 export const OrderDispatchMessageSchema = z.object({
@@ -105,6 +105,8 @@ export const PrintFileSchema = z.object({
   color: z.boolean().optional(),
   size: z.string().optional(),
   duplex: z.boolean().optional(),
+  print_type: z.enum(["laser", "normal", "photo"]).optional(),
+  paper: z.enum(["bond", "opalina"]).optional(),
 });
 export type PrintFile = z.infer<typeof PrintFileSchema>;
 
@@ -126,6 +128,23 @@ export const CatalogPayloadSchema = z.object({
   items: z.array(CatalogItemSchema),
 });
 export type CatalogPayload = z.infer<typeof CatalogPayloadSchema>;
+
+export const BemovilPayloadSchema = z.object({
+  category_id: z.string(),
+  category_name: z.string(),
+  product_id: z.string(),
+  product_name: z.string(),
+  reference: z.string().nullable().optional(),
+  details: z.string().nullable().optional(),
+  price_mode: z.string().optional(),
+  amount_cop: z.number().optional(),
+  customer_phone: z.string().nullable().optional(),
+});
+export type BemovilPayload = z.infer<typeof BemovilPayloadSchema>;
+
+export function parseBemovilPayload(payload: unknown): BemovilPayload {
+  return BemovilPayloadSchema.parse(payload);
+}
 
 export function parseTopupPayload(payload: unknown): TopupPayload {
   return TopupPayloadSchema.parse(payload);

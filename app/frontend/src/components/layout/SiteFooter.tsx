@@ -1,13 +1,19 @@
 import { Link } from "react-router-dom";
 import { openCookiePreferences } from "../../lib/consent";
+import { useStoreInfo } from "../../hooks/useStoreInfo";
 
 export function SiteFooter() {
+  const info = useStoreInfo();
   return (
     <footer className="site-footer">
       <div className="container container--site stack">
-        <p>Elite. Recargas, impresiones y papelería en el mostrador.</p>
-        <p>Recoge tu pedido en tienda o recibe el enlace de pago si prefieres pagar en línea.</p>
+        <p>Elite Intel. Recargas, impresiones, papelería y servicios Bemóvil en el mostrador.</p>
+        <p>
+          {info?.address ?? "Cra 32 # 10-48, Pasto, Nariño"} · {info?.hours ?? "Lunes a sábado, 8:00 a. m. a 6:00 p. m."}
+        </p>
         <p className="site-footer__links">
+          <Link to="/servicios">Servicios Bemóvil</Link>
+          <Link to="/privacidad">Tratamiento de datos</Link>
           <Link to="/cookies">Política de cookies</Link>
           <button type="button" className="site-footer__link" onClick={openCookiePreferences}>
             Preferencias de cookies

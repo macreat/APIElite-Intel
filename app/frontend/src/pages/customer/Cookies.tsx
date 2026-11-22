@@ -114,7 +114,8 @@ export function Cookies() {
         <p>
           Este sitio no usa cookies de analítica ni de publicidad, y no comparte datos con terceros para esos fines.
           Lo que guardamos vive en el almacenamiento de tu navegador y nunca sale de tu equipo salvo lo que envías en
-          un pedido.
+          un pedido. Contamos las visitas de forma anónima (qué páginas se ven y cuánto tiempo), sin cookies, sin
+          guardar nada en tu equipo y sin datos que te identifiquen.
         </p>
         <p>
           <strong>Tu elección actual:</strong> {current}

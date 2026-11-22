@@ -1,5 +1,5 @@
 import { apiGet, apiPost } from "./client";
-import type { SandboxPaymentSummary } from "./types";
+import type { PaymentMethods, SandboxPaymentSummary } from "./types";
 
 export function getSandboxCheckout(token: string): Promise<SandboxPaymentSummary> {
   return apiGet<SandboxPaymentSummary>(`/payments/sandbox/${token}`);
@@ -12,12 +12,12 @@ export function decideSandboxCheckout(
   return apiPost<{ status: string }>(`/payments/sandbox/${token}`, { decision });
 }
 
-export interface PaymentMethods {
-  store: boolean;
-  online: boolean;
-}
+export type { PaymentMethods };
 
-/** Online payment is switched off in production until a real gateway replaces the sandbox. */
+/**
+ * What the storefront may offer: in the store and cash on delivery always; bank transfer when
+ * the store configured its account; online only once a real gateway replaces the sandbox.
+ */
 export function getPaymentMethods(): Promise<PaymentMethods> {
   return apiGet<PaymentMethods>("/payments/methods");
 }

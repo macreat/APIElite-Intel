@@ -10,7 +10,12 @@ interface PrintFile {
   color?: boolean;
   size?: string;
   duplex?: boolean;
+  print_type?: "laser" | "normal" | "photo";
+  paper?: "bond" | "opalina";
 }
+
+const PRINT_TYPES: Record<string, string> = { laser: "Láser", normal: "Normal", photo: "Fotográfica" };
+const SIZES: Record<string, string> = { carta: "Carta", oficio: "Oficio", "10x15": "10x15 cm" };
 
 interface CatalogItem {
   name?: string;
@@ -47,16 +52,30 @@ export function OrderPayload({ order }: { order: StaffOrder }) {
             key={index}
             rows={[
               ["Archivo", file.filename ?? `Archivo ${index + 1}`],
+              ["Tipo", PRINT_TYPES[file.print_type ?? "normal"]],
+              ...(file.print_type === "laser" ? [["Papel", file.paper === "opalina" ? "Opalina" : "Bond"] as Row] : []),
               ["Copias", String(file.copies ?? 1)],
               ["Páginas", file.page_range || "Todas"],
               ["Tinta", file.color ? "Color" : "Blanco y negro"],
-              ["Tamaño", file.size === "oficio" ? "Oficio" : "Carta"],
+              ["Tamaño", SIZES[file.size ?? "carta"] ?? file.size ?? "Carta"],
               ["Caras", file.duplex ? "Doble cara" : "Una cara"],
             ]}
           />
         ))}
       </div>
     );
+  }
+
+  if (order.service === "bemovil") {
+    const amount = Number(payload.amount_cop ?? order.amount_cop);
+    const rows: Row[] = [
+      ["Servicio", String(payload.category_name ?? "")],
+      ["Producto", String(payload.product_name ?? "")],
+      ["Referencia", String(payload.reference ?? "Sin referencia")],
+      ["Valor", amount > 0 ? <Money key="v" amountCop={amount} /> : "Por cotizar: envía el valor al cliente por WhatsApp"],
+    ];
+    if (payload.details) rows.push(["Detalle", String(payload.details)]);
+    return <DetailList rows={rows} />;
   }
 
   const items = (payload.items as CatalogItem[] | undefined) ?? [];

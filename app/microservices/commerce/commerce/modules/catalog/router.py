@@ -1,10 +1,9 @@
 from fastapi import APIRouter, Depends, Header, Query, Response
-from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...db import get_session
 from ...errors import ApiError
-from ..auth.dependencies import CurrentUser, get_current_claims
+from ..auth.dependencies import CurrentUser, optional_claims
 from ..orders.service import creation_status
 from . import service
 from .schemas import (
@@ -16,22 +15,6 @@ from .schemas import (
 )
 
 router = APIRouter(tags=["catalog"])
-
-
-async def _optional_claims(
-    authorization: str | None = Header(default=None),
-) -> CurrentUser | None:
-    if not authorization:
-        return None
-    try:
-        scheme, _, token = authorization.partition(" ")
-        if scheme.lower() != "bearer" or not token:
-            return None
-        return await get_current_claims(
-            HTTPAuthorizationCredentials(scheme=scheme, credentials=token)
-        )
-    except ApiError:
-        return None
 
 
 @router.get("/categories", response_model=list[CategoryOut])
@@ -71,7 +54,7 @@ async def checkout(
     response: Response,
     body: CartCheckoutRequest,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    claims: CurrentUser | None = Depends(_optional_claims),
+    claims: CurrentUser | None = Depends(optional_claims),
     session: AsyncSession = Depends(get_session),
 ):
     if not idempotency_key:

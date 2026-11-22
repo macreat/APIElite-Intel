@@ -12,18 +12,23 @@ import { Money } from "../../components/ui/Money";
 import { Spinner, ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PageHeader } from "../../components/ui/PageHeader";
-import { useOnlinePayments } from "../../hooks/useOnlinePayments";
+import { usePaymentMethods } from "../../hooks/useOnlinePayments";
+import { PaymentPicker } from "../../components/ui/PaymentPicker";
+import { defaultPayment } from "../../lib/payments";
+import { useAuth } from "../../state/AuthContext";
 
 const STEPS = ["Operador", "Número", "Plan", "Confirmar"];
 
+const ALLOWED_PAYMENTS: PaymentMethod[] = ["transfer", "cod", "store", "online"];
+
 function planDetail(plan: Plan): string {
   if (plan.kind === "recarga") return "Saldo para llamadas y datos";
-  const parts = [plan.validity_days ? `${plan.validity_days} días` : null, plan.data_gb ? `${plan.data_gb} GB` : null];
-  return parts.filter(Boolean).join(", ");
+  return plan.description ?? (plan.validity_days ? `${plan.validity_days} días` : "");
 }
 
 export function Recargas() {
-  const onlineEnabled = useOnlinePayments();
+  const methods = usePaymentMethods();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   // /recargas?operador=<id> (from the home) preselects the operator once the list loads.
@@ -38,11 +43,14 @@ export function Recargas() {
 
   const [plans, setPlans] = useState<Plan[]>([]);
   const [plansError, setPlansError] = useState<string | null>(null);
-  const [planKind, setPlanKind] = useState<"recarga" | "paquete">("recarga");
+  const [planKind, setPlanKind] = useState<"recarga" | "paquete">(() =>
+    searchParams.get("tipo") === "paquete" ? "paquete" : "recarga",
+  );
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
 
-  const [customerName, setCustomerName] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("store");
+  const [customerName, setCustomerName] = useState(user?.name ?? "");
+  const [paymentChoice, setPaymentChoice] = useState<PaymentMethod | null>(null);
+  const paymentMethod = paymentChoice ?? defaultPayment(methods, ALLOWED_PAYMENTS);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<CreateOrderResponse | null>(null);
@@ -103,14 +111,26 @@ export function Recargas() {
   if (result) {
     return (
       <div className="container mt-6 mb-6">
-        <ConfirmationTicket trackingCode={result.tracking_code} amountCop={result.amount} />
+        <ConfirmationTicket
+          trackingCode={result.tracking_code}
+          amountCop={result.amount}
+          transfer={result.status === "AWAITING_PAYMENT" && paymentMethod === "transfer" ? methods.transfer : null}
+          note={
+            paymentMethod === "cod"
+              ? "Pagas en efectivo cuando la recarga esté lista. Te avisamos por WhatsApp."
+              : undefined
+          }
+        />
       </div>
     );
   }
 
   return (
     <div className="container mt-6 mb-6">
-      <PageHeader title="Recarga tu celular" subtitle="Operador, número y plan. Pagas en línea o en la tienda." />
+      <PageHeader
+        title="Recarga desde tu casa"
+        subtitle="Operador, número y plan con los precios de Bemóvil. Pagas por transferencia o contraentrega y te avisamos por WhatsApp."
+      />
       <StepIndicator steps={STEPS} activeIndex={step} />
 
       {step === 0 && (
@@ -242,27 +262,14 @@ export function Recargas() {
             />
           </div>
           <div className="form-row">
-            <label>Cómo pagas</label>
-            <div className="row">
-              <button
-                type="button"
-                className={`btn ${paymentMethod === "store" ? "btn-primary" : "btn-secondary"}`}
-                aria-pressed={paymentMethod === "store"}
-                onClick={() => setPaymentMethod("store")}
-              >
-                En la tienda
-              </button>
-              {onlineEnabled && (
-                <button
-                  type="button"
-                  className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
-                  aria-pressed={paymentMethod === "online"}
-                  onClick={() => setPaymentMethod("online")}
-                >
-                  En línea
-                </button>
-              )}
-            </div>
+            <span className="label">Cómo pagas</span>
+            <PaymentPicker
+              value={paymentMethod}
+              onChange={setPaymentChoice}
+              methods={methods}
+              allowed={ALLOWED_PAYMENTS}
+              codHint="Hacemos la recarga y pagas en efectivo al recibir la confirmación."
+            />
           </div>
           {submitError && <ErrorNote message={submitError} />}
           <div className="row mt-5">
@@ -270,7 +277,7 @@ export function Recargas() {
               Atrás
             </button>
             <button type="button" className="btn btn-primary" disabled={submitting} onClick={handleSubmit}>
-              {submitting ? "Enviando" : paymentMethod === "store" ? "Confirmar recarga" : "Ir a pagar"}
+              {submitting ? "Enviando" : paymentMethod === "online" ? "Ir a pagar" : "Confirmar recarga"}
             </button>
           </div>
         </div>

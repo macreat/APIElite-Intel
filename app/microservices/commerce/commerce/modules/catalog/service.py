@@ -9,8 +9,8 @@ from ...text import normalize
 from ..agent import payloads as agent_payloads
 from ..orders import hooks as order_hooks
 from ..orders.models import Order
-from ..orders.service import create_order, find_by_idempotency_key, transition
-from ..payments.service import create_checkout
+from ..orders.service import create_order, find_by_idempotency_key
+from ..payments.service import start_payment
 from .models import Category, OrderItem, Product, StockAlert
 from .schemas import CartItemIn
 
@@ -132,13 +132,7 @@ async def checkout(
         )
     await session.commit()
 
-    checkout_url = None
-    if payment_method == "online":
-        _, checkout_url = await create_checkout(session, order.id)
-    else:
-        order = await transition(
-            session, order, "PENDING_OPERATOR", actor_type="customer", source="checkout"
-        )
+    order, checkout_url = await start_payment(session, order)
 
     return order, checkout_url
 

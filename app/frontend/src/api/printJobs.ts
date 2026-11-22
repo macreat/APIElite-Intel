@@ -2,7 +2,9 @@ import { apiGet, apiPost, apiPostIdempotent } from "./client";
 import type {
   CreateOrderResponse,
   CreatePrintJobPayload,
+  PrintPaper,
   PrintRate,
+  PrintType,
   QuoteResponse,
   UploadResult,
   UploadTicket,
@@ -41,4 +43,15 @@ export function createPrintJob(payload: CreatePrintJobPayload, formId = "print-j
 
 export function listPrintRates(): Promise<PrintRate[]> {
   return apiGet<PrintRate[]>("/print-rates");
+}
+
+export interface WhatsAppIntent {
+  reference: string;
+  message: string;
+  whatsapp: string | null;
+}
+
+/** Registers that the file goes over WhatsApp and returns the pre-typed message with its reference. */
+export function createWhatsAppIntent(body: { print_type: PrintType; color: boolean; paper: PrintPaper; customer_name?: string }): Promise<WhatsAppIntent> {
+  return apiPost<WhatsAppIntent>("/print-jobs/whatsapp", body);
 }

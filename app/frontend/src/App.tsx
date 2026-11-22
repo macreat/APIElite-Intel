@@ -15,6 +15,8 @@ import { Carrito } from "./pages/customer/Carrito";
 import { PagoSandbox } from "./pages/customer/PagoSandbox";
 import { Pedido } from "./pages/customer/Pedido";
 import { Cuenta } from "./pages/customer/Cuenta";
+import { Servicios } from "./pages/customer/Servicios";
+import { Privacidad } from "./pages/customer/Privacidad";
 import { AdminLogin } from "./pages/staff/AdminLogin";
 import { AdminQueue } from "./pages/staff/AdminQueue";
 import { AdminCatalogo } from "./pages/staff/AdminCatalogo";
@@ -22,6 +24,11 @@ import { AdminPlanes } from "./pages/staff/AdminPlanes";
 import { AdminTarifas } from "./pages/staff/AdminTarifas";
 import { AdminAgente } from "./pages/staff/AdminAgente";
 import { AdminReportes } from "./pages/staff/AdminReportes";
+import { AdminResumen } from "./pages/staff/AdminResumen";
+import { AdminClientes } from "./pages/staff/AdminClientes";
+import { AdminVisitas } from "./pages/staff/AdminVisitas";
+import { AdminWhatsApp } from "./pages/staff/AdminWhatsApp";
+import { AdminContenido } from "./pages/staff/AdminContenido";
 import { Bimovil } from "./pages/sandbox/Bimovil";
 
 // The immersive home carries GSAP, Lenis and (lazily) Three.js; only the landing downloads them.
@@ -59,6 +66,8 @@ export function App() {
               <Route path="/pago/:token" element={<PagoSandbox />} />
               <Route path="/pedido/:tracking" element={<Pedido />} />
               <Route path="/cuenta" element={<Cuenta />} />
+              <Route path="/servicios" element={<Servicios />} />
+              <Route path="/privacidad" element={<Privacidad />} />
               <Route path="/cookies" element={<Cookies />} />
               <Route path="*" element={<NotFound />} />
             </Route>
@@ -72,6 +81,11 @@ export function App() {
                 <Route path="tarifas" element={<AdminTarifas />} />
                 <Route path="agente" element={<AdminAgente />} />
                 <Route path="reportes" element={<AdminReportes />} />
+                <Route path="resumen" element={<AdminResumen />} />
+                <Route path="clientes" element={<AdminClientes />} />
+                <Route path="visitas" element={<AdminVisitas />} />
+                <Route path="whatsapp" element={<AdminWhatsApp />} />
+                <Route path="contenido" element={<AdminContenido />} />
               </Route>
             </Route>
 

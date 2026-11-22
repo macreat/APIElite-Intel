@@ -41,9 +41,22 @@ async def get_current_user(
     session: AsyncSession = Depends(get_session),
 ) -> User:
     user = await get_user(session, claims.id)
-    if user is None:
+    if user is None or not user.active:
         raise ApiError("unauthorized", 401, "User not found.")
     return user
+
+
+async def optional_claims(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+) -> CurrentUser | None:
+    """The signed-in user when a valid token is present; guests (or stale tokens) get None,
+    so ordering never fails because of an expired session."""
+    if credentials is None:
+        return None
+    try:
+        return await get_current_claims(credentials)
+    except ApiError:
+        return None
 
 
 def require_roles(*roles: str):

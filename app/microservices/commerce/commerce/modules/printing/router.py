@@ -1,8 +1,11 @@
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...config import settings
 from ...db import get_session
 from ...errors import ApiError
+from ...ratelimit import enforce
+from ..auth.dependencies import CurrentUser, optional_claims
 from ..orders.service import creation_status
 from . import service
 from .schemas import (
@@ -14,6 +17,8 @@ from .schemas import (
     UploadCreateRequest,
     UploadCreateResponse,
     UploadPutResponse,
+    WhatsAppIntentIn,
+    WhatsAppIntentOut,
 )
 
 router = APIRouter(prefix="/print-jobs", tags=["printing"])
@@ -55,6 +60,7 @@ async def create_print_job(
     response: Response,
     body: PrintJobCreate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    claims: CurrentUser | None = Depends(optional_claims),
     session: AsyncSession = Depends(get_session),
 ):
     if not idempotency_key:
@@ -67,6 +73,7 @@ async def create_print_job(
         idempotency_key=idempotency_key,
         customer_name=body.customer_name,
         customer_phone=body.customer_phone,
+        customer_id=claims.id if claims else None,
     )
     return PrintJobCreated(
         order_id=order.id,
@@ -76,6 +83,17 @@ async def create_print_job(
         pickup_code=order.pickup_code,
         checkout_url=checkout_url,
         estimated=estimated,
+    )
+
+
+@router.post("/whatsapp", response_model=WhatsAppIntentOut)
+async def whatsapp_intent(
+    body: WhatsAppIntentIn, request: Request, session: AsyncSession = Depends(get_session)
+):
+    enforce(request, "print-whatsapp", limit=10)
+    intent, message = await service.create_whatsapp_intent(session, body)
+    return WhatsAppIntentOut(
+        reference=intent.reference, message=message, whatsapp=settings.store_whatsapp
     )
 
 

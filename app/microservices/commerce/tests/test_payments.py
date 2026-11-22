@@ -67,11 +67,21 @@ def test_store_payment(client):
 def test_online_payment_can_be_switched_off(client, monkeypatch):
     from commerce.config import settings
 
-    assert client.get("/api/v1/payments/methods").json() == {"store": True, "online": True}
+    assert client.get("/api/v1/payments/methods").json() == {
+        "store": True,
+        "cod": True,
+        "online": True,
+        "transfer": None,
+    }
     online = create_topup(client, "k-before-off", pay="online").json()
 
     monkeypatch.setattr(settings, "online_payments_enabled", False)
-    assert client.get("/api/v1/payments/methods").json() == {"store": True, "online": False}
+    assert client.get("/api/v1/payments/methods").json() == {
+        "store": True,
+        "cod": True,
+        "online": False,
+        "transfer": None,
+    }
     res = create_topup(client, "k-off", pay="online")
     assert res.status_code == 422
     assert res.json()["error"]["code"] == "online_payments_disabled"

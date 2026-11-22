@@ -11,16 +11,21 @@ import { ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { useOnlinePayments } from "../../hooks/useOnlinePayments";
+import { usePaymentMethods } from "../../hooks/useOnlinePayments";
+import { PaymentPicker } from "../../components/ui/PaymentPicker";
+import { defaultPayment } from "../../lib/payments";
+
+const ALLOWED_PAYMENTS: PaymentMethod[] = ["store", "transfer", "online"];
 
 export function Carrito() {
-  const onlineEnabled = useOnlinePayments();
+  const methods = usePaymentMethods();
   const { state, dispatch, total } = useCart();
   const navigate = useNavigate();
 
   const [customerName, setCustomerName] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("store");
+  const [paymentChoice, setPaymentChoice] = useState<PaymentMethod | null>(null);
+  const paymentMethod = paymentChoice ?? defaultPayment(methods, ALLOWED_PAYMENTS);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<CreateOrderResponse | null>(null);
@@ -64,6 +69,7 @@ export function Carrito() {
           amountCop={result.amount}
           pickupCode={result.pickup_code}
           note="Muestra el código de retiro en el mostrador cuando tu pedido esté listo."
+          transfer={result.status === "AWAITING_PAYMENT" && paymentMethod === "transfer" ? methods.transfer : null}
         />
       </div>
     );
@@ -154,27 +160,8 @@ export function Carrito() {
           />
         </div>
         <div className="form-row">
-          <label>Cómo pagas</label>
-          <div className="row">
-            <button
-              type="button"
-              className={`btn ${paymentMethod === "store" ? "btn-primary" : "btn-secondary"}`}
-              aria-pressed={paymentMethod === "store"}
-              onClick={() => setPaymentMethod("store")}
-            >
-              En la tienda
-            </button>
-            {onlineEnabled && (
-              <button
-                type="button"
-                className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
-                aria-pressed={paymentMethod === "online"}
-                onClick={() => setPaymentMethod("online")}
-              >
-                En línea
-              </button>
-            )}
-          </div>
+          <span className="label">Cómo pagas</span>
+          <PaymentPicker value={paymentMethod} onChange={setPaymentChoice} methods={methods} allowed={ALLOWED_PAYMENTS} />
         </div>
         {submitError && <ErrorNote message={submitError} />}
         <button type="button" className="btn btn-primary btn-block mt-4" disabled={!canCheckout} onClick={handleCheckout}>

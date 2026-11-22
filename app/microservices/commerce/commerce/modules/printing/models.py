@@ -37,6 +37,24 @@ class PrintFile(Base):
     size: Mapped[str] = mapped_column(String(10), nullable=False, default="carta")
     duplex: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     subtotal_cop: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # laser (receipts, barcodes), normal (inkjet) or photo; paper is "bond" or "opalina" (laser).
+    print_type: Mapped[str] = mapped_column(String(10), nullable=False, default="normal")
+    paper: Mapped[str] = mapped_column(String(10), nullable=False, default="bond")
+
+
+class WhatsAppPrintIntent(Base):
+    """A customer chose to send the file over WhatsApp. The reference travels in the message,
+    so the operator can match the chat with the print type the customer picked."""
+
+    __tablename__ = "whatsapp_print_intents"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    reference: Mapped[str] = mapped_column(String(10), unique=True, nullable=False, index=True)
+    print_type: Mapped[str] = mapped_column(String(10), nullable=False)
+    color: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    paper: Mapped[str] = mapped_column(String(10), nullable=False, default="bond")
+    customer_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
 
 
 class PrintRate(Base):

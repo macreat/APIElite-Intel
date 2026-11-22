@@ -29,11 +29,22 @@ services:
       CORS_ORIGINS: ${PUBLIC_BASE_URL}
       OTP_DEV_ECHO: "false"
       STORE_WHATSAPP: ${STORE_WHATSAPP:-}
+      STORE_NOTIFY_WHATSAPP: ${STORE_NOTIFY_WHATSAPP:-}
+      TRANSFER_ACCOUNT: ${TRANSFER_ACCOUNT:-}
+      TRANSFER_BANK: ${TRANSFER_BANK:-}
+      TRANSFER_HOLDER: ${TRANSFER_HOLDER:-}
+      WHATSAPP_BOT_TOKEN: ${BOT_TOKEN:?set BOT_TOKEN, for example with openssl rand -hex 32}
+      SMS_PROVIDER: ${SMS_PROVIDER:-none}
       # The sandbox lets anyone approve their own payment: keep online payment off until a real gateway exists.
       ONLINE_PAYMENTS_ENABLED: ${ONLINE_PAYMENTS_ENABLED:-false}
       ELITE_CONNECTOR_URL: ${ELITE_CONNECTOR_URL:-}
       ELITE_CONNECTOR_TOKEN: ${ELITE_CONNECTOR_TOKEN:-}
     ports: !reset []
+    restart: unless-stopped
+
+  whatsapp-bot:
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?set BOT_TOKEN}
     restart: unless-stopped
 
   frontend:
@@ -43,7 +54,7 @@ services:
     restart: unless-stopped
 
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.11.1
     container_name: elite_tunnel
     command: tunnel --no-autoupdate run
     environment:

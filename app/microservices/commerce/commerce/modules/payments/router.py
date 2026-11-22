@@ -18,7 +18,12 @@ def _sandbox_available() -> None:
 @router.get("/methods")
 async def payment_methods():
     """What the storefront may offer. Online stays off in production until a real gateway exists."""
-    return {"store": True, "online": settings.online_payments_enabled}
+    return {
+        "store": True,
+        "cod": True,
+        "online": settings.online_payments_enabled,
+        "transfer": service.transfer_details(),
+    }
 
 
 @router.get("/sandbox/{token}", response_model=SandboxSummary)

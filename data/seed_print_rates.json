@@ -1,5 +1,5 @@
 {
- "note": "Reference print rates in COP per printed page.",
+ "note": "Reference print rates in COP per printed page. Keys without a prefix are the normal (inkjet) type; laser_* and photo_* are the other two types. The owner replaces them from the console.",
  "rates": [
   {
    "key": "bw_carta",
@@ -29,6 +29,48 @@
    "key": "duplex_extra",
    "label": "Recargo doble cara por página",
    "price_cop": 50,
+   "reference": true
+  },
+  {
+   "key": "laser_bw_carta",
+   "label": "Láser blanco y negro, carta (recibos, códigos de barras)",
+   "price_cop": 400,
+   "reference": true
+  },
+  {
+   "key": "laser_bw_oficio",
+   "label": "Láser blanco y negro, oficio",
+   "price_cop": 500,
+   "reference": true
+  },
+  {
+   "key": "laser_color_carta",
+   "label": "Láser color, carta",
+   "price_cop": 1500,
+   "reference": true
+  },
+  {
+   "key": "laser_color_oficio",
+   "label": "Láser color, oficio",
+   "price_cop": 1800,
+   "reference": true
+  },
+  {
+   "key": "opalina_extra",
+   "label": "Recargo por hoja de opalina (láser)",
+   "price_cop": 700,
+   "reference": true
+  },
+  {
+   "key": "photo_10x15",
+   "label": "Fotográfica 10x15 cm, papel fotográfico",
+   "price_cop": 2500,
+   "reference": true
+  },
+  {
+   "key": "photo_carta",
+   "label": "Fotográfica tamaño carta, papel fotográfico",
+   "price_cop": 6000,
    "reference": true
   }
  ]

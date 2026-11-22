@@ -30,6 +30,41 @@ class Settings(BaseSettings):
 
     # Public WhatsApp number of the store (optional contact channel), digits with country code.
     store_whatsapp: str | None = None
+    # Where the WhatsApp bot sends staff notifications (confirmed orders, reported transfers).
+    # Usually the store's own number, which lands in its "message yourself" chat.
+    store_notify_whatsapp: str | None = None
+
+    # Store details shown on the home page and the footer.
+    store_address: str = "Cra 32 # 10-48, Pasto, Nariño"
+    store_hours: str = "Lunes a sábado, 8:00 a. m. a 6:00 p. m."
+    store_maps_query: str = "Cra 32 # 10-48, Pasto, Nariño, Colombia"
+
+    # Bank transfer ("pasarela" of the MVP): the operator confirms each transfer in the console.
+    transfer_account: str | None = None
+    transfer_bank: str | None = None
+    transfer_holder: str | None = None
+    transfer_expiry_hours: int = 24
+
+    # WhatsApp bot (app/whatsapp-bot) on the compose network; empty disables the channel.
+    whatsapp_bot_url: str = ""
+    whatsapp_bot_token: str = ""
+
+    # SMS: "none" or "twilio".
+    sms_provider: str = "none"
+    twilio_account_sid: str = ""
+    twilio_auth_token: str = ""
+    twilio_from: str = ""
+
+    outbox_sweep_interval_s: int = 5
+    outbox_max_attempts: int = 6
+
+    # Account security.
+    login_max_failures: int = 5
+    login_lockout_minutes: int = 15
+    auth_rate_limit_per_minute: int = 20
+
+    media_dir: str = "/data/uploads/media"
+    seed_bemovil_file: str = "/data/seed_bemovil.json"
 
     cors_origins: str = "http://localhost:3300,http://localhost:5173"
 
@@ -55,9 +90,9 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_prefix="", extra="ignore")
 
-    @field_validator("store_whatsapp", mode="before")
+    @field_validator("store_whatsapp", "store_notify_whatsapp", mode="before")
     @classmethod
-    def _normalize_whatsapp(cls, value: object) -> str | None:
+    def _normalize_whatsapp(cls, value: object, info) -> str | None:
         if value is None:
             return None
         digits = "".join(ch for ch in str(value) if ch.isdigit())
@@ -65,10 +100,26 @@ class Settings(BaseSettings):
             return None
         if not 10 <= len(digits) <= 15:
             raise ValueError(
-                "STORE_WHATSAPP must have between 10 and 15 digits including the country code "
-                f"(for example 573001234567), got {len(digits)}"
+                f"{info.field_name.upper()} must have between 10 and 15 digits including the "
+                f"country code (for example 573001234567), got {len(digits)}"
             )
         return digits
+
+    @field_validator("transfer_account", "transfer_bank", "transfer_holder", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> str | None:
+        if value is None:
+            return None
+        text = str(value).strip()
+        return text or None
+
+    @field_validator("sms_provider")
+    @classmethod
+    def _known_sms_provider(cls, value: str) -> str:
+        value = (value or "none").strip().lower()
+        if value not in ("none", "twilio"):
+            raise ValueError("SMS_PROVIDER must be none or twilio")
+        return value
 
     @property
     def cors_origin_list(self) -> list[str]:

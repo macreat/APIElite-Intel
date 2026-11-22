@@ -39,7 +39,7 @@ def create_topup(
     *,
     pay: str = "store",
     phone: str = "3001234567",
-    plan: str = "claro-paq-7d-5gb",
+    plan: str = "claro-paq-10-7d-15k",
     operator: str = "claro",
 ):
     return client.post(

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { getAgentStatus, listAdminOrders, listStockAlerts, updateOrderStatus } from "../../api/admin";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
+import { confirmTransfer, getAgentStatus, listAdminOrders, listStockAlerts, searchAdminOrders, updateOrderStatus } from "../../api/admin";
 import type { AgentStatus, OrderService, OrderStatus, StaffOrder, StockAlert } from "../../api/types";
 import { useAdminSocket, type ConnectionStatus } from "../../hooks/useAdminSocket";
 import { formatPhoneInput } from "../../lib/phone";
@@ -11,7 +12,7 @@ import { ErrorNote } from "../../components/ui/Feedback";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { KpiCard } from "../../components/ui/KpiCard";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { PackageMinus, X } from "lucide-react";
+import { BellRing, PackageMinus, Search, X } from "lucide-react";
 import { computeQueueKpis } from "../../lib/queueKpis";
 import { formatCOP } from "../../lib/money";
 import { HIDDEN_AMOUNT, useAmountPrivacy } from "../../state/AmountPrivacy";
@@ -20,6 +21,14 @@ const SERVICE_LABELS: Record<OrderService, string> = {
   topup: "Recarga",
   print: "Impresión",
   catalog: "Papelería",
+  bemovil: "Bemóvil",
+};
+
+const PAYMENT_LABELS: Record<string, string> = {
+  store: "En la tienda",
+  cod: "Contraentrega",
+  transfer: "Transferencia",
+  online: "En línea",
 };
 
 const STALE_MINUTES = 10;
@@ -41,7 +50,7 @@ function nextActions(order: StaffOrder): NextAction[] {
     case "PENDING_OPERATOR":
       return [{ status: "IN_PROGRESS", label: "Marcar en preparación" }];
     case "IN_PROGRESS":
-      return order.service === "topup"
+      return order.service === "topup" || order.service === "bemovil"
         ? [
             { status: "COMPLETED", label: "Marcar como completada" },
             { status: "FAILED", label: "Marcar como fallida", needsReason: true },
@@ -81,6 +90,12 @@ export function AdminQueue() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const { hidden } = useAmountPrivacy();
+  // /admin?codigo=K7M4QX (from a notification or the WhatsApp alert) opens that order.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [codeQuery, setCodeQuery] = useState(() => searchParams.get("codigo") ?? "");
+  const [searchResult, setSearchResult] = useState<StaffOrder[] | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 15000);
@@ -94,6 +109,58 @@ export function AdminQueue() {
     getAgentStatus().then(setAgent).catch(() => setAgent(null));
     listStockAlerts().then(setAlerts).catch(() => setAlerts([]));
   }, []);
+
+  async function runSearch(term: string) {
+    const q = term.trim();
+    setSearchError(null);
+    if (!q) {
+      setSearchResult(null);
+      return;
+    }
+    try {
+      const found = await searchAdminOrders(q);
+      setSearchResult(found);
+      setOrders((current) => {
+        const known = new Set(current.map((order) => order.id));
+        return [...found.filter((order) => !known.has(order.id)), ...current];
+      });
+      if (found.length === 1) openDrawer(found[0]);
+      if (found.length === 0) setSearchError(`No hay pedidos con "${q}".`);
+    } catch {
+      setSearchError("No pudimos buscar. Intenta de nuevo.");
+    }
+  }
+
+  useEffect(() => {
+    const fromLink = searchParams.get("codigo");
+    if (fromLink) {
+      setCodeQuery(fromLink);
+      void runSearch(fromLink);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  function submitSearch(event: FormEvent) {
+    event.preventDefault();
+    const next = new URLSearchParams(searchParams);
+    if (codeQuery.trim()) next.set("codigo", codeQuery.trim().toUpperCase());
+    else next.delete("codigo");
+    setSearchParams(next, { replace: true });
+    if (!codeQuery.trim()) setSearchResult(null);
+  }
+
+  async function handleConfirmTransfer(order: StaffOrder) {
+    setConfirming(true);
+    setActionError(null);
+    try {
+      const updated = await confirmTransfer(order.id);
+      setOrders((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "No pudimos confirmar el pago.");
+    } finally {
+      setConfirming(false);
+    }
+  }
 
   const connectionStatus = useAdminSocket((event) => {
     if (event.type === "order.created") {
@@ -109,12 +176,12 @@ export function AdminQueue() {
 
   const filteredOrders = useMemo(
     () =>
-      orders.filter(
+      (searchResult ? orders.filter((order) => searchResult.some((found) => found.id === order.id)) : orders).filter(
         (order) =>
           (serviceFilter === "all" || order.service === serviceFilter) &&
           (statusFilter === "all" || order.status === statusFilter),
       ),
-    [orders, serviceFilter, statusFilter],
+    [orders, serviceFilter, statusFilter, searchResult],
   );
 
   const selectedOrder = orders.find((order) => order.id === selectedId) ?? null;
@@ -192,6 +259,23 @@ export function AdminQueue() {
       )}
 
       <div className="card filter-card mt-4">
+        <form className="form-row queue-search" onSubmit={submitSearch} role="search">
+          <label htmlFor="codeSearch">Buscar por código o celular</label>
+          <div className="field-with-action">
+            <input
+              id="codeSearch"
+              className="field"
+              placeholder="K7M4QX"
+              value={codeQuery}
+              autoComplete="off"
+              onChange={(event) => setCodeQuery(event.target.value)}
+            />
+            <button type="submit" className="icon-btn" aria-label="Buscar">
+              <Search aria-hidden="true" />
+            </button>
+          </div>
+          {searchError && <span className="field-error">{searchError}</span>}
+        </form>
         <div className="form-row">
           <label htmlFor="serviceFilter">Servicio</label>
           <select
@@ -204,6 +288,7 @@ export function AdminQueue() {
             <option value="topup">Recargas</option>
             <option value="print">Impresiones</option>
             <option value="catalog">Papelería</option>
+            <option value="bemovil">Bemóvil</option>
           </select>
         </div>
         <div className="form-row">
@@ -215,6 +300,7 @@ export function AdminQueue() {
             onChange={(event) => setStatusFilter(event.target.value as OrderStatus | "all")}
           >
             <option value="all">Todos</option>
+            <option value="AWAITING_PAYMENT">Esperando pago</option>
             <option value="PENDING_OPERATOR">Esperando operador</option>
             <option value="IN_PROGRESS">En preparación</option>
             <option value="READY_FOR_PICKUP">Lista para recoger</option>
@@ -256,6 +342,11 @@ export function AdminQueue() {
                   <td data-label="Servicio">{SERVICE_LABELS[order.service]}</td>
                   <td data-label="Estado">
                     <StatusChip status={order.status} />
+                    {order.status === "AWAITING_PAYMENT" && order.transfer_reported_at && (
+                      <span className="chip chip--waiting chip--inline" title="El cliente avisó que ya transfirió">
+                        <BellRing aria-hidden="true" /> Revisar transferencia
+                      </span>
+                    )}
                   </td>
                   <td data-label="Monto">
                     <Money amountCop={order.amount_cop} />
@@ -286,7 +377,9 @@ export function AdminQueue() {
             </div>
             <div className="row mt-2">
               <StatusChip status={selectedOrder.status} />
-              <span className="muted">{SERVICE_LABELS[selectedOrder.service]}</span>
+              <span className="muted">
+                {SERVICE_LABELS[selectedOrder.service]} · {PAYMENT_LABELS[selectedOrder.payment_method] ?? selectedOrder.payment_method}
+              </span>
             </div>
             <p className="drawer__amount">
               <Money amountCop={selectedOrder.amount_cop} />
@@ -309,6 +402,23 @@ export function AdminQueue() {
 
             <h3>Acciones</h3>
             {actionError && <ErrorNote message={actionError} />}
+            {selectedOrder.status === "AWAITING_PAYMENT" && selectedOrder.payment_method === "transfer" && (
+              <div className="card mt-3 stack">
+                <p>
+                  {selectedOrder.transfer_reported_at
+                    ? "El cliente avisó que ya transfirió. Verifica que el dinero esté en la cuenta con el código en la descripción."
+                    : "Esperando la transferencia del cliente."}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-block"
+                  disabled={confirming}
+                  onClick={() => void handleConfirmTransfer(selectedOrder)}
+                >
+                  {confirming ? "Confirmando" : "Confirmar pago recibido"}
+                </button>
+              </div>
+            )}
             <div className="stack mt-3">
               {nextActions(selectedOrder).map((action) => (
                 <div key={action.status} className="card">
@@ -343,7 +453,9 @@ export function AdminQueue() {
                   </button>
                 </div>
               ))}
-              {nextActions(selectedOrder).length === 0 && <p className="muted">Este pedido no tiene acciones pendientes.</p>}
+              {nextActions(selectedOrder).length === 0 && selectedOrder.status !== "AWAITING_PAYMENT" && (
+                <p className="muted">Este pedido no tiene acciones pendientes.</p>
+              )}
             </div>
           </div>
         </>
