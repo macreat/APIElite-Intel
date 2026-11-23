@@ -24,6 +24,7 @@ EVENT_NAMES = {
     "product_category",
     "signup",
     "review_click",
+    "virtual_tour",
 }
 
 

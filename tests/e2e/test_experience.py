@@ -73,6 +73,53 @@ def test_recarga_casa_conocenos_and_location(page: Page):
     no_horizontal_scroll(page)
 
 
+@pytest.mark.parametrize("size", SIZES)
+def test_conocenos_photo_opens_the_virtual_tour(browser, size):
+    context, page = watched_page(browser, size)
+    open_home(page)
+    about = page.locator("#conocenos")
+    about.scroll_into_view_if_needed()
+    # The real shop: the photo with its spots and the portrait of who attends.
+    expect(about.locator("img[src*='/conocenos/tienda']")).to_be_visible()
+    expect(about.get_by_text("Vitrina")).to_be_visible()
+    expect(about.locator("img[src*='/conocenos/personal']")).to_be_visible()
+    about.get_by_role("link", name=re.compile("recorrido virtual")).click()
+    expect(page).to_have_url(re.compile(r"/conocenos$"))
+
+    # The walk is downloaded first, then the scroll drives it: silent, from the street to the counter.
+    expect(page.locator(".tour-loading")).to_have_count(0, timeout=60000)
+    video = page.locator(".tour-video")
+    assert video.evaluate("v => v.muted") is True
+    expect(page.locator(".tour-caption.is-active")).to_contain_text("Barrio La Aurora")
+    walk = page.locator(".tour-walk")
+    end = walk.evaluate("w => w.getBoundingClientRect().top + scrollY + w.offsetHeight - innerHeight")
+    page.evaluate(f"window.scrollTo(0, {end})")
+    expect(page.locator(".tour-caption.is-active")).to_contain_text("Te atendemos", timeout=10000)
+    page.wait_for_function("() => { const v = document.querySelector('.tour-video'); return v.duration - v.currentTime < 0.3; }", timeout=10000)
+
+    # Then the person in the last frame introduces herself.
+    meet = page.locator(".tour-meet")
+    meet.scroll_into_view_if_needed()
+    expect(meet.get_by_text("Conoce a quien te atiende")).to_be_visible()
+    expect(meet.locator(".tour-meet__photo")).to_be_visible()
+    expect(meet.get_by_role("link", name=re.compile("Cómo llegar"))).to_be_visible()
+    no_horizontal_scroll(page)
+    assert page.errors == []
+    context.close()
+
+
+def test_conocenos_without_motion_is_a_plain_video(browser):
+    context, page = watched_page(browser, (390, 844), reduced=True)
+    page.goto(f"{BASE_URL}/conocenos")
+    video = page.locator(".tour-still__video")
+    expect(video).to_be_visible()
+    assert video.evaluate("v => v.muted && v.controls") is True
+    expect(page.locator(".tour-walk")).to_have_count(0)
+    expect(page.get_by_text("Conoce a quien te atiende")).to_be_visible()
+    assert page.errors == []
+    context.close()
+
+
 def test_every_section_readable_without_motion(browser):
     context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce", locale="es-CO")
     page = context.new_page()

@@ -18,6 +18,7 @@ import { Cuenta } from "./pages/customer/Cuenta";
 import { Servicios } from "./pages/customer/Servicios";
 import { Privacidad } from "./pages/customer/Privacidad";
 import { Resena } from "./pages/customer/Resena";
+import { Conocenos } from "./pages/customer/Conocenos";
 import { AdminLogin } from "./pages/staff/AdminLogin";
 import { AdminQueue } from "./pages/staff/AdminQueue";
 import { AdminCatalogo } from "./pages/staff/AdminCatalogo";
@@ -72,6 +73,7 @@ export function App() {
               <Route path="/servicios" element={<Servicios />} />
               <Route path="/privacidad" element={<Privacidad />} />
               <Route path="/resena" element={<Resena />} />
+              <Route path="/conocenos" element={<Conocenos />} />
               <Route path="/cookies" element={<Cookies />} />
               <Route path="*" element={<NotFound />} />
             </Route>

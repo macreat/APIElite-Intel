@@ -17,7 +17,8 @@ export type AnalyticsEventName =
   | "maps_directions"
   | "product_category"
   | "signup"
-  | "review_click";
+  | "review_click"
+  | "virtual_tour";
 
 function newVisitId(): string {
   const bytes = new Uint8Array(16);

@@ -38,6 +38,7 @@ const EVENT_LABELS: Record<string, string> = {
   product_category: "Categoría de producto",
   signup: "Cuenta creada",
   review_click: "Reseña en Google (mensaje)",
+  virtual_tour: "Recorrido virtual",
 };
 
 function duration(seconds: number): string {

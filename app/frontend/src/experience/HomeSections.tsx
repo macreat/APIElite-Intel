@@ -193,58 +193,59 @@ export function HomeProducts() {
 
 /* ------------------------------------------------------------------ Conócenos */
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
+/** What a visitor sees in the shop photo (public/conocenos/tienda.webp), as % of the image. */
+const SHOP_SPOTS: { x: number; y: number; label: string; left?: boolean; minor?: boolean }[] = [
+  { x: 21, y: 26, label: "Entrada", minor: true },
+  { x: 33, y: 50, label: "Vitrina", left: true },
+  { x: 51, y: 31, label: "Puesto de trabajo" },
+  { x: 62, y: 38, label: "Impresora", left: true, minor: true },
+  { x: 50, y: 50, label: "Quien te atiende" },
+  { x: 88, y: 42, label: "Accesorios y regalos", left: true },
+  { x: 80, y: 62, label: "Plastificado y anillado", left: true, minor: true },
+  { x: 8, y: 60, label: "Papelería", minor: true },
+];
 
 export function Conocenos({ info }: { info: StoreInfo | null }) {
   const about = info?.about;
+  const name = about?.employee_name ?? "Nuestro equipo";
   return (
     <section className="xp-about container container--site" id="conocenos" aria-labelledby="about-title">
-      <div className="xp-about__media">
-        {about?.video_url ? (
-          <video
-            className="xp-about__video"
-            src={about.video_url}
-            poster="/experience/counter-sm.webp"
-            autoPlay
-            muted
-            loop
-            playsInline
-            controls
-            preload="metadata"
-            aria-label="Recorrido por la tienda"
-          />
-        ) : (
-          <img
-            className="xp-about__video xp-about__still"
-            src="/experience/counter-sm.webp"
-            alt="El mostrador de Elite Intel con el computador, la impresora y los estantes de papelería"
-            loading="lazy"
-          />
-        )}
-      </div>
+      <Link className="xp-about__media" to="/conocenos" aria-label="Haz el recorrido virtual por la tienda">
+        <img
+          className="xp-about__photo"
+          src="/conocenos/tienda.webp"
+          srcSet="/conocenos/tienda-sm.webp 640w, /conocenos/tienda.webp 1200w"
+          sizes="(min-width: 900px) 55vw, 100vw"
+          width={1200}
+          height={1150}
+          alt="Adentro de Élité Intel: la vitrina, el puesto de trabajo con el computador y la impresora, y quien te atiende"
+          loading="lazy"
+        />
+        <ul className="xp-about__spots" aria-hidden="true">
+          {SHOP_SPOTS.map((spot, i) => (
+            <li key={spot.label} className={[spot.left && "is-left", spot.minor && "is-minor"].filter(Boolean).join(" ") || undefined} style={{ left: `${spot.x}%`, top: `${spot.y}%`, animationDelay: `${i * 0.12}s` }}>
+              <span>{spot.label}</span>
+            </li>
+          ))}
+        </ul>
+        <span className="xp-about__tour">
+          Entra en el recorrido virtual <ArrowRight aria-hidden="true" />
+        </span>
+      </Link>
       <div className="xp-about__copy">
         <p className="xp-eyebrow">Conócenos</p>
         <h2 id="about-title">Una papelería de barrio, con servicio de verdad.</h2>
         <p className="muted">{about?.intro}</p>
-        <div className="xp-about__person">
-          {about?.photo_url ? (
-            <img src={about.photo_url} alt={about.employee_name ? `Foto de ${about.employee_name}` : "Foto de quien te atiende"} />
-          ) : (
-            <span className="xp-about__avatar" aria-hidden="true">
-              {about?.employee_name ? initials(about.employee_name) : "EI"}
-            </span>
-          )}
+        <Link className="xp-about__person" to="/conocenos">
+          <img src={about?.photo_url ?? "/conocenos/personal.webp"} alt={`Foto de ${about?.employee_name ?? "quien te atiende"}`} width={72} height={72} />
           <div>
-            <strong>{about?.employee_name ?? "Nuestro equipo"}</strong>
+            <strong>{name}</strong>
             <span className="muted">{about?.employee_role ?? "Te atiende en el mostrador"}</span>
+            <span className="xp-about__more">
+              Conócenos por dentro <ArrowRight aria-hidden="true" />
+            </span>
           </div>
-        </div>
+        </Link>
       </div>
     </section>
   );

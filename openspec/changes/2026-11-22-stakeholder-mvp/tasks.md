@@ -38,3 +38,12 @@ All tasks are done; each one is covered by the tests named next to it.
 
 - [x] Journeys updated for print types and payment methods; new home tests; 64 passing.
 - [x] Production test with the stakeholder's phone: transfer order, report, confirmation and completion; WhatsApp messages received; SMS sent through Twilio.
+
+## Conócenos with the real shop (2026-11-23)
+
+- [x] Home "Conócenos" uses the real shop photo with labeled spots (entrada, vitrina, puesto de trabajo, impresora, quien te atiende, accesorios, plastificado, papelería) and the staff portrait.
+- [x] The photo and the staff card open the new `/conocenos` route.
+- [x] `/conocenos`: silent, stabilized walk from the street to the counter driven by the scroll, without the arm opening the door; the last frame leads into the staff profile.
+- [x] Reduced motion gets a plain muted video with controls.
+- [x] `virtual_tour` analytics event (start and end of the walk) in the console's Visitas.
+- [x] E2E: home photo to tour, scroll to the last frame, profile; reduced-motion fallback.
