@@ -7,6 +7,7 @@ causes it only inserts a row; `outbox_loop` delivers it with retries and backoff
 
 import asyncio
 import logging
+import re
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select, update
@@ -83,6 +84,8 @@ async def enqueue(
 ) -> OutboundMessage | None:
     if not recipient:
         return None
+    if channel == "sms":
+        body = sms_text(body)
     message = OutboundMessage(
         channel=channel, recipient=recipient, body=body, kind=kind, order_id=order_id
     )
@@ -94,6 +97,15 @@ async def enqueue(
     if message.status == "pending":
         _wake.set()
     return message
+
+
+_URL_SENTENCE = re.compile(r"\s*(?:Estado:\s*)?https?://\S+")
+
+
+def sms_text(body: str) -> str:
+    """SMS without links: Colombian carriers filter SMS with URLs from foreign numbers
+    (Twilio error 30007). The tracking code in the text is enough to follow the order."""
+    return " ".join(_URL_SENTENCE.sub("", body).split())
 
 
 def _backoff(attempts: int) -> timedelta:

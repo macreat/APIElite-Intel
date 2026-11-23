@@ -198,3 +198,13 @@ def test_search_order_by_tracking_code(client):
         "/api/v1/admin/orders", params={"q": created["tracking_code"].lower()}, headers=staff
     ).json()
     assert [o["tracking_code"] for o in found] == [created["tracking_code"]]
+
+
+def test_sms_never_carries_links():
+    from commerce.modules.notify.service import sms_text
+
+    body = "Elite Intel: recibimos tu pago de $12.500. Tu pedido RPHBK9 ya está en preparación. Estado: https://xn--lit-9lad.com/pedido/RPHBK9"
+    assert (
+        sms_text(body)
+        == "Elite Intel: recibimos tu pago de $12.500. Tu pedido RPHBK9 ya está en preparación."
+    )
