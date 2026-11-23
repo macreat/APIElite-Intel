@@ -288,11 +288,13 @@ function StreetCard() {
           <text transform="translate(85 204) rotate(-90)">Carrera 33</text>
           <text transform="translate(365 116) rotate(-90)">Carrera 31</text>
         </g>
-        {/* Landmarks: Panadería Los Pinos sits diagonally across the corner of Calle 10 and
-            Carrera 32; La Normal lies further south, past Calle 10. */}
+        {/* Landmarks: Panadería Los Pinos is on the corner diagonally across from the shop, at
+            Calle 11 and Carrera 32 (across both streets); La Normal lies further south. */}
         <g className="xp-map__poi">
-          <rect x="150" y="250" width="12" height="12" rx="3" />
-          <text x="168" y="261">Panadería Los Pinos</text>
+          <rect x="194" y="100" width="12" height="12" rx="3" />
+          <text x="188" y="111" textAnchor="end">
+            Panadería Los Pinos
+          </text>
           <rect x="236" y="282" width="12" height="12" rx="3" />
           <text x="254" y="293">La Normal ↓</text>
         </g>
