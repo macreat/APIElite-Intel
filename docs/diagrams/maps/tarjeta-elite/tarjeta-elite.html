@@ -79,6 +79,22 @@
         text-align: center;
         color: #ffffff;
       }
+      /* Contactless sign: tap the card on a phone (NFC tag inside the card). */
+      .front .nfc {
+        position: absolute;
+        top: 3.2mm;
+        right: 3.6mm;
+        width: 7mm;
+        height: 7mm;
+        fill: none;
+        stroke: var(--mint);
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+      .front .nfc circle {
+        fill: var(--mint);
+        stroke: none;
+      }
       .front .mark {
         width: 19mm;
         height: auto;
@@ -231,6 +247,12 @@
         <rect width="91" height="60" fill="url(#hex)" />
       </svg>
       <div class="trim">
+        <svg class="nfc" viewBox="0 0 24 24" aria-label="Acerca tu celular: tarjeta con NFC">
+          <circle cx="5" cy="12" r="1.8" />
+          <path d="M9 8.5a5 5 0 0 1 0 7" />
+          <path d="M12.5 5.5a9.5 9.5 0 0 1 0 13" />
+          <path d="M16 2.5a14 14 0 0 1 0 19" />
+        </svg>
         <svg class="mark" viewBox="22 22 56 60" fill="none" aria-label="Élité Intel">
           <path d="M38 48 L49.5 54.6 L49.5 67.8 L38 74.4 L26.5 67.8 L26.5 54.6 Z" stroke="#2b5f91" stroke-width="2.8" stroke-linejoin="round" />
           <path d="M62 48 L73.5 54.6 L73.5 67.8 L62 74.4 L50.5 67.8 L50.5 54.6 Z" stroke="#2b5f91" stroke-width="2.8" stroke-linejoin="round" />
