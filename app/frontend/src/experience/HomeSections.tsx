@@ -5,7 +5,6 @@ import type { StoreInfo } from "../api/types";
 import { trackEvent } from "../lib/analytics";
 import { whatsappLink } from "../lib/whatsapp";
 import { mapsDirectionsUrl } from "../hooks/useStoreInfo";
-import storeMap from "./store-map.svg?raw";
 
 /* ------------------------------------------------------------------ Recarga desde tu casa */
 
@@ -253,16 +252,62 @@ export function Conocenos({ info }: { info: StoreInfo | null }) {
 
 /* ------------------------------------------------------------------ Location */
 
-/** The blocks around the shop, drawn once in store-map.svg (also printed on the card). */
+/** A line-drawn map of the blocks around the store, in the spirit of a printed shop card. */
 function StreetCard() {
   return (
-    <div
-      className="xp-map__card"
-      role="img"
-      aria-label="Mapa: la tienda está en la esquina de la Carrera 32A con la Calle 11A, en diagonal a la Panadería Los Pinos; la Escuela Normal queda al suroccidente y el Parque San Felipe al suroriente"
-      // The SVG is a file of this repository, not user input.
-      dangerouslySetInnerHTML={{ __html: storeMap }}
-    />
+    <svg className="xp-map__card" viewBox="0 0 400 300" role="img" aria-labelledby="map-svg-title">
+      <title id="map-svg-title">
+        Mapa: la tienda está sobre la Carrera 32, entre la Calle 10 y la Calle 11, en diagonal a la Panadería Los Pinos, cerca de la Escuela Normal y del Parque San Felipe
+      </title>
+      <rect x="0" y="0" width="400" height="300" className="xp-map__paper" />
+      <g transform="rotate(-24 200 150)">
+        {/* Calles run left to right, carreras top to bottom (rotated like the city grid). */}
+        <g className="xp-map__roads">
+          <rect x="-80" y="212" width="560" height="26" />
+          <rect x="-80" y="118" width="560" height="22" />
+          <rect x="-80" y="30" width="560" height="22" />
+          <rect x="70" y="-80" width="22" height="460" />
+          <rect x="210" y="-80" width="28" height="460" />
+          <rect x="350" y="-80" width="22" height="460" />
+        </g>
+        <g className="xp-map__arrows">
+          <path d="M20 225 h18 m-6 -5 l6 5 l-6 5" />
+          <path d="M300 129 h-18 m6 -5 l-6 5 l6 5" />
+          <path d="M224 70 v18 m-5 -6 l5 6 l5 -6" />
+        </g>
+        <rect x="244" y="146" width="88" height="60" rx="6" className="xp-map__store" />
+        <text x="288" y="182" textAnchor="middle" className="xp-map__store-label">
+          ELITE
+        </text>
+        {/* Names sit inside the roads, like the shop's printed card, so none is cut by the frame. */}
+        <g className="xp-map__labels">
+          <text x="118" y="229">Calle 10</text>
+          <text x="118" y="133">Calle 11</text>
+          <text x="248" y="45">Calle 12</text>
+          <text transform="translate(229 204) rotate(-90)">Carrera 32</text>
+          <text transform="translate(85 204) rotate(-90)">Carrera 33</text>
+          <text transform="translate(365 116) rotate(-90)">Carrera 31</text>
+        </g>
+        {/* Landmarks: Panadería Los Pinos is on the corner diagonally across from the shop, at
+            Calle 11 and Carrera 32 (across both streets); La Normal lies to the southwest. */}
+        <g className="xp-map__poi">
+          <rect x="194" y="100" width="12" height="12" rx="3" />
+          <text x="188" y="111" textAnchor="end">
+            Panadería Los Pinos
+          </text>
+          <rect x="150" y="250" width="12" height="12" rx="3" />
+          <text x="168" y="261">La Normal ↓</text>
+        </g>
+        {/* Parque San Felipe lies to the southeast, past Calle 10. */}
+        <g className="xp-map__park">
+          <rect x="252" y="248" width="90" height="56" rx="6" />
+          <text x="262" y="268">Parque</text>
+          <text x="262" y="282">San Felipe ↘</text>
+        </g>
+        <circle cx="238" cy="176" r="6" className="xp-map__dot" />
+        <path d="M238 176 L244 176" className="xp-map__tick" />
+      </g>
+    </svg>
   );
 }
 

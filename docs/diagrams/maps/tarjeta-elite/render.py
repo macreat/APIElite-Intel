@@ -13,10 +13,6 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "tarjeta-elite.html"
 BUILT = HERE / ".tarjeta-elite.build.html"
-STORE_MAP = HERE.parents[3] / "app" / "frontend" / "src" / "experience" / "store-map.svg"
-# The card's map strip is 91 x 43 mm (2.1:1): a window a little south of the shop, so the
-# three landmarks people use (Los Pinos, La Normal, San Felipe) fit on it.
-CARD_VIEWBOX = "-35 78 470 222"
 # CSS pixels per millimetre and the scale that turns them into 300 dpi.
 PX_PER_MM = 96 / 25.4
 DPI_SCALE = 300 / 96
@@ -24,12 +20,9 @@ BLEED_MM = 3
 
 
 def build() -> str:
-    svg = STORE_MAP.read_text(encoding="utf-8")
-    svg = svg.replace('viewBox="-20 0 440 300" class="store-map"', f'viewBox="{CARD_VIEWBOX}" class="map" preserveAspectRatio="xMidYMid slice"')
-    svg = svg[svg.index("<svg"):]
     qr = (HERE / "qr-resena.svg").read_text(encoding="utf-8")
     qr = qr[qr.index("<svg"):]
-    html = TEMPLATE.read_text(encoding="utf-8").replace("<!--STORE_MAP-->", svg).replace("<!--REVIEW_QR-->", qr)
+    html = TEMPLATE.read_text(encoding="utf-8").replace("<!--REVIEW_QR-->", qr)
     BUILT.write_text(html, encoding="utf-8")
     return BUILT.as_uri()
 

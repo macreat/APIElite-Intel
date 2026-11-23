@@ -1008,40 +1008,23 @@
   transform: translateY(-3px);
 }
 
-.xp-map__card,
-.xp-map__card svg {
+.xp-map__card {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.xp-map__card .map-paper {
+.xp-map__paper {
   fill: #101a30;
 }
 
-.xp-map__card .map-area {
-  fill: rgba(126, 234, 212, 0.05);
-  stroke: rgba(126, 234, 212, 0.18);
-  stroke-width: 1;
-}
-
-.xp-map__card .map-park {
-  fill: rgba(45, 212, 191, 0.22);
-  stroke: rgba(45, 212, 191, 0.5);
-  stroke-width: 1;
-}
-
-.xp-map__card .map-roads rect {
+.xp-map__roads rect {
   fill: #0a0e1a;
   stroke: rgba(126, 234, 212, 0.55);
   stroke-width: 1.5;
 }
 
-.xp-map__card .map-roads .map-avenue {
-  stroke: rgba(126, 234, 212, 0.8);
-}
-
-.xp-map__card .map-arrows path {
+.xp-map__arrows path {
   fill: none;
   stroke: rgba(126, 234, 212, 0.6);
   stroke-width: 2;
@@ -1049,45 +1032,64 @@
   stroke-linejoin: round;
 }
 
-.xp-map__card .map-street text {
-  fill: var(--brand-node);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.xp-map__card .map-store {
+.xp-map__store {
   fill: var(--mint-600);
 }
 
-.xp-map__card .map-store-word {
+.xp-map__store-label {
   fill: var(--navy-900);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
 
-.xp-map__card .map-dot {
+.xp-map__labels text {
+  fill: var(--brand-node);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.xp-map__poi rect {
+  fill: var(--amber-400);
+}
+
+.xp-map__poi text {
+  fill: var(--slate-100);
+  font-size: 12px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #101a30;
+  stroke-width: 4px;
+}
+
+.xp-map__refs {
+  font-size: 1rem !important;
+  color: var(--slate-300);
+  line-height: 1.5;
+}
+
+.xp-map__dot {
   fill: #ffffff;
   stroke: var(--mint-600);
   stroke-width: 3;
 }
 
-.xp-map__card .map-poi-far {
-  display: none;
+.xp-map__park rect {
+  fill: rgba(45, 212, 191, 0.22);
+  stroke: rgba(45, 212, 191, 0.6);
+  stroke-width: 1.2;
 }
 
-.xp-map__card .map-poi rect {
-  fill: var(--amber-400);
-}
-
-.xp-map__card .map-poi text {
+.xp-map__park text {
   fill: var(--slate-100);
   font-size: 11px;
   font-weight: 700;
-  paint-order: stroke;
-  stroke: #101a30;
-  stroke-width: 4px;
+}
+
+.xp-map__tick {
+  stroke: #ffffff;
+  stroke-width: 2;
 }
 
 .xp-map__open {
