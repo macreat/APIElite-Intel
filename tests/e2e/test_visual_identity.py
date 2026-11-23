@@ -80,7 +80,8 @@ def test_bottom_navigation_on_phones(phone: Page):
     phone.goto(f"{BASE_URL}/impresiones")
     tabs = phone.get_by_role("navigation", name="Secciones")
     expect(tabs).to_be_visible()
-    expect(tabs.get_by_role("link", name="Impresiones")).to_have_class("active")
+    expect(tabs.get_by_role("link", name="Imprimir")).to_have_class("active")
+    expect(tabs.get_by_role("link")).to_have_count(6)
     tabs.get_by_role("link", name="Tienda").click()
     expect(phone).to_have_url(f"{BASE_URL}/tienda")
 

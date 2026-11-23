@@ -36,8 +36,11 @@ def test_topup_reaches_the_shop_and_the_operator_closes_it(page: Page):
     expect(page.locator("#phone")).to_have_value("300 123 4567")
     page.get_by_role("button", name="Continuar").click()
     page.get_by_role("button", name="Paquete", exact=True).click()
-    page.get_by_role("button", name="Paquete 7 días 5 GB").click()
+    page.get_by_role("button", name=re.compile(r"^10 GB por 7 días .*\$15\.000")).first.click()
     page.get_by_role("button", name="Continuar").click()
+    # Pay at the counter: a transfer would wait for staff to confirm the money first.
+    page.locator("label.pay-option", has_text="En la tienda").click()
+    expect(page.get_by_role("radio", name=re.compile("En la tienda"))).to_be_checked()
     shot(page, "topup-confirm")
     no_horizontal_scroll(page)
     page.get_by_role("button", name="Confirmar recarga").click()
@@ -55,7 +58,7 @@ def test_topup_reaches_the_shop_and_the_operator_closes_it(page: Page):
     staff_login(page)
     open_order_in_console(page, tracking)
     expect(page.locator(".drawer")).to_contain_text("300 123 4567")
-    expect(page.locator(".drawer")).to_contain_text("Paquete 7 días 5 GB")
+    expect(page.locator(".drawer")).to_contain_text("10 GB por 7 días")
     shot(page, "topup-console")
     act(page, "Marcar como completada")
     expect(page.locator(".drawer")).to_contain_text("Completada")
@@ -76,6 +79,8 @@ def _pdf(pages: int) -> bytes:
 
 def test_print_job_is_priced_before_paying_and_delivered_with_the_code(page: Page):
     page.goto(f"{BASE_URL}/impresiones")
+    # The print type is chosen before any file is sent.
+    page.get_by_text("Normal", exact=True).click()
     page.set_input_files("input[type=file]", files=[
         {"name": "taller.pdf", "mimeType": "application/pdf", "buffer": _pdf(12)}])
     expect(page.get_by_text("12 páginas").first).to_be_visible(timeout=8000)

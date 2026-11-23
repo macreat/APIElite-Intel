@@ -219,8 +219,10 @@ export function AdminQueue() {
       });
       setOrders((current) => current.map((item) => (item.id === updated.id ? updated : item)));
       setActionError(null);
-      setReasonDraft("");
-      setPickupDraft("");
+      // Clear only what this action used: the live socket may already show the next step,
+      // and the operator may be typing its pickup code while this reply arrives.
+      if (action.needsReason) setReasonDraft("");
+      if (action.needsPickupCode) setPickupDraft("");
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "No pudimos actualizar el pedido.");
     }
