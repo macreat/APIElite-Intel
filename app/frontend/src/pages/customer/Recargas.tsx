@@ -14,7 +14,7 @@ import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { usePaymentMethods } from "../../hooks/useOnlinePayments";
 import { PaymentPicker } from "../../components/ui/PaymentPicker";
-import { defaultPayment } from "../../lib/payments";
+import { depositFor, effectivePayment, requiresPrepayment } from "../../lib/payments";
 import { useAuth } from "../../state/AuthContext";
 
 const STEPS = ["Operador", "Número", "Plan", "Confirmar"];
@@ -50,7 +50,11 @@ export function Recargas() {
 
   const [customerName, setCustomerName] = useState(user?.name ?? "");
   const [paymentChoice, setPaymentChoice] = useState<PaymentMethod | null>(null);
-  const paymentMethod = paymentChoice ?? defaultPayment(methods, ALLOWED_PAYMENTS);
+  const [deposit, setDeposit] = useState(false);
+  const planAmount = selectedPlan?.amount_cop ?? null;
+  const paymentMethod = effectivePayment(paymentChoice, methods, ALLOWED_PAYMENTS, false, planAmount);
+  const depositOn = paymentMethod === "transfer" && deposit && requiresPrepayment(methods, planAmount);
+  const amountDue = planAmount && depositOn ? depositFor(methods, planAmount) : planAmount ?? 0;
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<CreateOrderResponse | null>(null);
@@ -91,6 +95,7 @@ export function Recargas() {
         phone: normalizePhone(phoneInput),
         plan_id: selectedPlan.id,
         payment_method: paymentMethod,
+        deposit: depositOn,
         customer_name: customerName || undefined,
       });
       if (paymentMethod === "online" && response.checkout_url) {
@@ -115,6 +120,7 @@ export function Recargas() {
           trackingCode={result.tracking_code}
           amountCop={result.amount}
           transfer={result.status === "AWAITING_PAYMENT" && paymentMethod === "transfer" ? methods.transfer : null}
+          amountDueCop={amountDue}
           note={
             paymentMethod === "cod"
               ? "Pagas en efectivo cuando la recarga esté lista. Te avisamos por WhatsApp."
@@ -269,6 +275,9 @@ export function Recargas() {
               methods={methods}
               allowed={ALLOWED_PAYMENTS}
               codHint="Hacemos la recarga y pagas en efectivo al recibir la confirmación."
+              amountCop={planAmount}
+              deposit={deposit}
+              onDepositChange={setDeposit}
             />
           </div>
           {submitError && <ErrorNote message={submitError} />}

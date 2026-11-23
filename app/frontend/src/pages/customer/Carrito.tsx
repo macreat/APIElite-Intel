@@ -13,7 +13,7 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { usePaymentMethods } from "../../hooks/useOnlinePayments";
 import { PaymentPicker } from "../../components/ui/PaymentPicker";
-import { defaultPayment } from "../../lib/payments";
+import { depositFor, effectivePayment, requiresPrepayment } from "../../lib/payments";
 
 const ALLOWED_PAYMENTS: PaymentMethod[] = ["store", "transfer", "online"];
 
@@ -25,7 +25,9 @@ export function Carrito() {
   const [customerName, setCustomerName] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
   const [paymentChoice, setPaymentChoice] = useState<PaymentMethod | null>(null);
-  const paymentMethod = paymentChoice ?? defaultPayment(methods, ALLOWED_PAYMENTS);
+  const [deposit, setDeposit] = useState(false);
+  const paymentMethod = effectivePayment(paymentChoice, methods, ALLOWED_PAYMENTS, false, total);
+  const depositOn = paymentMethod === "transfer" && deposit && requiresPrepayment(methods, total);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<CreateOrderResponse | null>(null);
@@ -41,6 +43,7 @@ export function Carrito() {
       const response = await checkoutCart({
         items: state.items.map((item) => ({ product_id: item.productId, quantity: item.quantity })),
         payment_method: paymentMethod,
+        deposit: depositOn,
         customer_name: customerName,
         customer_phone: normalizePhone(phoneInput),
       });
@@ -70,6 +73,7 @@ export function Carrito() {
           pickupCode={result.pickup_code}
           note="Muestra el código de retiro en el mostrador cuando tu pedido esté listo."
           transfer={result.status === "AWAITING_PAYMENT" && paymentMethod === "transfer" ? methods.transfer : null}
+          amountDueCop={result.amount && depositOn ? depositFor(methods, result.amount) : result.amount}
         />
       </div>
     );
@@ -161,7 +165,15 @@ export function Carrito() {
         </div>
         <div className="form-row">
           <span className="label">Cómo pagas</span>
-          <PaymentPicker value={paymentMethod} onChange={setPaymentChoice} methods={methods} allowed={ALLOWED_PAYMENTS} />
+          <PaymentPicker
+            value={paymentMethod}
+            onChange={setPaymentChoice}
+            methods={methods}
+            allowed={ALLOWED_PAYMENTS}
+            amountCop={total}
+            deposit={deposit}
+            onDepositChange={setDeposit}
+          />
         </div>
         {submitError && <ErrorNote message={submitError} />}
         <button type="button" className="btn btn-primary btn-block mt-4" disabled={!canCheckout} onClick={handleCheckout}>

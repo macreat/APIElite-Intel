@@ -30,7 +30,7 @@ import { ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PaymentPicker } from "../../components/ui/PaymentPicker";
-import { defaultPayment } from "../../lib/payments";
+import { depositFor, effectivePayment, requiresPrepayment } from "../../lib/payments";
 import { usePaymentMethods } from "../../hooks/useOnlinePayments";
 import { useStoreContact } from "../../hooks/useStoreContact";
 import { whatsappLink } from "../../lib/whatsapp";
@@ -174,11 +174,14 @@ export function Impresiones() {
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  const quoteTotal = quote?.total ?? null;
 
   const [customerName, setCustomerName] = useState(user?.name ?? "");
   const [phoneInput, setPhoneInput] = useState(user?.phone ?? "");
   const [paymentChoice, setPaymentChoice] = useState<PaymentMethod | null>(null);
-  const paymentMethod = paymentChoice ?? defaultPayment(methods, ALLOWED_PAYMENTS);
+  const [deposit, setDeposit] = useState(false);
+  const paymentMethod = effectivePayment(paymentChoice, methods, ALLOWED_PAYMENTS, false, quoteTotal);
+  const depositOn = paymentMethod === "transfer" && deposit && requiresPrepayment(methods, quoteTotal);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<CreateOrderResponse | null>(null);
@@ -354,6 +357,7 @@ export function Impresiones() {
         payment_method: paymentMethod,
         customer_name: customerName,
         customer_phone: normalizePhone(phoneInput),
+        deposit: depositOn,
       });
       if (paymentMethod === "online" && response.checkout_url) {
         const token = extractCheckoutToken(response.checkout_url);
@@ -379,6 +383,7 @@ export function Impresiones() {
           pickupCode={result.pickup_code}
           note="Muestra el código de retiro en el mostrador cuando tu pedido esté listo."
           transfer={result.status === "AWAITING_PAYMENT" && paymentMethod === "transfer" ? methods.transfer : null}
+          amountDueCop={result.amount && depositOn ? depositFor(methods, result.amount) : result.amount}
         />
       </div>
     );
@@ -631,7 +636,15 @@ export function Impresiones() {
           </div>
           <div className="form-row">
             <span className="label">Cómo pagas</span>
-            <PaymentPicker value={paymentMethod} onChange={setPaymentChoice} methods={methods} allowed={ALLOWED_PAYMENTS} />
+            <PaymentPicker
+              value={paymentMethod}
+              onChange={setPaymentChoice}
+              methods={methods}
+              allowed={ALLOWED_PAYMENTS}
+              amountCop={quoteTotal}
+              deposit={deposit}
+              onDepositChange={setDeposit}
+            />
           </div>
           {submitError && <ErrorNote message={submitError} />}
           <button type="button" className="btn btn-primary btn-block mt-4" disabled={!canSubmit} onClick={handleSubmit}>

@@ -233,7 +233,7 @@ export function AdminQueue() {
   return (
     <div>
       <PageHeader
-        title="Cola en vivo"
+        title="Pedidos"
         subtitle="Pedidos de la tienda en tiempo real. Ábrelos para ver qué preparar."
         actions={
           <>

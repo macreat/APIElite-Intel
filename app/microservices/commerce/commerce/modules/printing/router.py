@@ -74,6 +74,7 @@ async def create_print_job(
         customer_name=body.customer_name,
         customer_phone=body.customer_phone,
         customer_id=claims.id if claims else None,
+        deposit=body.deposit,
     )
     return PrintJobCreated(
         order_id=order.id,

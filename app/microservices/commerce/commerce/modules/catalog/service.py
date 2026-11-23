@@ -84,6 +84,7 @@ async def checkout(
     customer_phone: str | None,
     idempotency_key: str,
     customer_id: str | None = None,
+    deposit: bool = False,
 ) -> tuple[Order, str | None]:
     existing = await find_by_idempotency_key(session, idempotency_key)
     if existing is not None:
@@ -118,6 +119,7 @@ async def checkout(
         customer_name=customer_name,
         customer_phone=customer_phone,
         with_pickup_code=True,
+        deposit=deposit,
     )
 
     for item in items:

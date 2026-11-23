@@ -35,6 +35,13 @@ class Order(Base):
     # Bank transfer: when the customer said they paid, and when staff confirmed the money.
     transfer_reported_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     payment_confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    # Set when the customer pays a deposit by transfer; the rest is paid on delivery.
+    deposit_cop: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    @property
+    def amount_due_cop(self) -> int:
+        """What the customer transfers before the order is prepared."""
+        return self.deposit_cop or self.amount_cop
 
     events: Mapped[list["OrderEvent"]] = relationship(
         back_populates="order", order_by="OrderEvent.at", lazy="selectin"

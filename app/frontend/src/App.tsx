@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./state/AuthContext";
 import { CartProvider } from "./state/CartContext";
 import { TourProvider } from "./state/TourContext";
@@ -29,6 +29,8 @@ import { AdminClientes } from "./pages/staff/AdminClientes";
 import { AdminVisitas } from "./pages/staff/AdminVisitas";
 import { AdminWhatsApp } from "./pages/staff/AdminWhatsApp";
 import { AdminContenido } from "./pages/staff/AdminContenido";
+import { AdminAjustes } from "./pages/staff/AdminAjustes";
+import { GrowthSection } from "./components/staff/SectionTabs";
 import { Bimovil } from "./pages/sandbox/Bimovil";
 
 // The immersive home carries GSAP, Lenis and (lazily) Three.js; only the landing downloads them.
@@ -76,16 +78,29 @@ export function App() {
             <Route element={<RequireStaff />}>
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminQueue />} />
-                <Route path="catalogo" element={<AdminCatalogo />} />
-                <Route path="planes" element={<AdminPlanes />} />
-                <Route path="tarifas" element={<AdminTarifas />} />
-                <Route path="agente" element={<AdminAgente />} />
-                <Route path="reportes" element={<AdminReportes />} />
-                <Route path="resumen" element={<AdminResumen />} />
+                <Route path="crecimiento" element={<GrowthSection />}>
+                  <Route index element={<AdminResumen />} />
+                  <Route path="visitas" element={<AdminVisitas />} />
+                  <Route path="reporte" element={<AdminReportes />} />
+                </Route>
                 <Route path="clientes" element={<AdminClientes />} />
-                <Route path="visitas" element={<AdminVisitas />} />
-                <Route path="whatsapp" element={<AdminWhatsApp />} />
-                <Route path="contenido" element={<AdminContenido />} />
+                <Route path="inventario" element={<AdminCatalogo />} />
+                <Route path="ajustes" element={<AdminAjustes />} />
+                <Route path="ajustes/whatsapp" element={<AdminWhatsApp />} />
+                <Route path="ajustes/contenido" element={<AdminContenido />} />
+                <Route path="ajustes/planes" element={<AdminPlanes />} />
+                <Route path="ajustes/tarifas" element={<AdminTarifas />} />
+                <Route path="ajustes/agente" element={<AdminAgente />} />
+                {/* Earlier addresses keep working. */}
+                <Route path="resumen" element={<Navigate to="/admin/crecimiento" replace />} />
+                <Route path="visitas" element={<Navigate to="/admin/crecimiento/visitas" replace />} />
+                <Route path="reportes" element={<Navigate to="/admin/crecimiento/reporte" replace />} />
+                <Route path="catalogo" element={<Navigate to="/admin/inventario" replace />} />
+                <Route path="planes" element={<Navigate to="/admin/ajustes/planes" replace />} />
+                <Route path="tarifas" element={<Navigate to="/admin/ajustes/tarifas" replace />} />
+                <Route path="agente" element={<Navigate to="/admin/ajustes/agente" replace />} />
+                <Route path="whatsapp" element={<Navigate to="/admin/ajustes/whatsapp" replace />} />
+                <Route path="contenido" element={<Navigate to="/admin/ajustes/contenido" replace />} />
               </Route>
             </Route>
 

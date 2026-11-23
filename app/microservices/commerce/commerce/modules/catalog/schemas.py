@@ -62,6 +62,7 @@ class CartCheckoutRequest(BaseModel):
     payment_method: str
     customer_name: str | None = None
     customer_phone: str | None = None
+    deposit: bool = False
 
 
 class CartCheckoutResponse(BaseModel):

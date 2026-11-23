@@ -40,6 +40,8 @@ async def _track_view(session: AsyncSession, order: Order) -> OrderTrackOut:
         status=order.status,
         amount_cop=order.amount_cop,
         payment_method=order.payment_method,
+        deposit_cop=order.deposit_cop,
+        amount_due_cop=order.amount_due_cop,
         pickup_code=order.pickup_code,
         customer_phone_masked=mask_phone(order.customer_phone),
         timeline=[OrderEventOut.model_validate(e) for e in order.events],

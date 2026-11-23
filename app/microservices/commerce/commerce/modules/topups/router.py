@@ -41,6 +41,7 @@ async def create_topup(
         idempotency_key=idempotency_key,
         customer_name=body.customer_name,
         customer_id=claims.id if claims else None,
+        deposit=body.deposit,
     )
     return TopupCreated(
         order_id=order.id,

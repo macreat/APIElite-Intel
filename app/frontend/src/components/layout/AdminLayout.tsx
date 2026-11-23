@@ -1,36 +1,18 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import {
-  BarChart3,
-  Cpu,
-  Eye,
-  ImagePlay,
-  LineChart,
-  ListOrdered,
-  LogOut,
-  MessageCircle,
-  Percent,
-  Smartphone,
-  Tags,
-  Users,
-} from "lucide-react";
+import { LineChart, ListOrdered, LogOut, Settings, Tags, Users } from "lucide-react";
 import { useAuth } from "../../state/AuthContext";
 import { AmountPrivacyProvider, AmountPrivacyToggle } from "../../state/AmountPrivacy";
 import { AdminSocketProvider } from "../staff/AdminSocketProvider";
 import { NotificationCenter } from "../staff/NotificationCenter";
 import { Brand } from "../brand/Brand";
 
+/** Five sections: the daily work first, set-up last. */
 const NAV = [
-  { to: "/admin", label: "Cola en vivo", icon: ListOrdered, end: true, adminOnly: false },
-  { to: "/admin/resumen", label: "Crecimiento", icon: LineChart, adminOnly: true },
+  { to: "/admin", label: "Pedidos", icon: ListOrdered, end: true, adminOnly: false },
+  { to: "/admin/crecimiento", label: "Crecimiento", icon: LineChart, adminOnly: true },
   { to: "/admin/clientes", label: "Clientes", icon: Users, adminOnly: true },
-  { to: "/admin/visitas", label: "Visitas", icon: Eye, adminOnly: true },
-  { to: "/admin/catalogo", label: "Inventario", icon: Tags, adminOnly: false },
-  { to: "/admin/planes", label: "Planes", icon: Smartphone, adminOnly: false },
-  { to: "/admin/tarifas", label: "Tarifas", icon: Percent, adminOnly: false },
-  { to: "/admin/whatsapp", label: "WhatsApp", icon: MessageCircle, adminOnly: false },
-  { to: "/admin/contenido", label: "Conócenos", icon: ImagePlay, adminOnly: true },
-  { to: "/admin/agente", label: "Agente", icon: Cpu, adminOnly: false },
-  { to: "/admin/reportes", label: "Reportes", icon: BarChart3, adminOnly: false },
+  { to: "/admin/inventario", label: "Inventario", icon: Tags, adminOnly: false },
+  { to: "/admin/ajustes", label: "Ajustes", icon: Settings, adminOnly: false },
 ];
 
 /** Same shell as Elite Intel: centered brand, pill navigation, the eye that hides amounts. */

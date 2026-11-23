@@ -52,6 +52,7 @@ export function Pedido() {
           <TransferInstructions
             trackingCode={order.tracking_code}
             amountCop={order.amount_cop}
+            amountDueCop={order.amount_due_cop}
             transfer={order.transfer}
             reportedAt={order.transfer_reported_at}
           />

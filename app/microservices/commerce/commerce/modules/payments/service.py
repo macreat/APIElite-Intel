@@ -20,6 +20,7 @@ from ...errors import ApiError
 from ...security import sign_webhook_body, verify_webhook_signature
 from ..orders.models import Order
 from ..orders.service import get_order, transition
+from ..site.service import qr_url
 from .models import Payment, WebhookEvent
 
 # A customer may tell the store again about the same transfer after this long.
@@ -74,6 +75,7 @@ def transfer_details() -> dict | None:
         "bank": settings.transfer_bank,
         "holder": settings.transfer_holder,
         "expires_in_hours": settings.transfer_expiry_hours,
+        "qr_url": qr_url(),
     }
 
 

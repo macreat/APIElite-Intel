@@ -323,6 +323,48 @@ elite ps                   # estado de los contenedores
 | Se fue la luz | Con UPS y "Power On" en el BIOS, todo vuelve solo; los pedidos pendientes llegan al agente cuando reconecta |
 | Se fue internet del local | La tienda en línea no recibe pedidos hasta que vuelva; el mostrador sigue funcionando por la red local |
 
+## Paso 10. WhatsApp, SMS, pagos y Google
+
+### Variables nuevas en `.env.production`
+
+```bash
+STORE_WHATSAPP=573001208303          # WhatsApp de la tienda (botón de impresiones, contacto)
+STORE_NOTIFY_WHATSAPP=573001208303   # A dónde llegan los avisos de pedidos y pagos
+TRANSFER_ACCOUNT=3012667435          # Solo para recibir pagos (Nequi)
+TRANSFER_BANK=Nequi
+BOT_TOKEN=$(openssl rand -hex 32)    # Secreto entre la API y el bot
+SMS_PROVIDER=twilio                  # o none
+TWILIO_ACCOUNT_SID=...
+TWILIO_AUTH_TOKEN=...
+TWILIO_FROM=+1...
+# Opcionales: PREPAY_THRESHOLD_COP=10000, DEPOSIT_PERCENT=50, TRANSFER_EXPIRY_HOURS=24
+```
+
+Después: `elite up -d --build`.
+
+### Vincular el bot de WhatsApp (una vez)
+
+1. Entra a `https://tudominio.com/admin` con la cuenta de administrador.
+2. **Ajustes > WhatsApp y SMS** muestra un código QR.
+3. En el celular de la tienda (3001208303): WhatsApp > Ajustes > Dispositivos vinculados > Vincular un dispositivo, y escanea el QR.
+4. La página dice **Conectado**. Envía un mensaje de prueba desde ahí mismo.
+
+El bot queda vinculado como un WhatsApp Web; si se desvincula desde el celular, el panel vuelve a mostrar un QR.
+Los mensajes que no salen se reintentan durante unos 30 minutos y la tabla de esa página dice qué pasó con cada uno.
+
+### QR de pagos y Conócenos
+
+En **Ajustes > Página de inicio y QR de pagos** sube el QR de Nequi, el video corto del local y la foto de quien atiende.
+
+### Aparecer en Google
+
+El sitio ya trae título, descripción, datos de negocio local (schema.org), `robots.txt` y `sitemap.xml`.
+Para que Google lo muestre al buscar "élité" o "Elite Intel Pasto":
+
+1. En [Google Search Console](https://search.google.com/search-console) agrega una propiedad de **dominio** con `xn--lit-9lad.com`; Google da un registro TXT que se agrega en Cloudflare (DNS > Add record > TXT).
+2. En **Sitemaps** envía `https://xn--lit-9lad.com/sitemap.xml` y usa **Inspección de URLs > Solicitar indexación** para la página de inicio.
+3. Crea o reclama el perfil de **Google Business** con la misma dirección, horario y WhatsApp, y pon el sitio web en el perfil: es lo que más ayuda en búsquedas locales.
+
 ## Antes de abrir al público
 
 - [ ] Dominio activo en Cloudflare y renovación automática encendida.
@@ -331,15 +373,16 @@ elite ps                   # estado de los contenedores
 - [ ] Agente en línea y prueba de humo de Bimóvil superada con la página real.
 - [ ] Planes y tarifas reales cargados; ningún "valor de referencia" visible.
 - [ ] Respaldo diario funcionando y una restauración probada.
-- [ ] El equipo sabe que "Mi cuenta" espera el proveedor de SMS (ver Fase 1); los clientes siguen sus pedidos con el código.
+- [ ] Bot de WhatsApp **Conectado** en Ajustes y un mensaje de prueba recibido.
+- [ ] QR de Nequi subido; una transferencia de prueba confirmada desde Pedidos.
 - [ ] UPS conectada y encendido automático configurado.
 
 ## Lo que falta para la Fase 1
 
 Estos puntos no bloquean el piloto, pero sí una salida comercial completa:
 
-1. **Envío de códigos por SMS o WhatsApp** para "Mi cuenta". En producción el código de acceso ya no viaja en la respuesta (sería inseguro) y todavía no hay un proveedor que lo envíe, así que "Mi cuenta" no puede entregar el código. Mientras tanto, cada compra funciona como invitado y se sigue con el código de seguimiento.
+1. ~~Envío de códigos por SMS o WhatsApp~~: hecho (bot de WhatsApp y Twilio, paso 10).
 2. **Pasarela de pago real** (Wompi o Mercado Pago). En producción el pago en línea está apagado, porque la pasarela de prueba deja que cualquiera apruebe su propio pago. Al conectar la real, se enciende con `ONLINE_PAYMENTS_ENABLED=true`.
-3. **Avisos por WhatsApp** (WhatsApp Business API, costo por mensaje).
+3. ~~Avisos por WhatsApp~~: hecho con el bot vinculado (paso 10).
 4. **Conector con Elite Intel** para que las ventas lleguen solas al kardex: llenar `ELITE_CONNECTOR_URL` y `ELITE_CONNECTOR_TOKEN` cuando Elite Intel sea accesible desde el servidor.
 5. **Monitoreo** que avise por correo o WhatsApp si el sitio o el agente se caen (por ejemplo Uptime Kuma).

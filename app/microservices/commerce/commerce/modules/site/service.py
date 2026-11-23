@@ -35,6 +35,8 @@ MEDIA_SLOTS = {
     # slot: (max bytes, accepted kinds)
     "video": (60 * 1024 * 1024, ("mp4", "webm")),
     "photo": (8 * 1024 * 1024, ("jpg", "png", "webp")),
+    # The store's payment QR (Nequi or bank), shown with the transfer instructions.
+    "qr": (2 * 1024 * 1024, ("jpg", "png", "webp")),
 }
 CONTENT_TYPES = {
     "mp4": "video/mp4",
@@ -143,6 +145,14 @@ async def delete_media(session: AsyncSession, slot: str) -> dict:
     meta[slot] = None
     await _put(session, ABOUT_KEY, meta)
     return await about(session)
+
+
+def qr_url() -> str | None:
+    for ext in ("png", "jpg", "webp"):
+        path = Path(settings.media_dir) / f"qr.{ext}"
+        if path.exists():
+            return f"/api/v1/store/media/qr.{ext}?v={int(path.stat().st_mtime)}"
+    return None
 
 
 def media_path(name: str) -> tuple[Path, str]:

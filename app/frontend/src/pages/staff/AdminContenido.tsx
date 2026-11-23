@@ -9,6 +9,7 @@ import { ErrorNote, Spinner } from "../../components/ui/Feedback";
 
 function Contenido() {
   const [about, setAbout] = useState<StoreAbout | null>(null);
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [intro, setIntro] = useState("");
@@ -26,7 +27,10 @@ function Contenido() {
 
   useEffect(() => {
     getStoreInfo()
-      .then((info) => apply(info.about))
+      .then((info) => {
+        apply(info.about);
+        setQrUrl(info.transfer?.qr_url ?? null);
+      })
       .catch(() => setError("No pudimos cargar el contenido."));
   }, []);
 
@@ -44,7 +48,7 @@ function Contenido() {
     }
   }
 
-  async function upload(slot: "video" | "photo", event: ChangeEvent<HTMLInputElement>) {
+  async function upload(slot: "video" | "photo" | "qr", event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -52,7 +56,8 @@ function Contenido() {
     setError(null);
     try {
       apply(await uploadAboutMedia(slot, file));
-      setMessage(slot === "video" ? "Video publicado." : "Foto publicada.");
+      if (slot === "qr") setQrUrl((await getStoreInfo()).transfer?.qr_url ?? null);
+      setMessage(slot === "video" ? "Video publicado." : slot === "qr" ? "QR publicado: ya sale en las instrucciones de transferencia." : "Foto publicada.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pudimos subir el archivo.");
     } finally {
@@ -60,10 +65,11 @@ function Contenido() {
     }
   }
 
-  async function remove(slot: "video" | "photo") {
+  async function remove(slot: "video" | "photo" | "qr") {
     setBusy(slot);
     try {
       apply(await deleteAboutMedia(slot));
+      if (slot === "qr") setQrUrl(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pudimos quitar el archivo.");
     } finally {
@@ -75,7 +81,10 @@ function Contenido() {
 
   return (
     <div>
-      <PageHeader title="Conócenos" subtitle="El video del local y la foto de quien atiende, en la página de inicio." />
+      <PageHeader
+        title="Página de inicio y QR de pagos"
+        subtitle="La sección Conócenos de élité.com (video del local y foto de quien atiende) y el QR para pagar por transferencia."
+      />
       {error && <ErrorNote message={error} />}
       {message && (
         <p className="callout mt-3" role="status">
@@ -104,7 +113,26 @@ function Contenido() {
 
         <div className="stack">
           <div className="card stack">
-            <h2 className="section-title">Foto</h2>
+            <h2 className="section-title">QR de pagos (Nequi o banco)</h2>
+            {qrUrl ? (
+              <img className="media-preview media-preview--qr" src={qrUrl} alt="QR de pagos actual" />
+            ) : (
+              <p className="muted">Sin QR. Los pedidos desde $10.000 se pagan por transferencia; con el QR también pueden escanearlo. PNG o JPG, hasta 2 MB.</p>
+            )}
+            <div className="row">
+              <label className="btn btn-secondary">
+                {busy === "qr" ? "Subiendo" : qrUrl ? "Cambiar QR" : "Subir QR"}
+                <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(event) => void upload("qr", event)} />
+              </label>
+              {qrUrl && (
+                <button type="button" className="btn btn-ghost" onClick={() => void remove("qr")}>
+                  Quitar
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="card stack">
+            <h2 className="section-title">Foto de quien atiende</h2>
             {about.photo_url ? <img className="media-preview media-preview--photo" src={about.photo_url} alt="Foto actual" /> : <p className="muted">Sin foto. JPG, PNG o WebP, hasta 8 MB.</p>}
             <div className="row">
               <label className="btn btn-secondary">

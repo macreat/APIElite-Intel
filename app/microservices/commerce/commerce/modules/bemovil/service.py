@@ -61,6 +61,7 @@ async def create_request(
     payment_method: str,
     idempotency_key: str,
     customer_id: str | None = None,
+    deposit: bool = False,
 ) -> tuple[Order, str | None]:
     existing = await find_by_idempotency_key(session, idempotency_key)
     if existing is not None:
@@ -98,6 +99,7 @@ async def create_request(
         customer_id=customer_id,
         customer_name=" ".join(customer_name.split()),
         customer_phone=phone,
+        deposit=deposit,
     )
     session.add(
         BemovilRequest(

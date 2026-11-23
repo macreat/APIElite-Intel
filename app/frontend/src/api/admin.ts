@@ -173,7 +173,7 @@ export function updateAbout(body: Partial<Pick<StoreAbout, "employee_name" | "em
   return apiPut<StoreAbout>("/admin/site/about", body);
 }
 
-export async function uploadAboutMedia(slot: "video" | "photo", file: File): Promise<StoreAbout> {
+export async function uploadAboutMedia(slot: "video" | "photo" | "qr", file: File): Promise<StoreAbout> {
   const token = getStoredAuth()?.access_token;
   const response = await fetch(`${API_BASE}/admin/site/media/${slot}`, {
     method: "PUT",
@@ -185,6 +185,6 @@ export async function uploadAboutMedia(slot: "video" | "photo", file: File): Pro
   return data as StoreAbout;
 }
 
-export function deleteAboutMedia(slot: "video" | "photo"): Promise<StoreAbout> {
+export function deleteAboutMedia(slot: "video" | "photo" | "qr"): Promise<StoreAbout> {
   return apiDelete<StoreAbout>(`/admin/site/media/${slot}`, { auth: true });
 }

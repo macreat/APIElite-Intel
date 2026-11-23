@@ -2,7 +2,7 @@ in order to have an MVP after a first definition of requirements with the skateh
 
 
 1. para el servicio de impresion    
-    a. Apertura de archivos "arrastra tus archivos" o boton abajo de este que diga enviar por wpp y trace directamente el envio de un documento al wpp: 3012667435
+    a. Apertura de archivos "arrastra tus archivos" o boton abajo de este que diga enviar por wpp y trace directamente el envio de un documento al wpp: 3001208303
 
     b. Tres diferentes tipos de impresion ANTES de enviar el archivo, pues el usuario deberia conocer el tipo de impreson: 
         - b.1 : LASER - para RECIBOS Y LECTURAS DE CODIGOS 
@@ -14,8 +14,12 @@ in order to have an MVP after a first definition of requirements with the skateh
     
 2. TODA SOLICITUD/PEDIDO confirmado se debe notificar mediante un panel de admin donde se trazaran los INDICES RELENVANTES DE CRECIMIENTO ECONOMICO, y demas pertinenete en el panel de admin como inventario, productos, clientes, etc
 
-    - además, estast notificaciones tambien las quiero recibir mediante un bot que se instalará en el wpp 3012667435  
+    - además, estast notificaciones tambien las quiero recibir mediante un bot que se instalará en el wpp 3001208303  
 
+
+_IMPORTANTE_
+
+    - EL 3012667435  SOLO SE USARA PARA RECIIR LOS PAGOS VIA NEQUI... el numero a registrar via WPP para elbot es : 3001208303
 
 
 
@@ -31,7 +35,7 @@ in order to have an MVP after a first definition of requirements with the skateh
             
         - se implementara tambien un boton de pago contraentrega para realizar la recarga :
     
-        - implementamreos una "pasarela" de pagos opara este MVP que consta de un PAGO a la cuenta de banco : 3012667435 o al QR que se entregará en un momento futuo 
+        - implementamreos una "pasarela" de pagos opara este MVP que consta de un PAGO a la cuenta de banco : 3012667435 o al QR que se entregará en un momento futuo VINCULADO A ESTE NUIMERO 
             - una vez se confirme la transferencia se debe NOTIFICAR MEDIANTE SMS , WPP (MEDIANTE EL BOT) Y TAMBIEN EN EL PANEL DE ADMIN, se procedera a realizar la recarga mednainte bemovil 
                 - USA LA INFO DE BEMOVIL PARA ACTUALIZRA LOS PREICOS, 
 

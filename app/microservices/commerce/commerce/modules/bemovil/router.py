@@ -20,6 +20,7 @@ class BemovilRequestIn(BaseModel):
     customer_name: str = Field(min_length=2, max_length=120)
     customer_phone: str = Field(max_length=20)
     payment_method: str
+    deposit: bool = False
 
 
 class BemovilRequestCreated(BaseModel):
@@ -60,6 +61,7 @@ async def create_request(
         payment_method=body.payment_method,
         idempotency_key=idempotency_key,
         customer_id=claims.id if claims else None,
+        deposit=body.deposit,
     )
     return BemovilRequestCreated(
         order_id=order.id,

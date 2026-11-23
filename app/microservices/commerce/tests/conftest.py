@@ -37,6 +37,8 @@ os.environ.update(
         "MEDIA_DIR": str(_TMP / "media"),
         "ELITE_CONNECTOR_URL": "",
         "ENABLE_BACKGROUND_SWEEPS": "false",
+        # Most flows are tested below the prepayment threshold; test_prepayment.py sets it to 10k.
+        "PREPAY_THRESHOLD_COP": "100000000",
     }
 )
 

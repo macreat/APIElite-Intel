@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Banknote, Clock, Landmark, MapPin, MessageCircle, Navigation, Smartphone } from "lucide-react";
+import { ArrowRight, Banknote, Clock, Landmark, MapPin, MessageCircle, Navigation, Signpost, Smartphone } from "lucide-react";
 import type { StoreInfo } from "../api/types";
 import { trackEvent } from "../lib/analytics";
 import { whatsappLink } from "../lib/whatsapp";
@@ -256,7 +256,9 @@ export function Conocenos({ info }: { info: StoreInfo | null }) {
 function StreetCard() {
   return (
     <svg className="xp-map__card" viewBox="0 0 400 300" role="img" aria-labelledby="map-svg-title">
-      <title id="map-svg-title">Mapa: la tienda está sobre la Carrera 32, entre la Calle 10 y la Calle 11</title>
+      <title id="map-svg-title">
+        Mapa: la tienda está sobre la Carrera 32, entre la Calle 10 y la Calle 11, en diagonal a la Panadería Los Pinos
+      </title>
       <rect x="0" y="0" width="400" height="300" className="xp-map__paper" />
       <g transform="rotate(-24 200 150)">
         {/* Calles run left to right, carreras top to bottom (rotated like the city grid). */}
@@ -285,6 +287,14 @@ function StreetCard() {
           <text transform="translate(229 204) rotate(-90)">Carrera 32</text>
           <text transform="translate(85 204) rotate(-90)">Carrera 33</text>
           <text transform="translate(365 116) rotate(-90)">Carrera 31</text>
+        </g>
+        {/* Landmarks: Panadería Los Pinos sits diagonally across the corner of Calle 10 and
+            Carrera 32; La Normal lies further south, past Calle 10. */}
+        <g className="xp-map__poi">
+          <rect x="150" y="250" width="12" height="12" rx="3" />
+          <text x="168" y="261">Panadería Los Pinos</text>
+          <rect x="236" y="282" width="12" height="12" rx="3" />
+          <text x="254" y="293">La Normal ↓</text>
         </g>
         <circle cx="238" cy="176" r="6" className="xp-map__dot" />
         <path d="M238 176 L244 176" className="xp-map__tick" />
@@ -315,6 +325,14 @@ export function StoreLocation({ info }: { info: StoreInfo | null }) {
               <MapPin aria-hidden="true" /> Ubicación
             </dt>
             <dd>{address}</dd>
+          </div>
+          <div>
+            <dt>
+              <Signpost aria-hidden="true" /> Referencias
+            </dt>
+            <dd className="xp-map__refs">
+              {info?.references ?? "En diagonal a la Panadería Los Pinos, cerca de la Escuela Normal Superior y del Parque Santiago."}
+            </dd>
           </div>
         </dl>
         <div className="xp-map__actions">

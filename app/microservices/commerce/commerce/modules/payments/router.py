@@ -23,6 +23,8 @@ async def payment_methods():
         "cod": True,
         "online": settings.online_payments_enabled,
         "transfer": service.transfer_details(),
+        "prepay_threshold_cop": settings.prepay_threshold_cop,
+        "deposit_percent": settings.deposit_percent,
     }
 
 

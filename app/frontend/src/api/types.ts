@@ -38,6 +38,7 @@ export interface CreateTopupPayload {
   plan_id: string;
   payment_method: PaymentMethod;
   customer_name?: string;
+  deposit?: boolean;
 }
 
 export interface CreateOrderResponse {
@@ -106,6 +107,7 @@ export interface CreatePrintJobPayload {
   payment_method: PaymentMethod;
   customer_name: string;
   customer_phone: string;
+  deposit?: boolean;
 }
 
 export interface PrintRate {
@@ -146,6 +148,7 @@ export interface CartCheckoutPayload {
   payment_method: PaymentMethod;
   customer_name: string;
   customer_phone: string;
+  deposit?: boolean;
 }
 
 export interface OrderTimelineEvent {
@@ -161,6 +164,8 @@ export interface TransferDetails {
   bank: string | null;
   holder: string | null;
   expires_in_hours: number;
+  /** The store's payment QR (Nequi or bank), when uploaded. */
+  qr_url?: string | null;
 }
 
 export interface TrackedOrder {
@@ -169,6 +174,10 @@ export interface TrackedOrder {
   status: OrderStatus;
   amount_cop: number;
   payment_method: PaymentMethod;
+  /** Deposit paid up front by transfer; null when paying in full. */
+  deposit_cop: number | null;
+  /** What to transfer before the order is prepared. */
+  amount_due_cop: number;
   pickup_code: string | null;
   customer_phone_masked: string | null;
   timeline: OrderTimelineEvent[];
@@ -219,6 +228,8 @@ export interface OrderSummary {
   updated_at: string;
   transfer_reported_at?: string | null;
   payment_confirmed_at?: string | null;
+  deposit_cop?: number | null;
+  amount_due_cop?: number;
 }
 
 /** An order as staff see it: the same fields plus the service payload the agent receives. */
@@ -269,6 +280,8 @@ export interface StoreInfo {
   address: string;
   hours: string;
   maps_query: string;
+  /** Landmarks near the shop. */
+  references?: string;
   transfer: TransferDetails | null;
   about: StoreAbout;
 }
@@ -278,6 +291,9 @@ export interface PaymentMethods {
   cod: boolean;
   online: boolean;
   transfer: TransferDetails | null;
+  /** From this amount an order is paid by transfer or QR first, in full or with a deposit. */
+  prepay_threshold_cop?: number;
+  deposit_percent?: number;
 }
 
 export type BemovilMode = "link" | "fixed" | "customer" | "quote" | "in_store";
@@ -311,6 +327,7 @@ export interface BemovilRequestPayload {
   customer_name: string;
   customer_phone: string;
   payment_method: PaymentMethod;
+  deposit?: boolean;
 }
 
 // ---- Console: notifications, growth, customers, visits, channels ----

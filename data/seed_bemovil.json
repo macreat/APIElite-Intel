@@ -39,10 +39,22 @@
    "reference_label": "Número de cuenta, decodificador o correo de la suscripción",
    "reference_placeholder": "Ej. 1234567890",
    "products": [
-    {"id": "directv", "name": "DirecTV prepago"},
-    {"id": "directv-go", "name": "DirecTV Go"},
-    {"id": "netflix", "name": "Netflix"},
-    {"id": "winsports", "name": "Win Sports"}
+    {
+     "id": "directv",
+     "name": "DirecTV prepago"
+    },
+    {
+     "id": "directv-go",
+     "name": "DirecTV Go"
+    },
+    {
+     "id": "netflix",
+     "name": "Netflix"
+    },
+    {
+     "id": "winsports",
+     "name": "Win Sports"
+    }
    ],
    "steps": [
     "Elige el servicio y escribe tu número de cuenta o correo.",
@@ -60,15 +72,42 @@
    "reference_placeholder": "Ej. Para Juan, cumpleaños",
    "reference_optional": true,
    "products": [
-    {"id": "roblox", "name": "Roblox"},
-    {"id": "free-fire", "name": "Free Fire"},
-    {"id": "playstation", "name": "PlayStation"},
-    {"id": "xbox", "name": "Xbox"},
-    {"id": "razer-gold", "name": "Razer Gold"},
-    {"id": "microsoft-office", "name": "Microsoft Office"},
-    {"id": "mcafee", "name": "McAfee"},
-    {"id": "deezer", "name": "Deezer"},
-    {"id": "imvu", "name": "IMVU"}
+    {
+     "id": "roblox",
+     "name": "Roblox"
+    },
+    {
+     "id": "free-fire",
+     "name": "Free Fire"
+    },
+    {
+     "id": "playstation",
+     "name": "PlayStation"
+    },
+    {
+     "id": "xbox",
+     "name": "Xbox"
+    },
+    {
+     "id": "razer-gold",
+     "name": "Razer Gold"
+    },
+    {
+     "id": "microsoft-office",
+     "name": "Microsoft Office"
+    },
+    {
+     "id": "mcafee",
+     "name": "McAfee"
+    },
+    {
+     "id": "deezer",
+     "name": "Deezer"
+    },
+    {
+     "id": "imvu",
+     "name": "IMVU"
+    }
    ],
    "steps": [
     "Elige la tarjeta y el valor.",
@@ -85,8 +124,14 @@
    "reference_label": "Placa del vehículo",
    "reference_placeholder": "Ej. ABC123",
    "products": [
-    {"id": "soat-carro", "name": "SOAT carro"},
-    {"id": "soat-moto", "name": "SOAT moto"}
+    {
+     "id": "soat-carro",
+     "name": "SOAT carro"
+    },
+    {
+     "id": "soat-moto",
+     "name": "SOAT moto"
+    }
    ],
    "steps": [
     "Escribe la placa del vehículo.",
@@ -103,12 +148,30 @@
    "reference_label": "Número de referencia o contrato de la factura",
    "reference_placeholder": "Está en tu factura",
    "products": [
-    {"id": "cedenar", "name": "Cedenar (energía Nariño)"},
-    {"id": "enel-codensa", "name": "Enel Codensa"},
-    {"id": "vanti", "name": "Vanti gas natural"},
-    {"id": "epm", "name": "EPM"},
-    {"id": "acueducto-bogota", "name": "Acueducto de Bogotá"},
-    {"id": "otra-factura", "name": "Otra empresa (escríbela en el detalle)"}
+    {
+     "id": "cedenar",
+     "name": "Cedenar (energía Nariño)"
+    },
+    {
+     "id": "enel-codensa",
+     "name": "Enel Codensa"
+    },
+    {
+     "id": "vanti",
+     "name": "Vanti gas natural"
+    },
+    {
+     "id": "epm",
+     "name": "EPM"
+    },
+    {
+     "id": "acueducto-bogota",
+     "name": "Acueducto de Bogotá"
+    },
+    {
+     "id": "otra-factura",
+     "name": "Otra empresa (escríbela en el detalle)"
+    }
    ],
    "steps": [
     "Elige la empresa y escribe la referencia de la factura.",
@@ -125,13 +188,34 @@
    "reference_label": "Número de la obligación y cédula del titular",
    "reference_placeholder": "Ej. 001234567 · CC 1085000000",
    "products": [
-    {"id": "banco-w", "name": "Banco W"},
-    {"id": "davibank", "name": "Davibank"},
-    {"id": "banco-bogota", "name": "Banco de Bogotá"},
-    {"id": "banco-popular", "name": "Banco Popular"},
-    {"id": "banco-occidente", "name": "Banco de Occidente"},
-    {"id": "av-villas", "name": "AV Villas"},
-    {"id": "caja-social", "name": "Caja Social"}
+    {
+     "id": "banco-w",
+     "name": "Banco W"
+    },
+    {
+     "id": "davibank",
+     "name": "Davibank"
+    },
+    {
+     "id": "banco-bogota",
+     "name": "Banco de Bogotá"
+    },
+    {
+     "id": "banco-popular",
+     "name": "Banco Popular"
+    },
+    {
+     "id": "banco-occidente",
+     "name": "Banco de Occidente"
+    },
+    {
+     "id": "av-villas",
+     "name": "AV Villas"
+    },
+    {
+     "id": "caja-social",
+     "name": "Caja Social"
+    }
    ],
    "steps": [
     "Elige el banco y escribe el número de la obligación.",
@@ -148,11 +232,31 @@
    "reference_label": "Número de documento",
    "reference_placeholder": "Ej. 1085000000",
    "products": [
-    {"id": "cedula-duplicado", "name": "Duplicado o rectificación de cédula amarilla con hologramas", "price_cop": 67350},
-    {"id": "cedula-digital", "name": "Cédula de ciudadanía digital", "price_cop": 76100},
-    {"id": "ti-duplicado", "name": "Duplicado o rectificación de tarjeta de identidad biométrica", "price_cop": 66100},
-    {"id": "registro-civil", "name": "Copia de registro civil (trámite físico)", "price_cop": 10800},
-    {"id": "certificacion-excepcional", "name": "Certificación excepcional", "price_cop": 6000}
+    {
+     "id": "cedula-duplicado",
+     "name": "Duplicado o rectificación de cédula amarilla con hologramas",
+     "price_cop": 67350
+    },
+    {
+     "id": "cedula-digital",
+     "name": "Cédula de ciudadanía digital",
+     "price_cop": 76100
+    },
+    {
+     "id": "ti-duplicado",
+     "name": "Duplicado o rectificación de tarjeta de identidad biométrica",
+     "price_cop": 66100
+    },
+    {
+     "id": "registro-civil",
+     "name": "Copia de registro civil (trámite físico)",
+     "price_cop": 10800
+    },
+    {
+     "id": "certificacion-excepcional",
+     "name": "Certificación excepcional",
+     "price_cop": 6000
+    }
    ],
    "steps": [
     "Elige el trámite y escribe el número de documento.",
@@ -169,7 +273,10 @@
    "reference_label": "Matrícula inmobiliaria y ciudad (círculo registral)",
    "reference_placeholder": "Ej. 240-12345, Pasto",
    "products": [
-    {"id": "snr-tradicion", "name": "Certificado de tradición y libertad (SNR)"}
+    {
+     "id": "snr-tradicion",
+     "name": "Certificado de tradición y libertad (SNR)"
+    }
    ],
    "steps": [
     "Escribe la matrícula inmobiliaria y la ciudad.",
@@ -186,31 +293,15 @@
    "reference_label": "Número de documento del aportante y operador de la planilla",
    "reference_placeholder": "Ej. CC 1085000000, SOI",
    "products": [
-    {"id": "pila-asistida", "name": "Planilla asistida"}
+    {
+     "id": "pila-asistida",
+     "name": "Planilla asistida"
+    }
    ],
    "steps": [
     "Escribe tu documento y el operador de tu planilla.",
     "Te confirmamos el valor de los aportes.",
     "Pagas y te enviamos el comprobante."
-   ]
-  },
-  {
-   "id": "internacionales",
-   "name": "Recargas a Venezuela",
-   "icon": "globe",
-   "summary": "Recarga celulares Movilnet, Movistar Venezuela y Digitel.",
-   "mode": "customer",
-   "reference_label": "Número de celular en Venezuela",
-   "reference_placeholder": "Ej. 0412 1234567",
-   "products": [
-    {"id": "movilnet", "name": "Movilnet"},
-    {"id": "movistar-ve", "name": "Movistar Venezuela"},
-    {"id": "digitel", "name": "Digitel"}
-   ],
-   "steps": [
-    "Elige el operador y escribe el número.",
-    "Indica el valor en pesos colombianos.",
-    "Paga y te confirmamos la recarga."
    ]
   },
   {

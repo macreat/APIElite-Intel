@@ -32,6 +32,7 @@ class TopupCreate(BaseModel):
     plan_id: str
     payment_method: str
     customer_name: str | None = Field(default=None, max_length=120)
+    deposit: bool = False
 
 
 class TopupCreated(BaseModel):

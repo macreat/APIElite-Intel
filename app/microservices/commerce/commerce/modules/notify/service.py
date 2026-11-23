@@ -291,6 +291,8 @@ async def _on_status_changed(payload: dict) -> None:
         order = fresh
         what, spoken = await _describe(session, order)
         amount = money(order.amount_cop) if order.amount_cop else "por cotizar"
+        due = money(order.amount_due_cop)
+        deposit_note = f" (anticipo {due}, el resto al entregar)" if order.deposit_cop else ""
         code = order.tracking_code
 
         if to_status == "AWAITING_PAYMENT" and order.payment_method == "transfer":
@@ -298,7 +300,7 @@ async def _on_status_changed(payload: dict) -> None:
                 session,
                 kind="awaiting_transfer",
                 title=f"Esperando transferencia · {code}",
-                body=f"{what} · {amount}",
+                body=f"{what} · {amount}{deposit_note}",
                 order=order,
             )
             if settings.transfer_account:
@@ -307,8 +309,9 @@ async def _on_status_changed(payload: dict) -> None:
                     session,
                     order,
                     f"Elite Intel: tu pedido {code} por {amount} quedó registrado. "
-                    f"Transfiere a {bank}{settings.transfer_account} y escribe {code} en la "
-                    f"descripción. Estado: {tracking_url(code)}",
+                    f"Transfiere {due} a {bank}{settings.transfer_account} y escribe {code} en "
+                    f"la descripción.{deposit_note and ' El resto lo pagas al recibir.'} "
+                    f"Estado: {tracking_url(code)}",
                     kind="customer.transfer_instructions",
                     sms=False,
                 )
@@ -321,7 +324,7 @@ async def _on_status_changed(payload: dict) -> None:
             )
             if paid:
                 title = f"Pago confirmado · {code}"
-                speak = f"Pago recibido. {spoken} de {spoken_money(order.amount_cop)}."
+                speak = f"Pago recibido. {spoken} de {spoken_money(order.amount_due_cop)}."
                 kind = "payment_confirmed"
             else:
                 title = f"Pedido confirmado · {code}"
@@ -343,8 +346,9 @@ async def _on_status_changed(payload: dict) -> None:
                 await notify_customer(
                     session,
                     order,
-                    f"Elite Intel: recibimos tu pago de {amount}. Tu pedido {code} ya está en "
-                    f"preparación. Estado: {tracking_url(code)}",
+                    f"Elite Intel: recibimos tu pago de {due}. Tu pedido {code} ya está en "
+                    f"preparación.{' Pagas el resto al recibirlo.' if order.deposit_cop else ''} "
+                    f"Estado: {tracking_url(code)}",
                     kind="customer.payment_confirmed",
                 )
             return
@@ -386,14 +390,19 @@ async def _on_transfer_reported(payload: dict) -> None:
         if order is None:
             return
         what, _ = await _describe(session, order)
+        due = order.amount_due_cop
+        kind_of = "el anticipo" if order.deposit_cop else "el pago"
         await notify_staff(
             session,
             kind="transfer_reported",
             title=f"Cliente reporta transferencia · {order.tracking_code}",
-            body=f"{what} · {money(order.amount_cop)}. Verifica el dinero y confirma el pago.",
+            body=(
+                f"{what} · espera {money(due)} ({kind_of} de {money(order.amount_cop)}). "
+                "Verifica el dinero y confirma el pago."
+            ),
             speak=(
                 f"Revisa la transferencia del pedido {' '.join(order.tracking_code)} "
-                f"por {spoken_money(order.amount_cop)}."
+                f"por {spoken_money(due)}."
             ),
             order=order,
             whatsapp=True,

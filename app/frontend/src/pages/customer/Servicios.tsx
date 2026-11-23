@@ -31,7 +31,7 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { ErrorNote, Spinner } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PaymentPicker } from "../../components/ui/PaymentPicker";
-import { defaultPayment } from "../../lib/payments";
+import { depositFor, effectivePayment, requiresPrepayment } from "../../lib/payments";
 import { usePaymentMethods } from "../../hooks/useOnlinePayments";
 import { useStoreInfo } from "../../hooks/useStoreInfo";
 import { useAuth } from "../../state/AuthContext";
@@ -75,7 +75,7 @@ function modeNote(category: BemovilCategory): string {
   }
 }
 
-function RequestForm({ category, onDone }: { category: BemovilCategory; onDone: (order: CreateOrderResponse, method: PaymentMethod) => void }) {
+function RequestForm({ category, onDone }: { category: BemovilCategory; onDone: (order: CreateOrderResponse, method: PaymentMethod, amountDue: number) => void }) {
   const methods = usePaymentMethods();
   const { user } = useAuth();
   const quoted = category.mode === "quote";
@@ -87,13 +87,16 @@ function RequestForm({ category, onDone }: { category: BemovilCategory; onDone: 
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [paymentChoice, setPaymentChoice] = useState<PaymentMethod | null>(null);
-  const paymentMethod = paymentChoice ?? defaultPayment(methods, allowed, quoted);
+  const [deposit, setDeposit] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const formId = `bemovil-${category.id}`;
 
   const product = category.products.find((p) => p.id === productId);
   const amountValue = Number(amount.replace(/\D/g, "")) || 0;
+  const orderAmount = category.mode === "fixed" ? (product?.price_cop ?? 0) : category.mode === "customer" ? amountValue : 0;
+  const paymentMethod = effectivePayment(paymentChoice, methods, allowed, quoted, orderAmount);
+  const depositOn = paymentMethod === "transfer" && deposit && requiresPrepayment(methods, orderAmount);
   const phoneValid = isValidColombianMobile(phone);
   const needsReference = !category.reference_optional;
   const amountValid = category.mode !== "customer" || (amountValue >= 1000 && amountValue <= 5_000_000);
@@ -115,12 +118,13 @@ function RequestForm({ category, onDone }: { category: BemovilCategory; onDone: 
           customer_name: name.trim(),
           customer_phone: normalizePhone(phone),
           payment_method: paymentMethod,
+          deposit: depositOn,
         },
         formId,
       );
       clearIdempotencyKey(formId);
       trackEvent("bemovil_service", category.id);
-      onDone(order, paymentMethod);
+      onDone(order, paymentMethod, depositOn && order.amount ? depositFor(methods, order.amount) : order.amount);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "No pudimos enviar tu solicitud. Intenta de nuevo.");
     } finally {
@@ -206,6 +210,9 @@ function RequestForm({ category, onDone }: { category: BemovilCategory; onDone: 
           quoted={quoted}
           name={`pay-${category.id}`}
           codHint="Pagas en efectivo cuando el trámite esté listo."
+          amountCop={orderAmount}
+          deposit={deposit}
+          onDepositChange={setDeposit}
         />
       </div>
       {error && <ErrorNote message={error} />}
@@ -219,7 +226,7 @@ function RequestForm({ category, onDone }: { category: BemovilCategory; onDone: 
 function ServiceDetail({ category, onClose }: { category: BemovilCategory; onClose: () => void }) {
   const info = useStoreInfo();
   const methods = usePaymentMethods();
-  const [result, setResult] = useState<{ order: CreateOrderResponse; method: PaymentMethod } | null>(null);
+  const [result, setResult] = useState<{ order: CreateOrderResponse; method: PaymentMethod; amountDue: number } | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -252,6 +259,7 @@ function ServiceDetail({ category, onClose }: { category: BemovilCategory; onClo
               trackingCode={result.order.tracking_code}
               amountCop={result.order.amount}
               transfer={result.order.status === "AWAITING_PAYMENT" && result.method === "transfer" ? methods.transfer : null}
+              amountDueCop={result.amountDue}
               note={result.order.amount === 0 ? "Te enviamos el valor por WhatsApp para que lo apruebes." : undefined}
             />
           </div>
@@ -293,7 +301,7 @@ function ServiceDetail({ category, onClose }: { category: BemovilCategory; onClo
             {(category.mode === "fixed" || category.mode === "customer" || category.mode === "quote") && (
               <div className="mt-4">
                 <h3>Solicítalo aquí</h3>
-                <RequestForm category={category} onDone={(order, method) => setResult({ order, method })} />
+                <RequestForm category={category} onDone={(order, method, amountDue) => setResult({ order, method, amountDue })} />
               </div>
             )}
           </>

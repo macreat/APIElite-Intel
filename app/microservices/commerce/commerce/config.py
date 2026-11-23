@@ -38,12 +38,21 @@ class Settings(BaseSettings):
     store_address: str = "Cra 32 # 10-48, Pasto, Nariño"
     store_hours: str = "Lunes a sábado, 8:00 a. m. a 6:00 p. m."
     store_maps_query: str = "Cra 32 # 10-48, Pasto, Nariño, Colombia"
+    # Landmarks people in Pasto use to find the shop.
+    store_references: str = (
+        "En diagonal a la Panadería Los Pinos, cerca de la Escuela Normal Superior "
+        "y del Parque Santiago."
+    )
 
     # Bank transfer ("pasarela" of the MVP): the operator confirms each transfer in the console.
     transfer_account: str | None = None
     transfer_bank: str | None = None
     transfer_holder: str | None = None
     transfer_expiry_hours: int = 24
+    # From this amount an order is paid before it is prepared: by transfer or QR, in full or
+    # with a deposit of `deposit_percent`. Pay-in-store and cash on delivery stay below it.
+    prepay_threshold_cop: int = 10_000
+    deposit_percent: int = 50
 
     # WhatsApp bot (app/whatsapp-bot) on the compose network; empty disables the channel.
     whatsapp_bot_url: str = ""

@@ -30,6 +30,7 @@ async def store_info(session: AsyncSession = Depends(get_session)) -> dict:
         "address": settings.store_address,
         "hours": settings.store_hours,
         "maps_query": settings.store_maps_query,
+        "references": settings.store_references,
         "transfer": transfer_details(),
         "about": await site_service.about(session),
     }

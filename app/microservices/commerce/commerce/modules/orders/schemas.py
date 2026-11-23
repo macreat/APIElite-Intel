@@ -27,6 +27,8 @@ class OrderOut(BaseModel):
     updated_at: datetime
     transfer_reported_at: datetime | None = None
     payment_confirmed_at: datetime | None = None
+    deposit_cop: int | None = None
+    amount_due_cop: int = 0
 
     model_config = {"from_attributes": True}
 
@@ -36,6 +38,7 @@ class TransferDetails(BaseModel):
     bank: str | None = None
     holder: str | None = None
     expires_in_hours: int
+    qr_url: str | None = None
 
 
 class OrderTrackOut(BaseModel):
@@ -44,6 +47,8 @@ class OrderTrackOut(BaseModel):
     status: str
     amount_cop: int
     payment_method: str
+    deposit_cop: int | None = None
+    amount_due_cop: int = 0
     pickup_code: str | None
     customer_phone_masked: str | None
     timeline: list[OrderEventOut]

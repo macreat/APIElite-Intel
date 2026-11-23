@@ -18,7 +18,7 @@ def staff_login(page: Page) -> None:
     page.get_by_label("Correo").fill("admin@elite.local")
     page.get_by_label("Contraseña").fill("admin1234")
     page.get_by_role("button", name="Entrar").click()
-    expect(page.get_by_role("heading", name="Cola en vivo")).to_be_visible()
+    expect(page.get_by_role("heading", name="Pedidos", exact=True)).to_be_visible()
 
 
 def test_shared_brand_shell(page: Page):
@@ -28,7 +28,7 @@ def test_shared_brand_shell(page: Page):
         expect(page.get_by_role("link", name="Elite Intel Tienda, inicio")).to_be_visible()
     staff_login(page)
     expect(page.get_by_role("link", name="Elite Intel Mostrador, inicio")).to_be_visible()
-    expect(page.get_by_role("navigation", name="Mostrador").get_by_role("link", name="Cola en vivo")).to_be_visible()
+    expect(page.get_by_role("navigation", name="Mostrador").get_by_role("link", name="Pedidos")).to_be_visible()
 
 
 def test_third_party_stand_in_stays_neutral(page: Page):

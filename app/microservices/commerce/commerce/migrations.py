@@ -36,6 +36,8 @@ POSTGRES_UPGRADES: list[str] = [
     # Bank transfers: the customer tells the store the money was sent.
     "ALTER TABLE orders ADD COLUMN IF NOT EXISTS transfer_reported_at TIMESTAMPTZ",
     "ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_confirmed_at TIMESTAMPTZ",
+    # Orders from the prepayment threshold may pay a deposit up front.
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS deposit_cop INTEGER",
 ]
 
 

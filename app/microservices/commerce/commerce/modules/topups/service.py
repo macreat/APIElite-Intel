@@ -36,6 +36,7 @@ async def create_topup(
     idempotency_key: str,
     customer_name: str | None,
     customer_id: str | None = None,
+    deposit: bool = False,
 ) -> tuple[Order, str | None]:
     existing = await find_by_idempotency_key(session, idempotency_key)
     if existing is not None:
@@ -60,6 +61,7 @@ async def create_topup(
         customer_id=customer_id,
         customer_name=customer_name,
         customer_phone=phone,
+        deposit=deposit,
     )
 
     session.add(

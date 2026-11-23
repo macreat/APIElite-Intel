@@ -178,6 +178,7 @@ async def create_print_job(
     customer_name: str | None,
     customer_phone: str | None,
     customer_id: str | None = None,
+    deposit: bool = False,
 ) -> tuple[Order, str | None, bool]:
     existing = await find_by_idempotency_key(session, idempotency_key)
     if existing is not None:
@@ -198,6 +199,7 @@ async def create_print_job(
         customer_name=customer_name,
         customer_phone=customer_phone,
         with_pickup_code=True,
+        deposit=deposit,
     )
 
     for opt, priced in zip(files, quoted, strict=True):

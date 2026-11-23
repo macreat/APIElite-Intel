@@ -11,10 +11,12 @@ interface ConfirmationTicketProps {
   note?: string;
   /** Set when the order waits for a bank transfer: shows how to pay instead of "confirmed". */
   transfer?: TransferDetails | null;
+  /** What to transfer now: the deposit, or the total. */
+  amountDueCop?: number;
 }
 
 /** The moment an order locks in: a mint check, the codes the customer needs, and the next step. */
-export function ConfirmationTicket({ trackingCode, amountCop, pickupCode, note, transfer }: ConfirmationTicketProps) {
+export function ConfirmationTicket({ trackingCode, amountCop, pickupCode, note, transfer, amountDueCop }: ConfirmationTicketProps) {
   const awaitingTransfer = Boolean(transfer);
   return (
     <div className="stack">
@@ -55,7 +57,9 @@ export function ConfirmationTicket({ trackingCode, amountCop, pickupCode, note, 
           Seguir mi pedido
         </Link>
       </div>
-      {transfer && <TransferInstructions trackingCode={trackingCode} amountCop={amountCop} transfer={transfer} />}
+      {transfer && (
+        <TransferInstructions trackingCode={trackingCode} amountCop={amountCop} amountDueCop={amountDueCop ?? amountCop} transfer={transfer} />
+      )}
     </div>
   );
 }

@@ -52,7 +52,20 @@ async def find_by_idempotency_key(session: AsyncSession, idempotency_key: str) -
 PAYMENT_METHODS = ("online", "store", "transfer", "cod")
 
 
-def ensure_payment_method_available(payment_method: str, amount_cop: int | None = None) -> None:
+def requires_prepayment(amount_cop: int | None) -> bool:
+    """Orders from the threshold up are paid (in full or a deposit) before being prepared."""
+    return amount_cop is not None and amount_cop >= settings.prepay_threshold_cop
+
+
+def deposit_for(amount_cop: int) -> int:
+    """The deposit, rounded up to the next 100 pesos so it is easy to transfer."""
+    raw = amount_cop * settings.deposit_percent / 100
+    return min(amount_cop, int(-(-raw // 100) * 100))
+
+
+def ensure_payment_method_available(
+    payment_method: str, amount_cop: int | None = None, deposit: bool = False
+) -> None:
     """Reject unknown methods, online payment without a real gateway, transfers without a
     configured account, and prepaid methods on orders whose price is still to be quoted."""
     if payment_method not in PAYMENT_METHODS:
@@ -72,6 +85,20 @@ def ensure_payment_method_available(payment_method: str, amount_cop: int | None 
             422,
             "Bank transfer is not available yet. Pay in the store.",
             "payment_method",
+        )
+    if requires_prepayment(amount_cop) and payment_method in ("store", "cod"):
+        raise ApiError(
+            "prepayment_required",
+            422,
+            "Orders from this amount are paid by transfer or QR first, in full or with a deposit.",
+            "payment_method",
+        )
+    if deposit and (payment_method != "transfer" or not requires_prepayment(amount_cop)):
+        raise ApiError(
+            "deposit_not_allowed",
+            422,
+            "A deposit applies to transfers from the prepayment threshold.",
+            "deposit",
         )
     if payment_method in ("online", "transfer") and amount_cop is not None and amount_cop <= 0:
         raise ApiError(
@@ -111,12 +138,13 @@ async def create_order(
     customer_name: str | None = None,
     customer_phone: str | None = None,
     with_pickup_code: bool = False,
+    deposit: bool = False,
 ) -> Order:
     """Create a CREATED order and immediately move it to AWAITING_PAYMENT.
 
     Caller is responsible for the idempotency lookup before calling this.
     """
-    ensure_payment_method_available(payment_method, amount_cop)
+    ensure_payment_method_available(payment_method, amount_cop, deposit)
     order = Order(
         id=new_order_id(),
         service=service,
@@ -129,6 +157,7 @@ async def create_order(
         customer_id=customer_id,
         customer_name=customer_name,
         customer_phone=customer_phone,
+        deposit_cop=deposit_for(amount_cop) if deposit else None,
     )
     session.add(order)
     await session.flush()

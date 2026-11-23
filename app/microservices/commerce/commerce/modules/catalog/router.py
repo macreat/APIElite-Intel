@@ -68,6 +68,7 @@ async def checkout(
         customer_phone=body.customer_phone,
         idempotency_key=idempotency_key,
         customer_id=claims.id if claims else None,
+        deposit=body.deposit,
     )
     return CartCheckoutResponse(
         order_id=order.id,

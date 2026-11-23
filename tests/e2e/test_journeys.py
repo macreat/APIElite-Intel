@@ -14,7 +14,7 @@ def staff_login(page: Page) -> None:
     page.fill("#email", "admin@elite.local")
     page.fill("#password", "admin1234")
     page.get_by_role("button", name="Entrar").click()
-    expect(page.get_by_role("heading", name="Cola en vivo")).to_be_visible()
+    expect(page.get_by_role("heading", name="Pedidos", exact=True)).to_be_visible()
 
 
 def open_order_in_console(page: Page, tracking: str) -> None:
@@ -36,7 +36,8 @@ def test_topup_reaches_the_shop_and_the_operator_closes_it(page: Page):
     expect(page.locator("#phone")).to_have_value("300 123 4567")
     page.get_by_role("button", name="Continuar").click()
     page.get_by_role("button", name="Paquete", exact=True).click()
-    page.get_by_role("button", name=re.compile(r"^10 GB por 7 días .*\$15\.000")).first.click()
+    # Below the $10.000 prepayment threshold, so it can be paid at the counter.
+    page.get_by_role("button", name=re.compile(r"^1,4 GB por 6 días .*\$9\.000")).first.click()
     page.get_by_role("button", name="Continuar").click()
     # Pay at the counter: a transfer would wait for staff to confirm the money first.
     page.locator("label.pay-option", has_text="En la tienda").click()
@@ -46,7 +47,7 @@ def test_topup_reaches_the_shop_and_the_operator_closes_it(page: Page):
     page.get_by_role("button", name="Confirmar recarga").click()
 
     expect(page.get_by_role("heading", name="Pedido confirmado")).to_be_visible()
-    expect(page.locator("body")).to_contain_text("$15.000")
+    expect(page.locator("body")).to_contain_text("$9.000")
     tracking = page.get_by_test_id("tracking-code").inner_text()
     assert TRACKING_RE.fullmatch(tracking)
     shot(page, "topup-ticket")
@@ -58,7 +59,7 @@ def test_topup_reaches_the_shop_and_the_operator_closes_it(page: Page):
     staff_login(page)
     open_order_in_console(page, tracking)
     expect(page.locator(".drawer")).to_contain_text("300 123 4567")
-    expect(page.locator(".drawer")).to_contain_text("10 GB por 7 días")
+    expect(page.locator(".drawer")).to_contain_text("1,4 GB por 6 días")
     shot(page, "topup-console")
     act(page, "Marcar como completada")
     expect(page.locator(".drawer")).to_contain_text("Completada")

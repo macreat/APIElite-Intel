@@ -9,6 +9,8 @@ import { ErrorNote } from "./Feedback";
 interface TransferInstructionsProps {
   trackingCode: string;
   amountCop: number;
+  /** The deposit when paying half now; the total otherwise. */
+  amountDueCop?: number;
   transfer: TransferDetails;
   reportedAt?: string | null;
   onReported?: (reportedAt: string) => void;
@@ -33,7 +35,9 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 }
 
 /** How to pay a transfer order, and the "Ya transferí" button that alerts the store. */
-export function TransferInstructions({ trackingCode, amountCop, transfer, reportedAt, onReported }: TransferInstructionsProps) {
+export function TransferInstructions({ trackingCode, amountCop, amountDueCop, transfer, reportedAt, onReported }: TransferInstructionsProps) {
+  const due = amountDueCop ?? amountCop;
+  const isDeposit = due < amountCop;
   const [reported, setReported] = useState<string | null>(reportedAt ?? null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,13 +85,21 @@ export function TransferInstructions({ trackingCode, amountCop, transfer, report
           </div>
         )}
         <div>
-          <dt>Valor</dt>
+          <dt>{isDeposit ? "Anticipo a transferir" : "Valor"}</dt>
           <dd>
             <strong className="transfer__value">
-              <Money amountCop={amountCop} />
+              <Money amountCop={due} />
             </strong>
           </dd>
         </div>
+        {isDeposit && (
+          <div>
+            <dt>Pagas al recibir</dt>
+            <dd>
+              <Money amountCop={amountCop - due} />
+            </dd>
+          </div>
+        )}
         <div>
           <dt>Descripción</dt>
           <dd>
@@ -96,9 +108,16 @@ export function TransferInstructions({ trackingCode, amountCop, transfer, report
           </dd>
         </div>
       </dl>
-      <p className="transfer__qr muted">
-        <QrCode aria-hidden="true" /> Muy pronto también podrás pagar con código QR.
-      </p>
+      {transfer.qr_url ? (
+        <figure className="transfer__qr-image">
+          <img src={transfer.qr_url} alt={`Código QR para pagar a ${transfer.bank ?? "la cuenta"} ${transfer.account}`} />
+          <figcaption className="muted">Escanéalo desde tu app del banco o Nequi.</figcaption>
+        </figure>
+      ) : (
+        <p className="transfer__qr muted">
+          <QrCode aria-hidden="true" /> Muy pronto también podrás pagar con código QR.
+        </p>
+      )}
       {reported ? (
         <p className="callout" role="status">
           Avisamos a la tienda. Te confirmamos por WhatsApp y SMS apenas veamos el dinero.
