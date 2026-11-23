@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className="container container--site stack">
         <p>Elite Intel. Recargas, impresiones, papelería y servicios Bemóvil en el mostrador.</p>
         <p>
-          {info?.address ?? "Cra 32 # 10-48, Pasto, Nariño"} · {info?.hours ?? "Lunes a sábado, 8:00 a. m. a 6:00 p. m."}
+          {info?.address ?? "Cra 32 # 10-48, Barrio La Aurora, Pasto, Nariño"} · {info?.hours ?? "Lunes a viernes, 8:00 a. m. a 6:00 p. m. · Sábados y festivos, 8:00 a. m. a 3:00 p. m."}
         </p>
         <p className="site-footer__links">
           <Link to="/servicios">Servicios Bemóvil</Link>

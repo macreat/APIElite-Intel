@@ -12,7 +12,7 @@ export function Privacidad() {
 
       <h2>Quién responde por tus datos</h2>
       <p>
-        Elite Intel, papelería y centro de servicios, {info?.address ?? "Cra 32 # 10-48, Pasto, Nariño"}, es responsable del
+        Elite Intel, papelería y centro de servicios, {info?.address ?? "Cra 32 # 10-48, Barrio La Aurora, Pasto, Nariño"}, es responsable del
         tratamiento de los datos que nos das en este sitio.
       </p>
 

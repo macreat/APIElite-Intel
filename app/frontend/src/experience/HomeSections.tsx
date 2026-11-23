@@ -312,8 +312,8 @@ function StreetCard() {
 }
 
 export function StoreLocation({ info }: { info: StoreInfo | null }) {
-  const address = info?.address ?? "Cra 32 # 10-48, Pasto, Nariño";
-  const hours = info?.hours ?? "Lunes a sábado, 8:00 a. m. a 6:00 p. m.";
+  const address = info?.address ?? "Cra 32 # 10-48, Barrio La Aurora, Pasto, Nariño";
+  const hours = info?.hours ?? "Lunes a viernes, 8:00 a. m. a 6:00 p. m. · Sábados y festivos, 8:00 a. m. a 3:00 p. m.";
   // The exact spot when known: directions land on the door, not on the street.
   const query = info?.location ? `${info.location.lat},${info.location.lng}` : (info?.maps_query ?? `${address}, Colombia`);
   const searchUrl = info?.maps_url ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;

@@ -281,7 +281,7 @@ function ServiceDetail({ category, onClose }: { category: BemovilCategory; onClo
             {category.mode === "in_store" && (
               <div className="card mt-4 stack">
                 <p>
-                  <MapPin aria-hidden="true" className="inline-icon" /> {info?.address ?? "Cra 32 # 10-48, Pasto"}
+                  <MapPin aria-hidden="true" className="inline-icon" /> {info?.address ?? "Cra 32 # 10-48, Barrio La Aurora, Pasto, Nariño"}
                 </p>
                 <p className="muted">{info?.hours}</p>
                 {info?.whatsapp && (

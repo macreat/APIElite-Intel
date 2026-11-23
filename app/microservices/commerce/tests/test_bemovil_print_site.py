@@ -175,8 +175,9 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 
 def test_store_info_has_location_hours_and_about(client):
     info = client.get("/api/v1/store/info").json()
-    assert info["address"] == "Cra 32 # 10-48, Pasto, Nariño"
-    assert "8:00 a. m. a 6:00 p. m." in info["hours"]
+    assert info["address"] == "Cra 32 # 10-48, Barrio La Aurora, Pasto, Nariño"
+    assert info["hours"].startswith("Lunes a viernes, 8:00 a. m. a 6:00 p. m.")
+    assert "Sábados y festivos, 8:00 a. m. a 3:00 p. m." in info["hours"]
     assert info["about"]["photo_url"] is None
 
 

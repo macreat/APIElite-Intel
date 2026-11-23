@@ -35,9 +35,11 @@ class Settings(BaseSettings):
     store_notify_whatsapp: str | None = None
 
     # Store details shown on the home page and the footer.
-    store_address: str = "Cra 32 # 10-48, Pasto, Nariño"
-    store_hours: str = "Lunes a sábado, 8:00 a. m. a 6:00 p. m."
-    store_maps_query: str = "Cra 32 # 10-48, Pasto, Nariño, Colombia"
+    store_address: str = "Cra 32 # 10-48, Barrio La Aurora, Pasto, Nariño"
+    store_hours: str = (
+        "Lunes a viernes, 8:00 a. m. a 6:00 p. m. · " "Sábados y festivos, 8:00 a. m. a 3:00 p. m."
+    )
+    store_maps_query: str = "Cra 32 # 10-48, La Aurora, Pasto, Nariño, Colombia"
     # Exact spot from Google Maps, for directions and the local-business data.
     store_lat: float = 1.2144921
     store_lng: float = -77.2873431
