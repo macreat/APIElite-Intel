@@ -4,13 +4,13 @@ import { createBotServer, NotConnectedError, NotOnWhatsAppError, type BotPort } 
 
 const TOKEN = "test-token-0123456789";
 
-function fakeBot(overrides: Partial<BotPort> = {}): BotPort & { sent: Array<[string, string]> } {
-  const sent: Array<[string, string]> = [];
+function fakeBot(overrides: Partial<BotPort> = {}): BotPort & { sent: Array<[string, string, unknown?]> } {
+  const sent: Array<[string, string, unknown?]> = [];
   return {
     sent,
     status: async () => ({ state: "connected", qr: null, me: { id: "573012667435", name: "Elite" }, since: "now" }),
-    send: async (to, text) => {
-      sent.push([to, text]);
+    send: async (to, text, document) => {
+      sent.push(document ? [to, text, document] : [to, text]);
       return { id: `m${sent.length}` };
     },
     pairingCode: async () => "ABCD1234",
@@ -57,6 +57,17 @@ describe("bot API", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ id: "m1" });
     expect(bot.sent).toEqual([["573245710972", "Hola"]]);
+  });
+
+  it("passes a document through, and validates it", async () => {
+    const bot = fakeBot();
+    const base = await start(bot);
+    const doc = { url: "http://commerce:9302/api/v1/agent/files/x?exp=1&sig=s", filename: "tarea.pdf" };
+    const ok = await fetch(`${base}/send`, { method: "POST", headers: auth, body: JSON.stringify({ to: "573001208303", text: "Pedido K7M4QX", document: doc }) });
+    expect(ok.status).toBe(200);
+    expect(bot.sent).toEqual([["573001208303", "Pedido K7M4QX", doc]]);
+    const bad = await fetch(`${base}/send`, { method: "POST", headers: auth, body: JSON.stringify({ to: "573001208303", text: "x", document: { url: "file:///etc/passwd", filename: "x" } }) });
+    expect(bad.status).toBe(422);
   });
 
   it("validates input", async () => {

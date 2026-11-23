@@ -200,3 +200,48 @@ def test_media_upload_checks_the_content(client):
     res = client.put("/api/v1/admin/site/media/photo", content=b"<svg>", headers=admin)
     assert res.status_code == 415
     assert client.get("/api/v1/store/media/../../etc/passwd").status_code == 404
+
+
+# ---------------------------------------------------------------- print files to WhatsApp and console
+
+
+def test_print_files_reach_the_store_whatsapp_and_the_console(client, monkeypatch):
+    from helpers import run
+
+    from commerce.modules.notify import channels
+    from commerce.modules.notify.channels import DeliveryResult
+    from commerce.modules.notify.service import deliver_due
+
+    monkeypatch.setattr(settings, "whatsapp_bot_url", "http://bot")
+    monkeypatch.setattr(settings, "whatsapp_bot_token", "t")
+    monkeypatch.setattr(settings, "store_notify_whatsapp", "573001208303")
+    sent = []
+
+    async def fake_send(recipient, body, attachment=None):
+        sent.append((recipient, body, attachment))
+        return DeliveryResult(ok=True, provider_id="m")
+
+    monkeypatch.setattr(channels.whatsapp, "send", fake_send)
+
+    pdf = pdf_bytes(2)
+    upload_id = upload(client, pdf, filename="factura cliente.pdf").json()["upload_id"]
+    order = create_print_job(
+        client, "k-wa-doc", upload_id, print_type="laser", paper="opalina"
+    ).json()
+    run(deliver_due)
+
+    documents = [s for s in sent if s[2] is not None]
+    assert len(documents) == 1
+    recipient, caption, attachment = documents[0]
+    assert recipient == "573001208303"
+    assert order["tracking_code"] in caption and "Láser" in caption and "opalina" in caption
+    assert attachment.filename == "factura cliente.pdf"
+    assert attachment.url.startswith(
+        f"{settings.commerce_internal_url}/api/v1/agent/files/{upload_id}?exp="
+    )
+
+    staff = login(client, "operator")
+    res = client.get(f"/api/v1/admin/print-files/{upload_id}", headers=staff)
+    assert res.status_code == 200 and res.content == pdf
+    assert "factura%20cliente.pdf" in res.headers["content-disposition"]
+    assert client.get(f"/api/v1/admin/print-files/{upload_id}").status_code == 401

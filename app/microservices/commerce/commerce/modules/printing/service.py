@@ -225,6 +225,12 @@ async def create_print_job(
     return order, checkout_url, estimated
 
 
+def internal_download_url(upload_id: str) -> str:
+    """Signed link for services on the compose network (the WhatsApp bot)."""
+    sig, exp = sign_path(_download_path(upload_id), DOWNLOAD_URL_TTL_S)
+    return f"{settings.commerce_internal_url}{_download_path(upload_id)}?exp={exp}&sig={sig}"
+
+
 async def signed_download_url(upload_id: str) -> str:
     sig, exp = sign_path(_download_path(upload_id), DOWNLOAD_URL_TTL_S)
     return f"{settings.public_base_url}{_download_path(upload_id)}?exp={exp}&sig={sig}"

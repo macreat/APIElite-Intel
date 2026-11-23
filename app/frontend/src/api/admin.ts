@@ -188,3 +188,21 @@ export async function uploadAboutMedia(slot: "video" | "photo" | "qr", file: Fil
 export function deleteAboutMedia(slot: "video" | "photo" | "qr"): Promise<StoreAbout> {
   return apiDelete<StoreAbout>(`/admin/site/media/${slot}`, { auth: true });
 }
+
+/** The customer's print file, saved by the browser with its original name. */
+export async function downloadPrintFile(uploadId: string, filename: string): Promise<void> {
+  const token = getStoredAuth()?.access_token;
+  const response = await fetch(`${API_BASE}/admin/print-files/${uploadId}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.error?.message ?? "No pudimos descargar el archivo.");
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}

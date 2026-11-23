@@ -18,7 +18,7 @@ from ...config import settings
 from ...db import AsyncSessionLocal
 from ..agent import payloads
 from ..orders.models import Order
-from .channels import CHANNELS
+from .channels import CHANNELS, Attachment
 from .models import OutboundMessage, StaffNotification
 
 logger = logging.getLogger("commerce.notify")
@@ -81,13 +81,21 @@ async def enqueue(
     body: str,
     kind: str,
     order_id: str | None = None,
+    attachment_upload_id: str | None = None,
+    attachment_name: str | None = None,
 ) -> OutboundMessage | None:
     if not recipient:
         return None
     if channel == "sms":
         body = sms_text(body)
     message = OutboundMessage(
-        channel=channel, recipient=recipient, body=body, kind=kind, order_id=order_id
+        channel=channel,
+        recipient=recipient,
+        body=body,
+        kind=kind,
+        order_id=order_id,
+        attachment_upload_id=attachment_upload_id,
+        attachment_name=attachment_name,
     )
     if not CHANNELS[channel].configured():
         message.status = "skipped"
@@ -128,7 +136,7 @@ async def deliver_due(session: AsyncSession, limit: int = 20) -> int:
             message.status = "skipped"
             message.last_error = f"{message.channel} channel not configured"
             continue
-        outcome = await channel.send(message.recipient, message.body)
+        outcome = await channel.send(message.recipient, message.body, _attachment(message))
         message.attempts += 1
         if outcome.ok:
             message.status = "sent"
@@ -147,6 +155,18 @@ async def deliver_due(session: AsyncSession, limit: int = 20) -> int:
             message.next_attempt_at = datetime.now(UTC) + _backoff(message.attempts)
     await session.commit()
     return sent
+
+
+def _attachment(message: OutboundMessage) -> Attachment | None:
+    """A fresh signed link to the file for this attempt (links expire after a few minutes)."""
+    if not message.attachment_upload_id:
+        return None
+    from ..printing.service import internal_download_url
+
+    return Attachment(
+        url=internal_download_url(message.attachment_upload_id),
+        filename=message.attachment_name or "archivo",
+    )
 
 
 async def outbox_loop() -> None:
@@ -354,6 +374,8 @@ async def _on_status_changed(payload: dict) -> None:
                 order=order,
                 whatsapp=True,
             )
+            if order.service == "print":
+                await _send_print_files(session, order)
             if paid:
                 await notify_customer(
                     session,
@@ -394,6 +416,52 @@ async def _on_status_changed(payload: dict) -> None:
                 "Escríbenos y lo resolvemos.",
                 kind="customer.failed",
             )
+
+
+PRINT_TYPE_WORDS = {"laser": "Láser", "normal": "Normal", "photo": "Fotográfica"}
+
+
+async def _send_print_files(session: AsyncSession, order: Order) -> None:
+    """Every file of a confirmed print order lands in the store's WhatsApp, ready to print."""
+    if not settings.store_notify_whatsapp:
+        return
+    from ..printing.models import PrintFile, PrintUpload
+
+    rows = (
+        await session.execute(
+            select(PrintFile, PrintUpload)
+            .join(PrintUpload, PrintUpload.id == PrintFile.upload_id)
+            .where(PrintFile.order_id == order.id)
+            .order_by(PrintFile.id.asc())
+        )
+    ).all()
+    total = len(rows)
+    for index, (file, upload) in enumerate(rows, start=1):
+        options = [
+            PRINT_TYPE_WORDS.get(file.print_type, file.print_type),
+            "color" if file.color else "B/N",
+            file.size,
+            f"{file.copies} copia(s)",
+            f"páginas {file.page_range}" if file.page_range else "todas las páginas",
+        ]
+        if file.paper == "opalina":
+            options.append("opalina")
+        if file.duplex:
+            options.append("doble cara")
+        caption = (
+            f"Pedido {order.tracking_code} · archivo {index} de {total}\n"
+            f"{' · '.join(options)}\nRetiro: código {order.pickup_code}"
+        )
+        await enqueue(
+            session,
+            channel="whatsapp",
+            recipient=settings.store_notify_whatsapp,
+            body=caption,
+            kind="staff.print_file",
+            order_id=order.id,
+            attachment_upload_id=upload.id,
+            attachment_name=upload.filename,
+        )
 
 
 async def _on_transfer_reported(payload: dict) -> None:

@@ -38,6 +38,9 @@ POSTGRES_UPGRADES: list[str] = [
     "ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_confirmed_at TIMESTAMPTZ",
     # Orders from the prepayment threshold may pay a deposit up front.
     "ALTER TABLE orders ADD COLUMN IF NOT EXISTS deposit_cop INTEGER",
+    # Print files sent to the store's WhatsApp as documents.
+    "ALTER TABLE outbound_messages ADD COLUMN IF NOT EXISTS attachment_upload_id VARCHAR(40)",
+    "ALTER TABLE outbound_messages ADD COLUMN IF NOT EXISTS attachment_name VARCHAR(255)",
 ]
 
 

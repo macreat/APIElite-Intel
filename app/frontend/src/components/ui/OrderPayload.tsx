@@ -1,9 +1,13 @@
+import { useState } from "react";
+import { Download } from "lucide-react";
 import type { StaffOrder } from "../../api/types";
+import { downloadPrintFile } from "../../api/admin";
 import { Money } from "./Money";
 
 type Row = [label: string, value: React.ReactNode];
 
 interface PrintFile {
+  file_id?: string;
   filename?: string;
   copies?: number;
   page_range?: string | null;
@@ -47,20 +51,23 @@ export function OrderPayload({ order }: { order: StaffOrder }) {
     return (
       <div className="stack">
         {payload.pickup_code != null && <DetailList rows={[["Código de retiro", String(payload.pickup_code)]]} />}
+        <p className="muted small">Los archivos también llegan al WhatsApp de la tienda. Se borran a los 7 días.</p>
         {files.map((file, index) => (
-          <DetailList
-            key={index}
-            rows={[
-              ["Archivo", file.filename ?? `Archivo ${index + 1}`],
-              ["Tipo", PRINT_TYPES[file.print_type ?? "normal"]],
-              ...(file.print_type === "laser" ? [["Papel", file.paper === "opalina" ? "Opalina" : "Bond"] as Row] : []),
-              ["Copias", String(file.copies ?? 1)],
-              ["Páginas", file.page_range || "Todas"],
-              ["Tinta", file.color ? "Color" : "Blanco y negro"],
-              ["Tamaño", SIZES[file.size ?? "carta"] ?? file.size ?? "Carta"],
-              ["Caras", file.duplex ? "Doble cara" : "Una cara"],
-            ]}
-          />
+          <div key={index} className="stack">
+            {file.file_id && <DownloadButton uploadId={file.file_id} filename={file.filename ?? `archivo-${index + 1}`} />}
+            <DetailList
+              rows={[
+                ["Archivo", file.filename ?? `Archivo ${index + 1}`],
+                ["Tipo", PRINT_TYPES[file.print_type ?? "normal"]],
+                ...(file.print_type === "laser" ? [["Papel", file.paper === "opalina" ? "Opalina" : "Bond"] as Row] : []),
+                ["Copias", String(file.copies ?? 1)],
+                ["Páginas", file.page_range || "Todas"],
+                ["Tinta", file.color ? "Color" : "Blanco y negro"],
+                ["Tamaño", SIZES[file.size ?? "carta"] ?? file.size ?? "Carta"],
+                ["Caras", file.duplex ? "Doble cara" : "Una cara"],
+              ]}
+            />
+          </div>
         ))}
       </div>
     );
@@ -83,6 +90,30 @@ export function OrderPayload({ order }: { order: StaffOrder }) {
     <div className="stack">
       {payload.pickup_code != null && <DetailList rows={[["Código de retiro", String(payload.pickup_code)]]} />}
       <DetailList rows={items.map((item): Row => [item.name ?? item.sku ?? "Producto", `x ${item.quantity ?? 1}`])} />
+    </div>
+  );
+}
+
+function DownloadButton({ uploadId, filename }: { uploadId: string; filename: string }) {
+  const [state, setState] = useState<"idle" | "working" | "error">("idle");
+  const [error, setError] = useState<string | null>(null);
+  async function download() {
+    setState("working");
+    try {
+      await downloadPrintFile(uploadId, filename);
+      setState("idle");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pudimos descargar el archivo.");
+      setState("error");
+    }
+  }
+  return (
+    <div>
+      <button type="button" className="btn btn-secondary btn-block" onClick={() => void download()} disabled={state === "working"}>
+        <Download aria-hidden="true" />
+        {state === "working" ? "Descargando" : `Descargar ${filename}`}
+      </button>
+      {state === "error" && error && <p className="field-error">{error}</p>}
     </div>
   );
 }

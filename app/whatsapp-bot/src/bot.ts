@@ -8,10 +8,39 @@ import makeWASocket, {
 } from "@whiskeysockets/baileys";
 import type { Logger } from "pino";
 import QRCode from "qrcode";
-import { NotConnectedError, NotOnWhatsAppError, type BotPort, type BotState, type BotStatus } from "./server.js";
+import {
+  NotConnectedError,
+  NotOnWhatsAppError,
+  type BotPort,
+  type BotState,
+  type BotStatus,
+  type DocumentRef,
+} from "./server.js";
 
 /** Minimum gap between two outgoing messages: steady, human-like pacing protects the number. */
 const SEND_GAP_MS = 1200;
+/** Print files are up to 25 MB; anything bigger is refused before it reaches WhatsApp. */
+const MAX_DOCUMENT_BYTES = 30 * 1024 * 1024;
+
+const MIME_BY_EXTENSION: Record<string, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  doc: "application/msword",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+};
+
+async function download(doc: DocumentRef): Promise<{ data: Buffer; mimetype: string }> {
+  const response = await fetch(doc.url, { signal: AbortSignal.timeout(60_000) });
+  if (!response.ok) throw new Error(`could not download ${doc.filename}: HTTP ${response.status}`);
+  const declared = Number(response.headers.get("content-length") ?? 0);
+  if (declared > MAX_DOCUMENT_BYTES) throw new Error(`${doc.filename} is larger than 30 MB`);
+  const data = Buffer.from(await response.arrayBuffer());
+  if (data.length > MAX_DOCUMENT_BYTES) throw new Error(`${doc.filename} is larger than 30 MB`);
+  const extension = doc.filename.split(".").pop()?.toLowerCase() ?? "";
+  return { data, mimetype: MIME_BY_EXTENSION[extension] ?? "application/octet-stream" };
+}
 
 interface BoomLike {
   output?: { statusCode?: number };
@@ -101,10 +130,10 @@ export class WhatsAppBot implements BotPort {
     };
   }
 
-  send(to: string, text: string): Promise<{ id: string }> {
+  send(to: string, text: string, document?: DocumentRef): Promise<{ id: string }> {
     // Serialize sends with a gap; each caller still gets its own result or error.
     const job = this.queue.then(async () => {
-      const result = await this.sendNow(to, text);
+      const result = await this.sendNow(to, text, document);
       await new Promise((resolve) => setTimeout(resolve, SEND_GAP_MS));
       return result;
     });
@@ -112,7 +141,7 @@ export class WhatsAppBot implements BotPort {
     return job;
   }
 
-  private async sendNow(to: string, text: string): Promise<{ id: string }> {
+  private async sendNow(to: string, text: string, document?: DocumentRef): Promise<{ id: string }> {
     const sock = this.sock;
     if (!sock || this.state !== "connected") throw new NotConnectedError(`WhatsApp is ${this.state}`);
     const own = sock.user?.id.split(":")[0].split("@")[0];
@@ -121,6 +150,11 @@ export class WhatsAppBot implements BotPort {
       const [found] = (await sock.onWhatsApp(to)) ?? [];
       if (!found?.exists) throw new NotOnWhatsAppError(`${to} has no WhatsApp`);
       jid = found.jid;
+    }
+    if (document) {
+      const { data, mimetype } = await download(document);
+      const sent = await sock.sendMessage(jid, { document: data, fileName: document.filename, mimetype, caption: text });
+      return { id: sent?.key.id ?? "" };
     }
     const sent = await sock.sendMessage(jid, { text });
     return { id: sent?.key.id ?? "" };

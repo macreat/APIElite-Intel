@@ -4,9 +4,10 @@ transfer confirmation, the WhatsApp bot link and the "Conócenos" content."""
 import csv
 import io
 from typing import Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +20,8 @@ from ..notify import service as notify_service
 from ..notify.channels import sms, whatsapp
 from ..orders.models import Order
 from ..payments.service import confirm_transfer
+from ..printing.models import PrintUpload
+from ..printing.storage import storage
 from ..site import service as site_service
 from . import insights
 from .schemas import StaffOrderOut
@@ -185,3 +188,23 @@ async def upload_media(
 @router.delete("/site/media/{slot}")
 async def delete_media(slot: str, session: AsyncSession = Depends(get_session), _=Depends(_admin)):
     return await site_service.delete_media(session, slot)
+
+
+@router.get("/print-files/{upload_id}")
+async def download_print_file(
+    upload_id: str, session: AsyncSession = Depends(get_session), _=Depends(_staff)
+):
+    """The customer's file, as uploaded, so the counter can send it to the printer."""
+    upload = await session.get(PrintUpload, upload_id)
+    if upload is None or upload.purged_at is not None:
+        raise ApiError(
+            "not_found", 404, "El archivo ya no está disponible (se borra a los 7 días)."
+        )
+    return Response(
+        content=storage.read(upload.storage_key),
+        media_type=upload.content_type or "application/octet-stream",
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(upload.filename)}",
+            "Cache-Control": "no-store",
+        },
+    )

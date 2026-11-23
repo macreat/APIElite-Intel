@@ -23,6 +23,7 @@ EVENT_NAMES = {
     "maps_directions",
     "product_category",
     "signup",
+    "review_click",
 }
 
 

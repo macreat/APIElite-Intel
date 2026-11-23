@@ -28,6 +28,9 @@ class OutboundMessage(Base):
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
     provider_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # A print upload sent as a document (WhatsApp only); the file is fetched at delivery time.
+    attachment_upload_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    attachment_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     next_attempt_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
     sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)

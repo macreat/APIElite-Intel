@@ -282,6 +282,11 @@ export interface StoreInfo {
   maps_query: string;
   /** Landmarks near the shop. */
   references?: string;
+  location?: { lat: number; lng: number };
+  /** The shop's place on Google Maps. */
+  maps_url?: string;
+  /** Where customers leave a Google review. */
+  review_url?: string;
   transfer: TransferDetails | null;
   about: StoreAbout;
 }

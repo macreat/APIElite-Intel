@@ -1008,23 +1008,40 @@
   transform: translateY(-3px);
 }
 
-.xp-map__card {
+.xp-map__card,
+.xp-map__card svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.xp-map__paper {
+.xp-map__card .map-paper {
   fill: #101a30;
 }
 
-.xp-map__roads rect {
+.xp-map__card .map-area {
+  fill: rgba(126, 234, 212, 0.05);
+  stroke: rgba(126, 234, 212, 0.18);
+  stroke-width: 1;
+}
+
+.xp-map__card .map-park {
+  fill: rgba(45, 212, 191, 0.22);
+  stroke: rgba(45, 212, 191, 0.5);
+  stroke-width: 1;
+}
+
+.xp-map__card .map-roads rect {
   fill: #0a0e1a;
   stroke: rgba(126, 234, 212, 0.55);
   stroke-width: 1.5;
 }
 
-.xp-map__arrows path {
+.xp-map__card .map-roads .map-avenue {
+  stroke: rgba(126, 234, 212, 0.8);
+}
+
+.xp-map__card .map-arrows path {
   fill: none;
   stroke: rgba(126, 234, 212, 0.6);
   stroke-width: 2;
@@ -1032,52 +1049,45 @@
   stroke-linejoin: round;
 }
 
-.xp-map__store {
-  fill: var(--mint-600);
-}
-
-.xp-map__store-label {
-  fill: var(--navy-900);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-
-.xp-map__labels text {
+.xp-map__card .map-street text {
   fill: var(--brand-node);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
-.xp-map__poi rect {
-  fill: var(--amber-400);
+.xp-map__card .map-store {
+  fill: var(--mint-600);
 }
 
-.xp-map__poi text {
-  fill: var(--slate-100);
-  font-size: 12px;
-  font-weight: 700;
-  paint-order: stroke;
-  stroke: #101a30;
-  stroke-width: 4px;
+.xp-map__card .map-store-word {
+  fill: var(--navy-900);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
 }
 
-.xp-map__refs {
-  font-size: 1rem !important;
-  color: var(--slate-300);
-  line-height: 1.5;
-}
-
-.xp-map__dot {
+.xp-map__card .map-dot {
   fill: #ffffff;
   stroke: var(--mint-600);
   stroke-width: 3;
 }
 
-.xp-map__tick {
-  stroke: #ffffff;
-  stroke-width: 2;
+.xp-map__card .map-poi-far {
+  display: none;
+}
+
+.xp-map__card .map-poi rect {
+  fill: var(--amber-400);
+}
+
+.xp-map__card .map-poi text {
+  fill: var(--slate-100);
+  font-size: 11px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #101a30;
+  stroke-width: 4px;
 }
 
 .xp-map__open {
@@ -1123,4 +1133,49 @@
   border-color: var(--primary);
   color: var(--on-primary);
   font-weight: 600;
+}
+
+/* ---------- Review page (QR on the business card) ---------- */
+
+.review {
+  max-width: 560px;
+}
+
+.review__stars {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  color: var(--amber-400);
+}
+
+.review__stars svg {
+  width: 34px;
+  height: 34px;
+  fill: currentColor;
+}
+
+.review h1 {
+  margin-top: var(--space-3);
+}
+
+.review__options {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.review__options legend {
+  margin-bottom: var(--space-2);
+}
+
+.review__cta {
+  min-height: 52px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.review__cta svg {
+  fill: currentColor;
 }

@@ -16,7 +16,8 @@ export type AnalyticsEventName =
   | "whatsapp_contact"
   | "maps_directions"
   | "product_category"
-  | "signup";
+  | "signup"
+  | "review_click";
 
 function newVisitId(): string {
   const bytes = new Uint8Array(16);

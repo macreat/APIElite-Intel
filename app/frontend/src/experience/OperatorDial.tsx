@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { listOperators } from "../api/topups";
 import type { Operator } from "../api/types";
 import { HexFrame } from "./HexFrame";
-import { hexPath, indexFromProgress, scrollPositionForIndex } from "./hexMath";
+import { hexPath, indexFromProgress } from "./hexMath";
 import { gsap, scrollToPosition, ScrollTrigger } from "./motion";
 import { SERVICES, ServiceCopy } from "./services";
 import { useServiceCta } from "./useServiceCta";
@@ -93,10 +93,11 @@ function HexMarker() {
 }
 
 /**
- * Recargas as a machine: a line-art phone and the operator list. Scroll pins the section
- * (about 50vh per operator) and picks the operator; clicking an item scrolls to its slice,
- * so scroll and click never fight. "Recargar con ..." charges the phone and opens the
- * Recargas flow on that operator.
+ * Recargas as a machine: a line-art phone and the operator list. Until the visitor chooses,
+ * scroll pins the section (about 50vh per operator) and browses the operators. The first
+ * click or arrow key is a choice: it stays put, the pin is released and the page scrolls on
+ * normally, so scrolling never changes what the visitor picked. "Recargar con ..." charges
+ * the phone and opens the Recargas flow on that operator.
  */
 export function OperatorDial({ reducedMotion }: { reducedMotion: boolean }) {
   const [operators, setOperators] = useState<Operator[] | null>(null);
@@ -104,7 +105,8 @@ export function OperatorDial({ reducedMotion }: { reducedMotion: boolean }) {
   const articleRef = useRef<HTMLElement>(null);
   const dialRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
-  const lockRef = useRef<number | null>(null);
+  const pinnedRef = useRef<HTMLElement | null>(null);
+  const chosenRef = useRef(false);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
@@ -125,6 +127,8 @@ export function OperatorDial({ reducedMotion }: { reducedMotion: boolean }) {
     if (!article || !dial || reducedMotion || count === 0) return undefined;
     const media = gsap.matchMedia();
     const pin = (target: HTMLElement) => {
+      if (chosenRef.current) return undefined;
+      pinnedRef.current = target;
       triggerRef.current = ScrollTrigger.create({
         trigger: target,
         start: () => `top ${headerHeight()}px`,
@@ -134,7 +138,7 @@ export function OperatorDial({ reducedMotion }: { reducedMotion: boolean }) {
         invalidateOnRefresh: true,
         refreshPriority: 5,
         onUpdate: (self) => {
-          if (lockRef.current !== null) return;
+          if (chosenRef.current) return;
           setActive(indexFromProgress(self.progress, count));
         },
       });
@@ -152,30 +156,22 @@ export function OperatorDial({ reducedMotion }: { reducedMotion: boolean }) {
     };
   }, [count, reducedMotion]);
 
-  const select = useCallback(
-    (index: number, focus = false) => {
-      setActive(index);
-      if (focus) itemRefs.current[index]?.focus();
-      const trigger = triggerRef.current;
-      if (!trigger) return;
-      // Ignore the scroll updates on the way to the slice; the lock opens when the scroll lands.
-      if (lockRef.current !== null) window.clearTimeout(lockRef.current);
-      const release = () => {
-        if (lockRef.current !== null) window.clearTimeout(lockRef.current);
-        lockRef.current = null;
-      };
-      lockRef.current = window.setTimeout(release, 1600);
-      scrollToPosition(scrollPositionForIndex(index, count, trigger.start, trigger.end), release);
-    },
-    [count],
-  );
-
-  useEffect(
-    () => () => {
-      if (lockRef.current !== null) window.clearTimeout(lockRef.current);
-    },
-    [],
-  );
+  /** A click or arrow key is a choice: keep it, and hand the scroll back to the page. */
+  const select = useCallback((index: number, focus = false) => {
+    setActive(index);
+    if (focus) itemRefs.current[index]?.focus();
+    if (chosenRef.current) return;
+    chosenRef.current = true;
+    const trigger = triggerRef.current;
+    const pinned = pinnedRef.current;
+    if (!trigger || !pinned) return;
+    trigger.kill(true);
+    triggerRef.current = null;
+    ScrollTrigger.refresh();
+    // Without the pin spacer the section moves up; keep it where the visitor was looking.
+    const top = pinned.getBoundingClientRect().top + window.scrollY - headerHeight();
+    scrollToPosition(top, () => undefined, true);
+  }, []);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (count === 0) return;

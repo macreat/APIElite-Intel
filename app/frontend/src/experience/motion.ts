@@ -13,9 +13,10 @@ let activeLenis: Lenis | null = null;
  * Scrolls the page to a vertical position. Goes through Lenis when the smooth scroll is
  * active so its inertia and ScrollTrigger stay in step; plain scrolling otherwise.
  */
-export function scrollToPosition(y: number, onComplete?: () => void): void {
+/** Scrolls through Lenis when it runs; `immediate` jumps without animating (keeps a view in place). */
+export function scrollToPosition(y: number, onComplete?: () => void, immediate = false): void {
   if (activeLenis) {
-    activeLenis.scrollTo(y, { duration: 0.9, onComplete });
+    activeLenis.scrollTo(y, immediate ? { immediate: true, force: true, onComplete } : { duration: 0.9, onComplete });
     return;
   }
   window.scrollTo({ top: y, behavior: "auto" });

@@ -2,9 +2,15 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { timingSafeEqual } from "node:crypto";
 
 /** What the HTTP layer needs from the WhatsApp session; the tests provide a fake. */
+/** A file to send as a WhatsApp document; the bot downloads it from `url`. */
+export interface DocumentRef {
+  url: string;
+  filename: string;
+}
+
 export interface BotPort {
   status(): Promise<BotStatus>;
-  send(to: string, text: string): Promise<{ id: string }>;
+  send(to: string, text: string, document?: DocumentRef): Promise<{ id: string }>;
   pairingCode(phone: string): Promise<string>;
   logout(): Promise<void>;
 }
@@ -56,7 +62,7 @@ function authorized(req: IncomingMessage, token: string): boolean {
  * Internal API, reachable only on the compose network (never published):
  *   GET  /health          liveness, no auth
  *   GET  /status          link state and the QR to scan
- *   POST /send            {to: digits with country code, text}
+ *   POST /send            {to: digits with country code, text, document?: {url, filename}}
  *   POST /pair            {phone} -> 8-character pairing code (alternative to the QR)
  *   POST /logout          unlink the device and start a fresh QR
  */
@@ -80,6 +86,15 @@ export function createBotServer(bot: BotPort, token: string): Server {
         const text = String(body.text ?? "").trim();
         if (!DIGITS.test(to) || !text || text.length > 4096) {
           return json(res, 422, { error: "to must be 10-15 digits and text 1-4096 characters" });
+        }
+        const doc = body.document as Record<string, unknown> | undefined;
+        if (doc !== undefined) {
+          const url = String(doc?.url ?? "");
+          const filename = String(doc?.filename ?? "").slice(0, 200);
+          if (!/^https?:\/\//.test(url) || !filename) {
+            return json(res, 422, { error: "document needs an http(s) url and a filename" });
+          }
+          return json(res, 200, await bot.send(to, text, { url, filename }));
         }
         return json(res, 200, await bot.send(to, text));
       }

@@ -15,6 +15,12 @@ TIMEOUT = httpx.Timeout(15.0, connect=5.0)
 
 
 @dataclass
+class Attachment:
+    url: str
+    filename: str
+
+
+@dataclass
 class DeliveryResult:
     ok: bool
     provider_id: str | None = None
@@ -30,7 +36,9 @@ class Channel(ABC):
     def configured(self) -> bool: ...
 
     @abstractmethod
-    async def send(self, recipient: str, body: str) -> DeliveryResult: ...
+    async def send(
+        self, recipient: str, body: str, attachment: Attachment | None = None
+    ) -> DeliveryResult: ...
 
 
 class WhatsAppBotChannel(Channel):
@@ -42,13 +50,18 @@ class WhatsAppBotChannel(Channel):
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {settings.whatsapp_bot_token}"}
 
-    async def send(self, recipient: str, body: str) -> DeliveryResult:
+    async def send(
+        self, recipient: str, body: str, attachment: Attachment | None = None
+    ) -> DeliveryResult:
+        payload: dict = {"to": recipient, "text": body}
+        if attachment is not None:
+            payload["document"] = {"url": attachment.url, "filename": attachment.filename}
         try:
-            async with httpx.AsyncClient(timeout=TIMEOUT) as client:
+            # Documents take longer: the bot downloads the file before sending it.
+            timeout = httpx.Timeout(90.0, connect=5.0) if attachment else TIMEOUT
+            async with httpx.AsyncClient(timeout=timeout) as client:
                 response = await client.post(
-                    f"{settings.whatsapp_bot_url}/send",
-                    json={"to": recipient, "text": body},
-                    headers=self._headers(),
+                    f"{settings.whatsapp_bot_url}/send", json=payload, headers=self._headers()
                 )
         except httpx.HTTPError as exc:
             return DeliveryResult(ok=False, error=f"bot unreachable: {exc.__class__.__name__}")
@@ -95,7 +108,9 @@ class TwilioSmsChannel(Channel):
             and bool(settings.twilio_from)
         )
 
-    async def send(self, recipient: str, body: str) -> DeliveryResult:
+    async def send(
+        self, recipient: str, body: str, attachment: Attachment | None = None
+    ) -> DeliveryResult:
         url = (
             "https://api.twilio.com/2010-04-01/Accounts/"
             f"{settings.twilio_account_sid}/Messages.json"

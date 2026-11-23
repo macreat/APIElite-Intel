@@ -28,7 +28,7 @@ def bot(monkeypatch):
     monkeypatch.setattr(settings, "whatsapp_bot_token", "t")
     monkeypatch.setattr(settings, "store_notify_whatsapp", "573012667435")
 
-    async def fake_send(recipient, body):
+    async def fake_send(recipient, body, attachment=None):
         sent.append((recipient, body))
         return DeliveryResult(ok=True, provider_id=f"m{len(sent)}")
 
@@ -153,7 +153,7 @@ async def _first_order_id(session):
 def test_failed_delivery_retries_then_gives_up(client, monkeypatch, bot):
     calls = {"n": 0}
 
-    async def flaky(recipient, body):
+    async def flaky(recipient, body, attachment=None):
         calls["n"] += 1
         return DeliveryResult(ok=False, error="bot offline")
 

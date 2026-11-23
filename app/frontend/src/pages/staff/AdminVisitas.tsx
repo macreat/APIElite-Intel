@@ -19,6 +19,7 @@ const PAGE_LABELS: Record<string, string> = {
   "/pago/:token": "Pago en línea",
   "/cookies": "Cookies",
   "/privacidad": "Tratamiento de datos",
+  "/resena": "Reseña (QR de la tarjeta)",
 };
 
 const SERVICE_LABELS: Record<string, string> = {
@@ -36,6 +37,7 @@ const EVENT_LABELS: Record<string, string> = {
   maps_directions: "Cómo llegar",
   product_category: "Categoría de producto",
   signup: "Cuenta creada",
+  review_click: "Reseña en Google (mensaje)",
 };
 
 function duration(seconds: number): string {

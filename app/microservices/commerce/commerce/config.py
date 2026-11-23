@@ -38,10 +38,17 @@ class Settings(BaseSettings):
     store_address: str = "Cra 32 # 10-48, Pasto, Nariño"
     store_hours: str = "Lunes a sábado, 8:00 a. m. a 6:00 p. m."
     store_maps_query: str = "Cra 32 # 10-48, Pasto, Nariño, Colombia"
+    # Exact spot from Google Maps, for directions and the local-business data.
+    store_lat: float = 1.2144921
+    store_lng: float = -77.2873431
+    store_maps_url: str = "https://www.google.com/maps/place/Cra.+32+%23+10-48,+Pasto,+Nari%C3%B1o/@1.2144921,-77.2873431,18z"
+    # Where the review QR sends people. Until the Google Business profile is verified it is the
+    # place on Google Maps; then set it to the profile's "Pedir reseñas" link (g.page/r/.../review).
+    store_review_url: str = "https://www.google.com/maps/place/Cra.+32+%23+10-48,+Pasto,+Nari%C3%B1o/@1.2144921,-77.2873431,18z"
     # Landmarks people in Pasto use to find the shop.
     store_references: str = (
         "En diagonal a la Panadería Los Pinos, cerca de la Escuela Normal Superior "
-        "y del Parque Santiago."
+        "y del Parque San Felipe."
     )
 
     # Bank transfer ("pasarela" of the MVP): the operator confirms each transfer in the console.
@@ -56,6 +63,8 @@ class Settings(BaseSettings):
 
     # WhatsApp bot (app/whatsapp-bot) on the compose network; empty disables the channel.
     whatsapp_bot_url: str = ""
+    # How the bot reaches this API to download print files (compose network).
+    commerce_internal_url: str = "http://commerce:9302"
     whatsapp_bot_token: str = ""
 
     # SMS: "none" or "twilio".
