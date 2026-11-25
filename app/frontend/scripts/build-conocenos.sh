@@ -7,8 +7,6 @@
 #   tienda.webp / -sm      the shop with the staff, ceiling cropped, for the home page
 #   personal.webp          the staff portrait, square, for the small avatar on the home page
 #   personal-retrato.webp  the staff portrait, 4:5 with the plants of the window, for /conocenos
-#   ../experience/counter.webp / -sm  the counter (PC with Elite Intel, printer, staff) for the
-#                          full-screen reveal of the home page
 # Needs ffmpeg with libvidstab, libx264, libvpx-vp9 and libwebp.
 set -euo pipefail
 
@@ -64,11 +62,7 @@ ffmpeg -v error -y -i "$SRC/personal.jpeg" -filter_complex "drawbox=x=88:y=1069:
 ffmpeg -v error -y -i "$CLEAN" -vf "crop=760:760:450:560,scale=480:480" -c:v libwebp -quality 82 "$OUT/personal.webp"
 ffmpeg -v error -y -i "$CLEAN" -vf "crop=860:1075:340:130,eq=contrast=1.05:saturation=1.06,scale=640:-2:flags=lanczos,unsharp=3:3:0.3"   -c:v libwebp -quality 86 "$OUT/personal-retrato.webp"
 
-# 7. The home reveal: the counter PC showing Elite Intel, the printer and who attends, 16:9,
-#    face above the caption band, with a light cool grade and vignette like the rest of the home.
-XP="$ROOT/app/frontend/public/experience"
-GRADE="eq=contrast=1.07:saturation=1.06:gamma=0.98,colorbalance=bs=0.06:bm=0.02:rh=0.02,vignette=PI/5"
-ffmpeg -v error -y -i "$CLEAN" -vf "crop=1200:675:0:560,$GRADE,scale=1600:-2:flags=lanczos,unsharp=5:5:0.5"   -c:v libwebp -quality 84 "$XP/counter.webp"
-ffmpeg -v error -y -i "$CLEAN" -vf "crop=1200:675:0:560,$GRADE,scale=960:-2:flags=lanczos,unsharp=3:3:0.3"   -c:v libwebp -quality 82 "$XP/counter-sm.webp"
+# The home reveal image (public/experience/counter.webp) is the shop's digital twin, drawn in a
+# browser: see scripts/digital-twin/README.md.
 
 ls -la "$OUT"

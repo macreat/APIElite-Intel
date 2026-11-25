@@ -32,15 +32,15 @@ export function SiteHeader() {
         <div className="site-header__tools pill-nav">
           <button type="button" onClick={startTour} aria-label="Descubre cómo funciona" title="Descubre cómo funciona">
             <CircleHelp aria-hidden="true" />
-            <span className="hide-phone">Cómo funciona</span>
+            <span className="hide-phone tool-label">Cómo funciona</span>
           </button>
-          <NavLink to="/cuenta" aria-label="Mi cuenta">
+          <NavLink to="/cuenta" aria-label="Mi cuenta" title="Mi cuenta">
             <UserRound aria-hidden="true" />
-            <span className="hide-phone">Mi cuenta</span>
+            <span className="hide-phone tool-label">Mi cuenta</span>
           </NavLink>
-          <Link to="/carrito" className="hide-phone" data-cart-target aria-label={`Carrito, ${count} productos`}>
+          <Link to="/carrito" className="hide-phone" data-cart-target aria-label={`Carrito, ${count} productos`} title="Carrito">
             <ShoppingCart aria-hidden="true" />
-            Carrito
+            <span className="tool-label">Carrito</span>
             {count > 0 && <span className="cart-count">{count}</span>}
           </Link>
         </div>

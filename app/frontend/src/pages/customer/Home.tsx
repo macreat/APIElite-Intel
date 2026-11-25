@@ -249,9 +249,9 @@ export function Home() {
           <img
             className="xp-reveal__img"
             src="/experience/counter.webp"
-            srcSet="/experience/counter-sm.webp 960w, /experience/counter.webp 1600w"
+            srcSet="/experience/counter-sm.webp 960w, /experience/counter.webp 1920w"
             sizes="100vw"
-            alt="Nidia en el mostrador de Élité Intel, junto al computador con Elite Intel abierto y la impresora"
+            alt="Gemelo digital de la tienda Élité Intel: la vitrina de papelería, el mostrador con el computador y la impresora, y la pared de accesorios, trazados con las líneas de la marca"
             loading="lazy"
           />
           <svg className="xp-reveal__outline" viewBox="-1 -1 2 2" aria-hidden="true">

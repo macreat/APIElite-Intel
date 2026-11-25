@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0a0e1a; }
+  .stage { position: relative; width: 1920px; height: 1080px; }
+  .photo {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: brightness(0.86) contrast(1.08) saturate(0.88);
+  }
+  /* Navy grade: shadows pulled to the brand navy, highlights kept clean. */
+  .grade {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10, 22, 48, 0.30), rgba(10, 14, 26, 0.14) 45%, rgba(10, 14, 26, 0.55));
+    mix-blend-mode: multiply;
+  }
+  .tint { position: absolute; inset: 0; background: rgba(0, 212, 170, 0.05); mix-blend-mode: screen; }
+  .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 75% 70% at 52% 48%, transparent 55%, rgba(6, 9, 18, 0.72) 100%);
+  }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .edge { fill: none; stroke: #00D4AA; stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; filter: url(#glow); }
+  .soft { fill: none; stroke: #5EEAD4; stroke-width: 0.7; opacity: 0.45; }
+  .grid { fill: none; stroke: #00D4AA; stroke-width: 0.5; opacity: 0.22; }
+  .node { fill: #7EEAD4; filter: url(#glow); }
+  .tag rect { fill: rgba(10, 14, 26, 0.78); stroke: rgba(0, 212, 170, 0.55); stroke-width: 0.6; }
+  .tag text { font: 600 9.5px "Segoe UI", Inter, Arial, sans-serif; letter-spacing: 1.4px; fill: #E2E8F0; }
+  .tag .k { fill: #00D4AA; }
+  .lead { fill: none; stroke: #00D4AA; stroke-width: 0.8; opacity: 0.85; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <img class="photo" src="base-1920.jpg" alt="">
+  <div class="grade"></div>
+  <div class="tint"></div>
+  <div class="vignette"></div>
+
+  <!-- Coordinates in the 1200x675 crop of TiendaConPersonal.jpeg (y from 520). -->
+  <svg viewBox="0 0 1200 675" preserveAspectRatio="none">
+    <defs>
+      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="1.6" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <clipPath id="floor"><polygon points="490,470 905,470 1010,675 470,675"/></clipPath>
+    </defs>
+
+    <!-- Floor: perspective grid toward the back of the shop -->
+    <g class="grid" clip-path="url(#floor)">
+      <path d="M600 360 L60 675 M600 360 L200 675 M600 360 L340 675 M600 360 L480 675 M600 360 L620 675 M600 360 L760 675 M600 360 L900 675 M600 360 L1040 675"/>
+      <path d="M150 492 H1010 M150 522 H1010 M150 560 H1010 M150 608 H1010 M150 668 H1010"/>
+    </g>
+
+    <!-- Door frame -->
+    <path class="soft" d="M98 118 L398 122 L398 470 M98 118 L98 470"/>
+
+    <!-- Window with the plant shelves -->
+    <path class="edge" d="M548 120 L760 122 L760 294 L548 292 Z"/>
+    <path class="soft" d="M550 190 L758 191 M550 243 L758 244"/>
+
+    <!-- Vitrina (glass display case) -->
+    <path class="edge" d="M300 330 L482 334 M300 330 L318 675 M482 334 L466 675"/>
+    <path class="edge" d="M296 330 L414 214 L420 330"/>
+    <path class="soft" d="M306 440 L474 443 M313 520 L468 523"/>
+
+    <!-- Desk, computer and printer -->
+    <path class="edge" d="M505 368 L772 368 L842 470 L842 612 M505 368 L505 525 M772 368 L772 470 L842 470"/>
+    <path class="edge" d="M585 313 L670 313 L670 362 L585 362 Z"/>
+    <path class="edge" d="M690 352 L770 352 L770 388 L690 388 Z"/>
+
+    <!-- Accessories and gifts wall -->
+    <path class="edge" d="M935 160 L1200 248 M902 560 L1200 675 M935 160 L902 560"/>
+
+    <!-- Vertices, like scan anchor points -->
+    <g class="node">
+      <circle cx="296" cy="330" r="2.4"/><circle cx="482" cy="334" r="2.4"/><circle cx="414" cy="214" r="2.4"/>
+      <circle cx="505" cy="368" r="2.4"/><circle cx="772" cy="368" r="2.4"/><circle cx="842" cy="470" r="2.4"/>
+      <circle cx="585" cy="313" r="2.2"/><circle cx="670" cy="313" r="2.2"/>
+      <circle cx="548" cy="120" r="2.2"/><circle cx="760" cy="122" r="2.2"/>
+      <circle cx="935" cy="160" r="2.4"/><circle cx="902" cy="560" r="2.4"/>
+    </g>
+
+    <!-- ELITE mark: three outlined hexagons, projected on the back wall -->
+    <g transform="translate(652 58) scale(1.25)" stroke-linejoin="round" fill="none" filter="url(#glow)">
+      <path d="M-12 -2 L-0.5 4.6 L-0.5 17.8 L-12 24.4 L-23.5 17.8 L-23.5 4.6 Z" stroke="#2b6cb0" stroke-width="1.5"/>
+      <path d="M12 -2 L23.5 4.6 L23.5 17.8 L12 24.4 L0.5 17.8 L0.5 4.6 Z" stroke="#2b6cb0" stroke-width="1.5"/>
+      <path d="M0 -20 L11.5 -13.4 L11.5 -0.2 L0 6.4 L-11.5 -0.2 L-11.5 -13.4 Z" stroke="#00D4AA" stroke-width="1.6"/>
+      <circle cx="0" cy="6.4" r="2.2" fill="#7EEAD4" stroke="none"/>
+    </g>
+
+    <!-- Labels -->
+    <g class="tag">
+      <path class="lead" d="M585 330 L560 312 L534 312"/>
+      <rect x="422" y="303" width="112" height="18" rx="3"/>
+      <text x="430" y="315.5"><tspan class="k">●</tspan> PC · ELITE INTEL</text>
+    </g>
+    <g class="tag">
+      <path class="lead" d="M770 370 L860 370 L860 338"/>
+      <rect x="826" y="320" width="82" height="18" rx="3"/>
+      <text x="834" y="332.5"><tspan class="k">●</tspan> IMPRESIÓN</text>
+    </g>
+    <g class="tag">
+      <path class="lead" d="M300 400 L238 400"/>
+      <rect x="128" y="391" width="110" height="18" rx="3"/>
+      <text x="136" y="403.5"><tspan class="k">●</tspan> VITRINA · PAPELERÍA</text>
+    </g>
+    <g class="tag">
+      <path class="lead" d="M930 200 L1010 120"/>
+      <rect x="1010" y="111" width="142" height="18" rx="3"/>
+      <text x="1018" y="123.5"><tspan class="k">●</tspan> ACCESORIOS Y REGALOS</text>
+    </g>
+    <g class="tag">
+      <path class="lead" d="M532 228 L478 168"/>
+      <rect x="402" y="151" width="76" height="18" rx="3"/>
+      <text x="410" y="163.5"><tspan class="k">●</tspan> RECARGAS</text>
+    </g>
+  </svg>
+</div>
+</body>
+</html>

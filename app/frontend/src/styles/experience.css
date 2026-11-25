@@ -383,8 +383,8 @@ html.has-smooth-scroll {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Tall screens cut the sides: keep the Elite Intel screen and Nidia's face in view. */
-  object-position: 62% 40%;
+  /* Tall screens cut the sides: keep the counter with the computer in view. */
+  object-position: 52% 45%;
   /* Pointy-top hexagon of radius --r around the center: the logo's geometry. */
   clip-path: polygon(
     50% calc(50% - var(--r)),
