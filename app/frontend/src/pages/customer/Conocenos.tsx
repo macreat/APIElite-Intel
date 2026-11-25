@@ -10,7 +10,8 @@ const VIDEO_MP4 = "/conocenos/recorrido.mp4";
 const VIDEO_WEBM = "/conocenos/recorrido.webm";
 const POSTER = "/conocenos/recorrido-inicio.jpg";
 const FINAL_FRAME = "/conocenos/recorrido-final.jpg";
-const PORTRAIT = "/conocenos/personal.webp";
+/** 4:5, with the plants of the counter window at the top right. */
+const PORTRAIT = "/conocenos/personal-retrato.webp";
 
 /** Where the visit is at each point of the scroll (0..1), in the order the video shows it. */
 const CHAPTERS = [
@@ -187,8 +188,10 @@ export function Conocenos() {
   }, [progress > 0.97]);
 
   const about = info?.about;
-  const name = about?.employee_name ?? "Nuestra asesora";
+  const name = about?.employee_name ?? "Nidia Gómez";
+  const firstName = name.split(" ")[0];
   const role = about?.employee_role ?? "Te atiende en el mostrador";
+  const greeting = about?.employee_message ?? about?.intro;
   const portrait = about?.photo_url ?? PORTRAIT;
   const chapter = chapterAt(progress);
   const ready = loaded >= 1 && src !== null;
@@ -208,28 +211,27 @@ export function Conocenos() {
         <img
           className="tour-meet__photo"
           src={portrait}
-          alt={`Foto de ${name}`}
+          alt={`Foto de ${name} en el mostrador, con las plantas de la ventana`}
+          width={640}
+          height={800}
         />
         <p className="xp-eyebrow">Conoce a quien te atiende</p>
         <h2 id="meet-title">{name}</h2>
         <p className="tour-meet__role">{role}</p>
-        <p className="muted">
-          {about?.intro ??
-            "Te recibe en el mostrador de Élité Intel: imprime tus documentos, hace tus recargas y te ayuda con lo que necesites."}
-        </p>
+        {greeting && <blockquote className="tour-meet__quote">{greeting}</blockquote>}
         <div className="tour-meet__actions">
           {info?.whatsapp && (
             <a
               className="btn btn-whatsapp"
               href={whatsappLink(
                 info.whatsapp,
-                "Hola, vi el recorrido virtual de Élité Intel.",
+                `Hola ${firstName}, vi el recorrido virtual de Élité Intel.`,
               )}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackEvent("whatsapp_contact", "conocenos")}
             >
-              <MessageCircle aria-hidden="true" /> Escríbele
+              <MessageCircle aria-hidden="true" /> Escríbele a {firstName}
             </a>
           )}
           <a

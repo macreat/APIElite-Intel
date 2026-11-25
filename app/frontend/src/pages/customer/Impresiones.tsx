@@ -9,6 +9,7 @@ import {
   listPrintRates,
   quotePrintJob,
   requestUploadTicket,
+  UPLOAD_MESSAGES,
   uploadFileBytes,
 } from "../../api/printJobs";
 import type {
@@ -52,6 +53,21 @@ interface FileEntry {
   duplex: boolean;
   printType: PrintType;
   paper: PrintPaper;
+}
+
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const ACCEPTED = /\.(pdf|docx|jpe?g|png)$/i;
+
+/** What is wrong with a file before sending it, in the customer's words; null when it is fine. */
+function checkFile(file: File): string | null {
+  if (file.size === 0) return "El archivo está vacío. Vuelve a guardarlo y elígelo de nuevo.";
+  if (file.size > MAX_FILE_BYTES) return UPLOAD_MESSAGES.tooLarge;
+  if (/\.doc$/i.test(file.name)) return "Ese es un Word antiguo (.doc). Guárdalo como PDF o .docx, o envíalo por WhatsApp.";
+  if (/\.(heic|heif)$/i.test(file.name)) return "Esa foto está en formato HEIC. Compártela como JPG o envíala por WhatsApp.";
+  if (!ACCEPTED.test(file.name) && !/^(image\/(jpeg|png)|application\/pdf)$/.test(file.type)) {
+    return "Recibimos PDF, Word (.docx), JPG o PNG. Guarda tu archivo en uno de esos formatos o envíalo por WhatsApp.";
+  }
+  return null;
 }
 
 interface TypeInfo {
@@ -237,24 +253,34 @@ export function Impresiones() {
         printType,
         paper: printType === "laser" ? defaultPaper : "bond",
       };
-      setFiles((current) => [...current, entry]);
-      try {
-        const ticket = await requestUploadTicket(file);
-        const uploaded = await uploadFileBytes(ticket.upload_url, file);
-        setFiles((current) =>
-          current.map((item) =>
-            item.localId === localId
-              ? { ...item, uploadId: uploaded.upload_id, totalPages: uploaded.pages, estimated: uploaded.pages === null, uploading: false }
-              : item,
-          ),
-        );
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "No pudimos subir el archivo.";
-        setFiles((current) =>
-          current.map((item) => (item.localId === localId ? { ...item, uploading: false, uploadError: message } : item)),
-        );
-      }
+      const problem = checkFile(file);
+      setFiles((current) => [...current, problem ? { ...entry, uploading: false, uploadError: problem } : entry]);
+      if (!problem) await upload(localId, file);
     }
+  }
+
+  async function upload(localId: string, file: File) {
+    try {
+      const ticket = await requestUploadTicket(file);
+      const uploaded = await uploadFileBytes(ticket.upload_url, file);
+      setFiles((current) =>
+        current.map((item) =>
+          item.localId === localId
+            ? { ...item, uploadId: uploaded.upload_id, totalPages: uploaded.pages, estimated: uploaded.pages === null, uploading: false }
+            : item,
+        ),
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message : UPLOAD_MESSAGES.failed;
+      setFiles((current) =>
+        current.map((item) => (item.localId === localId ? { ...item, uploading: false, uploadError: message } : item)),
+      );
+    }
+  }
+
+  function retryFile(entry: FileEntry) {
+    updateFile(entry.localId, { uploading: true, uploadError: null });
+    void upload(entry.localId, entry.file);
   }
 
   function updateFile(localId: string, patch: Partial<FileEntry>) {
@@ -510,7 +536,16 @@ export function Impresiones() {
                 </button>
               </div>
               {entry.uploading && <p className="muted">Subiendo...</p>}
-              {entry.uploadError && <ErrorNote message={entry.uploadError} />}
+              {entry.uploadError && (
+                <div className="file-row__error">
+                  <ErrorNote message={entry.uploadError} />
+                  {checkFile(entry.file) === null && (
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => retryFile(entry)}>
+                      Reintentar
+                    </button>
+                  )}
+                </div>
+              )}
               {!entry.uploading && !entry.uploadError && (
                 <>
                   <p className="muted">
@@ -616,7 +651,7 @@ export function Impresiones() {
                 <Money amountCop={quote.total} />
               </p>
               {quote.estimated && (
-                <p className="muted">Estimado: el precio de los archivos Word se confirma al validarlos en la tienda.</p>
+                <p className="muted">Estimado: el precio de los archivos sin conteo de páginas (Word, o un PDF que no pudimos abrir) se confirma al validarlos en la tienda.</p>
               )}
             </>
           )}

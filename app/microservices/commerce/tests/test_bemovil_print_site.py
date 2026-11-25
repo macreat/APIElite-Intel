@@ -123,6 +123,8 @@ def test_whatsapp_intent_returns_a_traceable_message(client, monkeypatch):
     staff = login(client, "operator")
     notes = client.get("/api/v1/admin/notifications", headers=staff).json()["items"]
     assert notes[0]["kind"] == "whatsapp_print" and res["reference"] in notes[0]["title"]
+    # Said out loud too: the file lands in the store's chat, easy to miss at the counter.
+    assert "WhatsApp" in notes[0]["speak"]
 
 
 # ---------------------------------------------------------------- analytics and metrics
@@ -179,16 +181,24 @@ def test_store_info_has_location_hours_and_about(client):
     assert info["hours"].startswith("Lunes a viernes, 8:00 a. m. a 6:00 p. m.")
     assert "Sábados y festivos, 8:00 a. m. a 3:00 p. m." in info["hours"]
     assert info["about"]["photo_url"] is None
+    # Who attends, by name, with a message of her own for the customer.
+    assert info["about"]["employee_name"] == "Nidia Gómez"
+    assert info["about"]["employee_message"].startswith("¡Hola! Soy Nidia")
 
 
 def test_admin_uploads_the_team_photo(client):
     admin = login(client)
     res = client.put(
         "/api/v1/admin/site/about",
-        json={"employee_name": "Laura", "employee_role": "Te atiende"},
+        json={
+            "employee_name": "Laura",
+            "employee_role": "Te atiende",
+            "employee_message": "Pregúntame lo que necesites.",
+        },
         headers=admin,
     )
     assert res.json()["employee_name"] == "Laura"
+    assert res.json()["employee_message"] == "Pregúntame lo que necesites."
     up = client.put("/api/v1/admin/site/media/photo", content=PNG, headers=admin)
     assert up.status_code == 200, up.text
     url = client.get("/api/v1/store/info").json()["about"]["photo_url"]

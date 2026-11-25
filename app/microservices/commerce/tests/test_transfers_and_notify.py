@@ -97,6 +97,23 @@ def test_transfer_waits_for_staff_confirmation(client, transfer, bot):
     assert any("recibimos tu pago" in body for _, body in bot)
 
 
+def test_a_new_transfer_order_alerts_the_store_right_away(client, transfer, bot):
+    """Top-ups default to transfer: before, the store only got a silent console entry until
+    the customer reported the payment, so new top-ups seemed to never arrive."""
+    created = create_topup(client, "k-t5", pay="transfer", phone="3245710972").json()
+    staff = login(client, "operator")
+    note = client.get("/api/v1/admin/notifications", headers=staff).json()["items"][0]
+    assert note["kind"] == "awaiting_transfer"
+    assert created["tracking_code"] in note["title"] and "Nuevo pedido" in note["title"]
+    # It names what was ordered: the topup details exist by the time the alert is built.
+    assert "Claro" in note["body"] and "3245710972" in note["body"]
+    assert note["speak"] and "Nuevo pedido" in note["speak"]
+
+    flush()
+    store_alerts = [body for r, body in bot if r == "573012667435"]
+    assert any(created["tracking_code"] in body for body in store_alerts)
+
+
 def test_confirming_twice_is_rejected(client, transfer):
     created = create_topup(client, "k-t2", pay="transfer").json()
     staff = login(client, "operator")

@@ -3,8 +3,23 @@ import { Check, Copy, Landmark, QrCode } from "lucide-react";
 import { reportTransfer } from "../../api/orders";
 import type { TransferDetails } from "../../api/types";
 import { ApiError } from "../../api/client";
+import { usePaymentMethods } from "../../hooks/useOnlinePayments";
+import { formatCOP } from "../../lib/money";
 import { Money } from "./Money";
 import { ErrorNote } from "./Feedback";
+
+/**
+ * Paying half does not halve the order: a $50.000 top-up is still a $50.000 top-up. The customer
+ * agrees to pay that share of the total now and the rest on delivery.
+ */
+export function DepositNote({ totalCop, dueCop, percent }: { totalCop: number; dueCop: number; percent: number }) {
+  return (
+    <p className="callout deposit-note" role="note">
+      Aceptas pagar el {percent} % del valor total: transfieres {formatCOP(dueCop)} ahora y pagas{" "}
+      {formatCOP(totalCop - dueCop)} al recibir. Tu pedido sigue siendo por {formatCOP(totalCop)} completos.
+    </p>
+  );
+}
 
 interface TransferInstructionsProps {
   trackingCode: string;
@@ -38,6 +53,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 export function TransferInstructions({ trackingCode, amountCop, amountDueCop, transfer, reportedAt, onReported }: TransferInstructionsProps) {
   const due = amountDueCop ?? amountCop;
   const isDeposit = due < amountCop;
+  const percent = usePaymentMethods().deposit_percent ?? 50;
   const [reported, setReported] = useState<string | null>(reportedAt ?? null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,8 +100,16 @@ export function TransferInstructions({ trackingCode, amountCop, amountDueCop, tr
             <dd>{transfer.holder}</dd>
           </div>
         )}
+        {isDeposit && (
+          <div>
+            <dt>Valor total del pedido</dt>
+            <dd>
+              <Money amountCop={amountCop} />
+            </dd>
+          </div>
+        )}
         <div>
-          <dt>{isDeposit ? "Anticipo a transferir" : "Valor"}</dt>
+          <dt>{isDeposit ? `Anticipo a transferir (${percent} %)` : "Valor"}</dt>
           <dd>
             <strong className="transfer__value">
               <Money amountCop={due} />
@@ -108,6 +132,7 @@ export function TransferInstructions({ trackingCode, amountCop, amountDueCop, tr
           </dd>
         </div>
       </dl>
+      {isDeposit && <DepositNote totalCop={amountCop} dueCop={due} percent={percent} />}
       {transfer.qr_url ? (
         <figure className="transfer__qr-image">
           <img src={transfer.qr_url} alt={`Código QR para pagar a ${transfer.bank ?? "la cuenta"} ${transfer.account}`} />

@@ -34,6 +34,8 @@ os.environ.update(
         "SEED_TOPUPS_FILE": str(REPO_ROOT / "data" / "seed_topups.json"),
         "SEED_PRINT_RATES_FILE": str(REPO_ROOT / "data" / "seed_print_rates.json"),
         "SEED_BEMOVIL_FILE": str(REPO_ROOT / "data" / "seed_bemovil.json"),
+        # Off by default: tests that need the QR set it themselves.
+        "SEED_PAYMENT_QR_FILE": "",
         "MEDIA_DIR": str(_TMP / "media"),
         "ELITE_CONNECTOR_URL": "",
         "ENABLE_BACKGROUND_SWEEPS": "false",

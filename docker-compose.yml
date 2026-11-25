@@ -38,6 +38,7 @@ services:
       SEED_TOPUPS_FILE: /seed/seed_topups.json
       SEED_PRINT_RATES_FILE: /seed/seed_print_rates.json
       SEED_BEMOVIL_FILE: /seed/seed_bemovil.json
+      SEED_PAYMENT_QR_FILE: /seed/seed_payment_qr.jpg
       MEDIA_DIR: /data/uploads/media
       OTP_DEV_ECHO: "true"
       STORE_WHATSAPP: ${STORE_WHATSAPP:-}

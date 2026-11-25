@@ -207,7 +207,7 @@ const SHOP_SPOTS: { x: number; y: number; label: string; left?: boolean; minor?:
 
 export function Conocenos({ info }: { info: StoreInfo | null }) {
   const about = info?.about;
-  const name = about?.employee_name ?? "Nuestro equipo";
+  const name = about?.employee_name ?? "Nidia Gómez";
   return (
     <section className="xp-about container container--site" id="conocenos" aria-labelledby="about-title">
       <Link className="xp-about__media" to="/conocenos" aria-label="Haz el recorrido virtual por la tienda">
@@ -237,7 +237,7 @@ export function Conocenos({ info }: { info: StoreInfo | null }) {
         <h2 id="about-title">Una papelería de barrio, con servicio de verdad.</h2>
         <p className="muted">{about?.intro}</p>
         <Link className="xp-about__person" to="/conocenos">
-          <img src={about?.photo_url ?? "/conocenos/personal.webp"} alt={`Foto de ${about?.employee_name ?? "quien te atiende"}`} width={72} height={72} />
+          <img src={about?.photo_url ?? "/conocenos/personal.webp"} alt={`Foto de ${name}`} width={72} height={72} />
           <div>
             <strong>{name}</strong>
             <span className="muted">{about?.employee_role ?? "Te atiende en el mostrador"}</span>

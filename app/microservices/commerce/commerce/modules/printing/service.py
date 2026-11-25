@@ -35,7 +35,12 @@ async def create_upload_slot(
     session: AsyncSession, *, filename: str, content_type: str, size_bytes: int
 ) -> tuple[str, str, datetime]:
     if size_bytes > MAX_UPLOAD_BYTES:
-        raise ApiError("file_too_large", 413, "File exceeds the 25 MB limit.", "size_bytes")
+        raise ApiError(
+            "file_too_large",
+            413,
+            "El archivo pesa más de 25 MB. Comprímelo o envíalo por WhatsApp.",
+            "size_bytes",
+        )
 
     upload_id = str(ULID())
     upload = PrintUpload(
@@ -57,23 +62,36 @@ async def receive_upload(
     session: AsyncSession, upload_id: str, exp: int, sig: str, data: bytes
 ) -> PrintUpload:
     if not verify_signed_path(_upload_path(upload_id), exp, sig):
-        raise ApiError("unauthorized", 401, "Invalid or expired upload URL.")
+        raise ApiError(
+            "unauthorized",
+            401,
+            "El enlace para subir el archivo venció. Vuelve a elegir el archivo.",
+        )
 
     upload = await session.get(PrintUpload, upload_id)
     if upload is None:
-        raise ApiError("not_found", 404, "Upload not found.")
+        raise ApiError("not_found", 404, "No encontramos esa subida. Vuelve a elegir el archivo.")
 
     if len(data) > MAX_UPLOAD_BYTES:
-        raise ApiError("file_too_large", 413, "File exceeds the 25 MB limit.", "size_bytes")
+        raise ApiError(
+            "file_too_large",
+            413,
+            "El archivo pesa más de 25 MB. Comprímelo o envíalo por WhatsApp.",
+            "size_bytes",
+        )
 
     kind = detect_kind(data)
     if kind is None:
         raise ApiError(
-            "unsupported_media_type", 415, "File content does not match an accepted type."
+            "unsupported_media_type",
+            415,
+            "Ese archivo no es un PDF, Word (.docx), JPG o PNG válido. "
+            "Guárdalo como PDF o envíalo por WhatsApp.",
         )
 
     pages = None
     if kind == "pdf":
+        # None for a damaged or password-locked PDF: priced at the counter, like Word files.
         pages = count_pdf_pages(data)
     elif kind in ("jpg", "png"):
         pages = 1

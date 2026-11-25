@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import type { PaymentMethod, PaymentMethods } from "../../api/types";
 import { formatCOP } from "../../lib/money";
 import { depositFor, offeredPayments, requiresPrepayment } from "../../lib/payments";
+import { DepositNote } from "./TransferInstructions";
 
 interface PaymentPickerProps {
   value: PaymentMethod;
@@ -96,6 +97,9 @@ export function PaymentPicker({
             Pagar {methods.deposit_percent ?? 50} % ahora · {formatCOP(half)}
           </button>
         </div>
+      )}
+      {prepay && value === "transfer" && amountCop && onDepositChange && deposit && (
+        <DepositNote totalCop={amountCop} dueCop={half} percent={methods.deposit_percent ?? 50} />
       )}
     </div>
   );

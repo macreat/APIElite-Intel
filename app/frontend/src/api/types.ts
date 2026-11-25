@@ -270,6 +270,8 @@ export interface DailyReport {
 export interface StoreAbout {
   employee_name: string | null;
   employee_role: string | null;
+  /** What the person who attends says to the customer, in the first person. */
+  employee_message: string | null;
   intro: string | null;
   video_url: string | null;
   photo_url: string | null;

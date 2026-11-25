@@ -91,6 +91,8 @@ class Settings(BaseSettings):
     seed_catalog_file: str = "/data/seed_catalog.json"
     seed_topups_file: str = "/data/seed_topups.json"
     seed_print_rates_file: str = "/data/seed_print_rates.json"
+    # The store's payment QR (Nequi / Bre-B), placed in the media folder on first start.
+    seed_payment_qr_file: str = "/data/seed_payment_qr.jpg"
 
     elite_connector_url: str = ""
     elite_connector_token: str = ""

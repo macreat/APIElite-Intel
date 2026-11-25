@@ -49,7 +49,7 @@ export function ConfirmationTicket({ trackingCode, amountCop, pickupCode, note, 
           )}
         </div>
         <p className="total-line">
-          <span>Total</span>
+          <span>Total del pedido</span>
           {amountCop > 0 ? <Money amountCop={amountCop} /> : <span>Por cotizar</span>}
         </p>
         {note && <p className="muted">{note}</p>}

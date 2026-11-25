@@ -12,6 +12,7 @@ function Contenido() {
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
+  const [greeting, setGreeting] = useState("");
   const [intro, setIntro] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -21,6 +22,7 @@ function Contenido() {
     setAbout(next);
     setName(next.employee_name ?? "");
     setRole(next.employee_role ?? "");
+    setGreeting(next.employee_message ?? "");
     setIntro(next.intro ?? "");
     invalidateStoreInfo();
   }
@@ -39,7 +41,7 @@ function Contenido() {
     setBusy("text");
     setError(null);
     try {
-      apply(await updateAbout({ employee_name: name, employee_role: role, intro }));
+      apply(await updateAbout({ employee_name: name, employee_role: role, employee_message: greeting, intro }));
       setMessage("Guardado. Ya se ve en la página de inicio.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pudimos guardar.");
@@ -101,6 +103,18 @@ function Contenido() {
           <div className="form-row">
             <label htmlFor="empRole">Cargo o frase</label>
             <input id="empRole" className="field" maxLength={80} value={role} onChange={(event) => setRole(event.target.value)} />
+          </div>
+          <div className="form-row">
+            <label htmlFor="empMessage">Mensaje para el cliente</label>
+            <textarea
+              id="empMessage"
+              className="field"
+              rows={4}
+              maxLength={600}
+              value={greeting}
+              onChange={(event) => setGreeting(event.target.value)}
+            />
+            <span className="muted small">En primera persona, como si hablara en el mostrador. Sale en Conócenos.</span>
           </div>
           <div className="form-row">
             <label htmlFor="intro">Presentación de la tienda</label>

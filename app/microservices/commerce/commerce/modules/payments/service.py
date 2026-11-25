@@ -60,6 +60,9 @@ async def start_payment(session: AsyncSession, order: Order) -> tuple[Order, str
         _, checkout_url = await create_checkout(session, order.id)
         return order, checkout_url
     if order.payment_method == "transfer":
+        # Published here, not on the AWAITING_PAYMENT transition: by now the service has saved
+        # its details (plan, files, items), so the store's alert can say what was ordered.
+        await bus.publish("order.awaiting_transfer", {"order_id": order.id})
         return order, None
     order = await transition(
         session, order, "PENDING_OPERATOR", actor_type="customer", source="checkout"

@@ -63,13 +63,23 @@ export function announce(text: string): void {
   setTimeout(() => window.speechSynthesis.speak(utterance), 450);
 }
 
-/** Must run inside a click: unlocks audio for the rest of the session and confirms it works. */
-export function unlockSpeaker(): void {
+/** Whether the page may play sound now: the browser saw a click or key press in this tab. */
+export function speakerUnlocked(): boolean {
+  const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  return activation ? activation.hasBeenActive : audio?.state === "running";
+}
+
+/**
+ * Must run inside a click or key press: unlocks audio for the rest of the session. With `confirm`
+ * it says so out loud (the toggle); without it, it stays quiet (the first touch after a reload).
+ */
+export function unlockSpeaker(confirm = true): void {
   try {
     audio ??= new AudioContext();
     void audio.resume();
   } catch {
     // ignore
   }
-  announce("Altavoz activado.");
+  if (confirm) announce("Altavoz activado.");
+  else if (speechSupported()) window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 }

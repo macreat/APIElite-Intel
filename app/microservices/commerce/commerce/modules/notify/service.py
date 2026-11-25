@@ -324,30 +324,7 @@ async def _on_status_changed(payload: dict) -> None:
         what, spoken = await _describe(session, order)
         amount = money(order.amount_cop) if order.amount_cop else "por cotizar"
         due = money(order.amount_due_cop)
-        deposit_note = f" (anticipo {due}, el resto al entregar)" if order.deposit_cop else ""
         code = order.tracking_code
-
-        if to_status == "AWAITING_PAYMENT" and order.payment_method == "transfer":
-            await notify_staff(
-                session,
-                kind="awaiting_transfer",
-                title=f"Esperando transferencia · {code}",
-                body=f"{what} · {amount}{deposit_note}",
-                order=order,
-            )
-            if settings.transfer_account:
-                bank = f"{settings.transfer_bank} " if settings.transfer_bank else ""
-                await notify_customer(
-                    session,
-                    order,
-                    f"Elite Intel: tu pedido {code} por {amount} quedó registrado. "
-                    f"Transfiere {due} a {bank}{settings.transfer_account} y escribe {code} en "
-                    f"la descripción.{deposit_note and ' El resto lo pagas al recibir.'} "
-                    f"Estado: {tracking_url(code)}",
-                    kind="customer.transfer_instructions",
-                    sms=False,
-                )
-            return
 
         if to_status == "PENDING_OPERATOR":
             paid = from_status == "AWAITING_PAYMENT" and order.payment_method in (
@@ -464,6 +441,58 @@ async def _send_print_files(session: AsyncSession, order: Order) -> None:
         )
 
 
+async def _on_awaiting_transfer(payload: dict) -> None:
+    """A new order paid by transfer: the store hears it and gets it on WhatsApp right away, like
+    any other new order, and the customer gets the transfer instructions."""
+    async with AsyncSessionLocal() as session:
+        order = await session.get(Order, payload["order_id"])
+        if order is None:
+            return
+        what, spoken = await _describe(session, order)
+        amount = money(order.amount_cop)
+        due = money(order.amount_due_cop)
+        rest = money(order.amount_cop - order.amount_due_cop)
+        code = order.tracking_code
+        if order.deposit_cop:
+            share = f"anticipo de {settings.deposit_percent} %: {due} ahora y {rest} al entregar"
+        else:
+            share = "pago completo"
+        customer = order.customer_name or masked(order.customer_phone) or "cliente"
+        await notify_staff(
+            session,
+            kind="awaiting_transfer",
+            title=f"Nuevo pedido · espera transferencia · {code}",
+            body=f"{what} · {amount} ({share}) · {customer}",
+            speak=(
+                f"Nuevo pedido. {spoken} de {spoken_money(order.amount_cop)}. "
+                f"Espera una transferencia de {spoken_money(order.amount_due_cop)}."
+            ),
+            order=order,
+            whatsapp=True,
+        )
+        if settings.transfer_account:
+            bank = f"{settings.transfer_bank} " if settings.transfer_bank else ""
+            if order.deposit_cop:
+                how = (
+                    f"Aceptaste pagar el {settings.deposit_percent} % del valor total: transfiere "
+                    f"{due} a {bank}{settings.transfer_account} con {code} en la descripción y "
+                    f"paga los otros {rest} al recibir."
+                )
+            else:
+                how = (
+                    f"Transfiere {due} a {bank}{settings.transfer_account} con {code} en la "
+                    "descripción."
+                )
+            await notify_customer(
+                session,
+                order,
+                f"Elite Intel: tu pedido {code} por {amount} quedó registrado. {how} "
+                f"Estado: {tracking_url(code)}",
+                kind="customer.transfer_instructions",
+                sms=False,
+            )
+
+
 async def _on_transfer_reported(payload: dict) -> None:
     async with AsyncSessionLocal() as session:
         order = await session.get(Order, payload["order_id"])
@@ -506,6 +535,11 @@ async def _on_whatsapp_print(payload: dict) -> None:
             kind="whatsapp_print",
             title=f"Archivo por WhatsApp · ref {payload['reference']}",
             body=payload["summary"],
+            # Spoken too: the file arrives in the store's chat, easy to miss at a busy counter.
+            speak=(
+                "Nueva impresión por WhatsApp. Revisa el chat de la tienda, referencia "
+                f"{' '.join(payload['reference'])}."
+            ),
         )
 
 
@@ -514,3 +548,4 @@ def wire() -> None:
     bus.subscribe("payment.transfer_reported", _on_transfer_reported)
     bus.subscribe("stock.low", _on_stock_low)
     bus.subscribe("print.whatsapp_intent", _on_whatsapp_print)
+    bus.subscribe("order.awaiting_transfer", _on_awaiting_transfer)

@@ -51,7 +51,21 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     return JSONResponse(status_code=422, content=body)
 
 
+async def unexpected_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Any bug still answers in the error envelope, so pages can show a message instead of
+    failing to parse a plain-text "Internal Server Error". Starlette logs the traceback."""
+    body = {
+        "error": {
+            "code": "internal_error",
+            "message": "Tuvimos un problema de nuestro lado. Intenta de nuevo en un momento.",
+            "field": None,
+        }
+    }
+    return JSONResponse(status_code=500, content=body)
+
+
 def register_error_handlers(app) -> None:
     app.add_exception_handler(ApiError, api_error_handler)
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
+    app.add_exception_handler(Exception, unexpected_error_handler)

@@ -169,7 +169,7 @@ export function listOutbox(): Promise<OutboxRow[]> {
   return apiGet<OutboxRow[]>("/admin/outbox", { auth: true });
 }
 
-export function updateAbout(body: Partial<Pick<StoreAbout, "employee_name" | "employee_role" | "intro">>): Promise<StoreAbout> {
+export function updateAbout(body: Partial<Pick<StoreAbout, "employee_name" | "employee_role" | "employee_message" | "intro">>): Promise<StoreAbout> {
   return apiPut<StoreAbout>("/admin/site/about", body);
 }
 

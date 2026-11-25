@@ -27,6 +27,8 @@ class SiteSetting(Base):
 class AboutUpdate(BaseModel):
     employee_name: str | None = Field(default=None, max_length=80)
     employee_role: str | None = Field(default=None, max_length=80)
+    # What the person who attends says to the customer, in the first person (/conocenos).
+    employee_message: str | None = Field(default=None, max_length=600)
     intro: str | None = Field(default=None, max_length=600)
 
 
@@ -46,8 +48,13 @@ CONTENT_TYPES = {
     "webp": "image/webp",
 }
 DEFAULT_ABOUT = {
-    "employee_name": None,
+    "employee_name": "Nidia Gómez",
     "employee_role": "Te atiende en el mostrador",
+    "employee_message": (
+        "¡Hola! Soy Nidia y me da mucho gusto atenderte. Si no sabes cómo imprimir un documento, "
+        "qué recarga te conviene o cómo pagar una factura, pregúntame con confianza: te explico "
+        "con calma y te acompaño hasta que quede listo. Aquí te recibimos como en casa."
+    ),
     "intro": (
         "Somos una papelería y centro de servicios en La Aurora, Pasto. Imprimimos, recargamos, "
         "pagamos tus facturas y tenemos lo que necesitas para el colegio, la oficina y tu celular."
@@ -99,6 +106,7 @@ async def about(session: AsyncSession) -> dict:
     return {
         "employee_name": data.get("employee_name"),
         "employee_role": data.get("employee_role"),
+        "employee_message": data.get("employee_message"),
         "intro": data.get("intro"),
         "video_url": _media_url(data.get("video")),
         "photo_url": _media_url(data.get("photo")),

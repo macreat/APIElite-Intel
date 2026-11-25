@@ -1,10 +1,12 @@
 """specs/print-jobs."""
 
+import io
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from helpers import create_print_job, login, pdf_bytes, run, set_status, upload
+from pypdf import PdfReader, PdfWriter
 from sqlalchemy import update
 
 from commerce.config import settings
@@ -22,6 +24,39 @@ def test_pdf_pages_counted(client):
     res = upload(client, pdf_bytes(12))
     assert res.status_code == 200
     assert res.json() == {"upload_id": res.json()["upload_id"], "kind": "pdf", "pages": 12}
+
+
+def test_damaged_pdf_is_accepted_and_priced_at_the_counter(client):
+    """A PDF the server cannot read used to crash the upload with a plain-text 500, which the
+    page showed as a JSON parse error. It is accepted now, with the price to confirm."""
+    damaged = b"%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF"
+    res = upload(client, damaged)
+    assert res.status_code == 200, res.text
+    assert res.json()["kind"] == "pdf" and res.json()["pages"] is None
+    order = create_print_job(client, "k-damaged", res.json()["upload_id"])
+    assert order.status_code == 201, order.text
+
+
+def test_password_locked_pdf_is_accepted(client):
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf_bytes(3))))
+    writer.encrypt(user_password="clave", owner_password="clave")
+    buf = io.BytesIO()
+    writer.write(buf)
+    res = upload(client, buf.getvalue())
+    assert res.status_code == 200, res.text
+    assert res.json()["pages"] is None
+
+
+def test_pdf_with_bytes_before_the_header(client):
+    res = upload(client, b"\r\n\x00junk" + pdf_bytes(2))
+    assert res.status_code == 200, res.text
+    assert res.json()["pages"] == 2
+
+
+def test_upload_errors_speak_spanish(client):
+    res = upload(client, b"not a document at all", filename="tarea.doc")
+    assert res.status_code == 415
+    assert "PDF" in res.json()["error"]["message"] and "WhatsApp" in res.json()["error"]["message"]
 
 
 def test_pdf_priced(client):

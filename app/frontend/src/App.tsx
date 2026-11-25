@@ -25,6 +25,7 @@ import { AdminCatalogo } from "./pages/staff/AdminCatalogo";
 import { AdminPlanes } from "./pages/staff/AdminPlanes";
 import { AdminTarifas } from "./pages/staff/AdminTarifas";
 import { AdminAgente } from "./pages/staff/AdminAgente";
+import { AGENT_ENABLED } from "./lib/features";
 import { AdminReportes } from "./pages/staff/AdminReportes";
 import { AdminResumen } from "./pages/staff/AdminResumen";
 import { AdminClientes } from "./pages/staff/AdminClientes";
@@ -94,7 +95,10 @@ export function App() {
                 <Route path="ajustes/contenido" element={<AdminContenido />} />
                 <Route path="ajustes/planes" element={<AdminPlanes />} />
                 <Route path="ajustes/tarifas" element={<AdminTarifas />} />
-                <Route path="ajustes/agente" element={<AdminAgente />} />
+                <Route
+                  path="ajustes/agente"
+                  element={AGENT_ENABLED ? <AdminAgente /> : <Navigate to="/admin/ajustes" replace />}
+                />
                 {/* Earlier addresses keep working. */}
                 <Route path="resumen" element={<Navigate to="/admin/crecimiento" replace />} />
                 <Route path="visitas" element={<Navigate to="/admin/crecimiento/visitas" replace />} />

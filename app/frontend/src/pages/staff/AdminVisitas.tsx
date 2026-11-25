@@ -20,6 +20,7 @@ const PAGE_LABELS: Record<string, string> = {
   "/cookies": "Cookies",
   "/privacidad": "Tratamiento de datos",
   "/resena": "Reseña (QR de la tarjeta)",
+  "/conocenos": "Conócenos (recorrido virtual)",
 };
 
 const SERVICE_LABELS: Record<string, string> = {

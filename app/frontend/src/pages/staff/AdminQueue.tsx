@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { confirmTransfer, getAgentStatus, listAdminOrders, listStockAlerts, searchAdminOrders, updateOrderStatus } from "../../api/admin";
 import type { AgentStatus, OrderService, OrderStatus, StaffOrder, StockAlert } from "../../api/types";
@@ -16,6 +16,7 @@ import { BellRing, PackageMinus, Search, X } from "lucide-react";
 import { computeQueueKpis } from "../../lib/queueKpis";
 import { formatCOP } from "../../lib/money";
 import { HIDDEN_AMOUNT, useAmountPrivacy } from "../../state/AmountPrivacy";
+import { AGENT_ENABLED } from "../../lib/features";
 
 const SERVICE_LABELS: Record<OrderService, string> = {
   topup: "Recarga",
@@ -102,13 +103,17 @@ export function AdminQueue() {
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => {
+  const loadQueue = useCallback((keepOnError: boolean) => {
     listAdminOrders()
       .then(setOrders)
-      .catch(() => setOrders([]));
-    getAgentStatus().then(setAgent).catch(() => setAgent(null));
-    listStockAlerts().then(setAlerts).catch(() => setAlerts([]));
+      .catch(() => !keepOnError && setOrders([]));
+    if (AGENT_ENABLED) getAgentStatus().then(setAgent).catch(() => setAgent(null));
+    listStockAlerts()
+      .then(setAlerts)
+      .catch(() => !keepOnError && setAlerts([]));
   }, []);
+
+  useEffect(() => loadQueue(false), [loadQueue]);
 
   async function runSearch(term: string) {
     const q = term.trim();
@@ -174,6 +179,17 @@ export function AdminQueue() {
     }
   });
 
+  // Orders placed while the connection was down never reach this page as events: reload the
+  // queue every time the console reconnects (the first connection is covered by the load above).
+  const droppedOnce = useRef(false);
+  useEffect(() => {
+    if (connectionStatus === "offline") droppedOnce.current = true;
+    else if (connectionStatus === "online" && droppedOnce.current) {
+      droppedOnce.current = false;
+      loadQueue(true);
+    }
+  }, [connectionStatus, loadQueue]);
+
   const filteredOrders = useMemo(
     () =>
       (searchResult ? orders.filter((order) => searchResult.some((found) => found.id === order.id)) : orders).filter(
@@ -237,10 +253,12 @@ export function AdminQueue() {
         subtitle="Pedidos de la tienda en tiempo real. Ábrelos para ver qué preparar."
         actions={
           <>
-            <span className="conn-indicator">
-              <span className={`conn-dot${agent?.online ? " conn-dot--online" : " conn-dot--offline"}`} />
-              Agente {agent?.online ? "en línea" : "desconectado"}, {relativeTime(agent?.last_seen_at ?? null, nowMs)}
-            </span>
+            {AGENT_ENABLED && (
+              <span className="conn-indicator">
+                <span className={`conn-dot${agent?.online ? " conn-dot--online" : " conn-dot--offline"}`} />
+                Agente {agent?.online ? "en línea" : "desconectado"}, {relativeTime(agent?.last_seen_at ?? null, nowMs)}
+              </span>
+            )}
             <ConnectionIndicator status={connectionStatus} />
           </>
         }

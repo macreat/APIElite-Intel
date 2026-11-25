@@ -132,7 +132,28 @@ async def seed_staff(session: AsyncSession) -> None:
     )
 
 
+def seed_payment_qr() -> None:
+    """The store's Nequi / Bre-B QR from the repo, the first time the server starts with it.
+
+    It lands in the media folder like a QR uploaded from the console, so Ajustes can replace or
+    remove it. A marker keeps a removed QR from coming back on the next restart, and a QR that
+    is already there is never overwritten.
+    """
+    source = Path(settings.seed_payment_qr_file) if settings.seed_payment_qr_file else None
+    if source is None or not source.is_file():
+        return
+    folder = Path(settings.media_dir)
+    marker = folder / ".qr-seeded"
+    if marker.exists():
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    if not any((folder / f"qr.{ext}").exists() for ext in ("png", "jpg", "webp")):
+        (folder / "qr.jpg").write_bytes(source.read_bytes())
+    marker.write_text(source.name)
+
+
 async def seed_all(session: AsyncSession) -> None:
+    seed_payment_qr()
     await seed_topups(session)
     await seed_print_rates(session)
     await seed_catalog(session)

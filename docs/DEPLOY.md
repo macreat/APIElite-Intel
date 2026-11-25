@@ -306,6 +306,21 @@ elite up -d --build
 elite ps
 ```
 
+### Borrar los pedidos de prueba antes de abrir
+
+Deja la plataforma limpia para las pruebas en tiempo real.
+Borra pedidos, archivos de impresión, notificaciones, mensajes, visitas y cuentas de clientes, y devuelve el inventario a los valores iniciales.
+Conserva el catálogo, los planes, las tarifas, los usuarios del personal, el contenido de Conócenos, el QR de pagos y el WhatsApp vinculado.
+No se puede deshacer: haz primero el respaldo.
+
+```bash
+cd /srv/elite
+elite exec -T postgres pg_dump -U elite elite | gzip > ~/backups/elite-antes-de-limpiar-$(date +%Y%m%d-%H%M).sql.gz
+elite exec commerce python -m commerce.maintenance reset-test-data --yes
+```
+
+El comando imprime cuántas filas borró de cada tabla.
+
 ### Ver qué está pasando
 
 ```bash
@@ -355,6 +370,7 @@ Los mensajes que no salen se reintentan durante unos 30 minutos y la tabla de es
 ### QR de pagos y Conócenos
 
 En **Ajustes > Página de inicio y QR de pagos** sube el QR de Nequi, el video corto del local y la foto de quien atiende.
+El QR de Bre-B / Nequi Negocios de la tienda ya viene en `data/seed_payment_qr.jpg` y se publica solo la primera vez que arranca el servidor; desde Ajustes se puede cambiar o quitar.
 
 ### Aparecer en Google
 

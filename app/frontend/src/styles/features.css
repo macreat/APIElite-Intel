@@ -232,12 +232,11 @@
   margin: 0;
 }
 
+/* The Bre-B / Nequi card already carries its own white frame around the code. */
 .transfer__qr-image img {
-  width: min(240px, 100%);
+  width: min(300px, 100%);
   height: auto;
-  padding: var(--space-2);
   border-radius: var(--radius-lg);
-  background: #ffffff;
 }
 
 .success-mark--waiting {
@@ -341,6 +340,19 @@
 .file-row__name {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.file-row__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.file-row__error .field-error {
+  flex: 1 1 220px;
+  margin: 0;
 }
 
 /* ---------- Bemóvil services ---------- */
@@ -512,6 +524,81 @@
 .notif--transfer_reported.notif--unread,
 .notif--awaiting_transfer.notif--unread {
   border-left-color: var(--amber-400);
+}
+
+/* What just arrived, on top of whatever page the staff have open. */
+.notif-toasts {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 60;
+  display: grid;
+  gap: var(--space-2);
+  width: min(380px, calc(100vw - 2 * var(--space-4)));
+  pointer-events: none;
+}
+
+.notif-toast {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  border-left: 4px solid var(--mint-500);
+  background: var(--navy-700);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  animation: notif-in 0.28s ease-out;
+}
+
+.notif-toast__head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.notif-toast__head .icon-btn {
+  margin: -4px -8px 0 0;
+}
+
+.notif-toast p {
+  margin: var(--space-1) 0 0;
+  font-size: 0.88rem;
+}
+
+.notif-toast.notif--transfer_reported,
+.notif-toast.notif--awaiting_transfer,
+.notif-toast.notif--whatsapp_print {
+  border-left-color: var(--amber-400);
+}
+
+.notif-toast--hint {
+  border-left-color: var(--amber-400);
+  font-size: 0.88rem;
+}
+
+.icon-btn--sm {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.icon-btn--sm svg {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes notif-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notif-toast {
+    animation: none;
+  }
 }
 
 .queue-search {
@@ -1564,14 +1651,37 @@
   backdrop-filter: blur(12px);
 }
 
+/* 4:5 portrait, so the plants of the window (top right) stay in the frame with her face. */
 .tour-meet__photo {
-  width: 168px;
-  height: 168px;
+  width: clamp(176px, 46vw, 216px);
+  height: auto;
+  aspect-ratio: 4 / 5;
   margin-bottom: 12px;
-  border-radius: 50%;
+  border-radius: 24px;
   object-fit: cover;
+  object-position: 60% 40%;
   border: 3px solid var(--mint-600);
   box-shadow: 0 0 0 8px rgba(0, 212, 170, 0.14);
+}
+
+.tour-meet__quote {
+  margin: 14px 0 0;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(94, 234, 212, 0.08);
+  color: var(--slate-200);
+  font-size: 1.02rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.tour-meet__quote::before {
+  content: "\201C";
+  display: block;
+  height: 0.6em;
+  color: var(--mint-500);
+  font-size: 2.4rem;
+  line-height: 0.9;
 }
 
 .tour-meet__card h2 {

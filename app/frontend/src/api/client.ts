@@ -97,18 +97,29 @@ async function request<T>(path: string, options: RequestOptions = {}, retried = 
     if (stored?.access_token) headers.Authorization = `Bearer ${stored.access_token}`;
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    method: options.method ?? "GET",
-    headers,
-    body,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: options.method ?? "GET",
+      headers,
+      body,
+    });
+  } catch {
+    throw new ApiError(0, "network_error", "No hay conexión con la tienda. Revisa tu internet e intenta de nuevo.");
+  }
 
   if (response.status === 401 && options.auth && !retried && stored?.refresh_token) {
     if (await refreshSession()) return request<T>(path, options, true);
   }
 
   const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // Not JSON: a proxy's error page while the server restarts. Handled as an error below.
+    if (response.ok) throw new ApiError(response.status, "invalid_response", "Ocurrió un error inesperado. Intenta de nuevo.");
+  }
 
   if (!response.ok) {
     const errorBody = data as ApiErrorBody | null;
