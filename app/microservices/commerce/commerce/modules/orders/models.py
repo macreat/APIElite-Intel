@@ -37,6 +37,8 @@ class Order(Base):
     payment_confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     # Set when the customer pays a deposit by transfer; the rest is paid on delivery.
     deposit_cop: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # What the shop says to the customer when the order is finished (farewell and confirmation).
+    closing_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     @property
     def amount_due_cop(self) -> int:

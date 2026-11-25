@@ -41,6 +41,8 @@ POSTGRES_UPGRADES: list[str] = [
     # Print files sent to the store's WhatsApp as documents.
     "ALTER TABLE outbound_messages ADD COLUMN IF NOT EXISTS attachment_upload_id VARCHAR(40)",
     "ALTER TABLE outbound_messages ADD COLUMN IF NOT EXISTS attachment_name VARCHAR(255)",
+    # The shop's farewell and confirmation message, shown on the finished order.
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS closing_message VARCHAR(500)",
 ]
 
 

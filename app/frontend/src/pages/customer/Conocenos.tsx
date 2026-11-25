@@ -79,6 +79,9 @@ export function Conocenos() {
   const [loaded, setLoaded] = useState(0);
   const [progress, setProgress] = useState(0);
 
+  // A walk-through uploaded from the console (Ajustes > Página de inicio) replaces the built-in one.
+  const uploadedVideo = info?.about?.video_url ?? null;
+
   // Download the whole video before scrubbing: seeking a half-buffered stream stutters.
   useEffect(() => {
     if (reducedMotion) return undefined;
@@ -88,9 +91,10 @@ export function Conocenos() {
       document
         .createElement("video")
         .canPlayType('video/webm; codecs="vp9"') !== "";
+    const source = uploadedVideo ?? (canWebm ? VIDEO_WEBM : VIDEO_MP4);
     (async () => {
       try {
-        const response = await fetch(canWebm ? VIDEO_WEBM : VIDEO_MP4);
+        const response = await fetch(source);
         const total = Number(response.headers.get("content-length") ?? 0);
         const reader = response.body?.getReader();
         if (!reader) throw new Error("no stream");
@@ -104,14 +108,13 @@ export function Conocenos() {
           if (total && !cancelled) setLoaded(received / total);
         }
         if (cancelled) return;
-        url = URL.createObjectURL(
-          new Blob(chunks, { type: canWebm ? "video/webm" : "video/mp4" }),
-        );
+        const type = response.headers.get("content-type") ?? (canWebm && !uploadedVideo ? "video/webm" : "video/mp4");
+        url = URL.createObjectURL(new Blob(chunks, { type }));
         setSrc(url);
         setLoaded(1);
       } catch {
         if (!cancelled) {
-          setSrc(VIDEO_MP4); // the browser streams it instead
+          setSrc(uploadedVideo ?? VIDEO_MP4); // the browser streams it instead
           setLoaded(1);
         }
       }
@@ -120,7 +123,7 @@ export function Conocenos() {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, uploadedVideo]);
 
   // Scroll -> video time, eased every frame so the camera glides instead of jumping.
   useEffect(() => {

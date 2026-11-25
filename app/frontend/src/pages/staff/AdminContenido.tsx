@@ -147,10 +147,19 @@ function Contenido() {
           </div>
           <div className="card stack">
             <h2 className="section-title">Foto de quien atiende</h2>
-            {about.photo_url ? <img className="media-preview media-preview--photo" src={about.photo_url} alt="Foto actual" /> : <p className="muted">Sin foto. JPG, PNG o WebP, hasta 8 MB.</p>}
+            <img
+              className="media-preview media-preview--photo"
+              src={about.photo_url ?? "/conocenos/personal-retrato.webp"}
+              alt="Foto que se ve hoy en la web"
+            />
+            <p className="muted small">
+              {about.photo_url
+                ? "Foto subida desde aquí. Se ve en Conócenos y en la foto redonda del inicio. Si la quitas, vuelve la foto original."
+                : "Foto original de la web, en Conócenos y en la foto redonda del inicio. Si subes otra, la reemplaza en esos dos lugares. JPG, PNG o WebP, hasta 8 MB."}
+            </p>
             <div className="row">
               <label className="btn btn-secondary">
-                {busy === "photo" ? "Subiendo" : about.photo_url ? "Cambiar foto" : "Subir foto"}
+                {busy === "photo" ? "Subiendo" : "Cambiar foto"}
                 <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => void upload("photo", event)} />
               </label>
               {about.photo_url && (
@@ -162,14 +171,15 @@ function Contenido() {
           </div>
           <div className="card stack">
             <h2 className="section-title">Video del local</h2>
-            {about.video_url ? (
-              <video className="media-preview" src={about.video_url} controls muted playsInline />
-            ) : (
-              <p className="muted">Sin video: se muestra una foto del mostrador. MP4 o WebM, hasta 60 MB; mejor de 15 a 30 segundos.</p>
-            )}
+            <video className="media-preview" src={about.video_url ?? "/conocenos/recorrido.mp4"} controls muted playsInline />
+            <p className="muted small">
+              {about.video_url
+                ? "Video subido desde aquí: es el recorrido virtual de Conócenos (se avanza con el scroll). Si lo quitas, vuelve el recorrido original."
+                : "Recorrido virtual original de Conócenos (se avanza con el scroll). Si subes otro, lo reemplaza. Graba caminando despacio desde la calle hasta el mostrador, sin sonido. MP4 o WebM, hasta 60 MB, de 15 a 30 segundos."}
+            </p>
             <div className="row">
               <label className="btn btn-secondary">
-                {busy === "video" ? "Subiendo" : about.video_url ? "Cambiar video" : "Subir video"}
+                {busy === "video" ? "Subiendo" : "Cambiar video"}
                 <input type="file" accept="video/mp4,video/webm" hidden onChange={(event) => void upload("video", event)} />
               </label>
               {about.video_url && (

@@ -44,6 +44,8 @@ interface NextAction {
   label: string;
   needsReason?: boolean;
   needsPickupCode?: boolean;
+  /** Finishing the order: the staff may add a farewell message for the customer. */
+  allowsMessage?: boolean;
 }
 
 function nextActions(order: StaffOrder): NextAction[] {
@@ -53,15 +55,15 @@ function nextActions(order: StaffOrder): NextAction[] {
     case "IN_PROGRESS":
       return order.service === "topup" || order.service === "bemovil"
         ? [
-            { status: "COMPLETED", label: "Marcar como completada" },
+            { status: "COMPLETED", label: "Marcar como completada", allowsMessage: true },
             { status: "FAILED", label: "Marcar como fallida", needsReason: true },
           ]
         : [
-            { status: "READY_FOR_PICKUP", label: "Marcar lista para recoger" },
+            { status: "READY_FOR_PICKUP", label: "Marcar lista para recoger", allowsMessage: true },
             { status: "FAILED", label: "Marcar como fallida", needsReason: true },
           ];
     case "READY_FOR_PICKUP":
-      return [{ status: "DELIVERED", label: "Marcar como entregada", needsPickupCode: true }];
+      return [{ status: "DELIVERED", label: "Marcar como entregada", needsPickupCode: true, allowsMessage: true }];
     case "FAILED":
       return [{ status: "REFUNDED", label: "Marcar como reembolsada" }];
     default:
@@ -87,6 +89,7 @@ export function AdminQueue() {
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [reasonDraft, setReasonDraft] = useState("");
+  const [messageDraft, setMessageDraft] = useState("");
   const [pickupDraft, setPickupDraft] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -215,6 +218,7 @@ export function AdminQueue() {
     setSelectedId(order.id);
     setReasonDraft("");
     setPickupDraft("");
+    setMessageDraft("");
     setActionError(null);
   }
 
@@ -232,6 +236,7 @@ export function AdminQueue() {
         status: action.status,
         reason: action.needsReason ? reasonDraft.trim() : undefined,
         pickup_code: action.needsPickupCode ? pickupDraft.trim() : undefined,
+        customer_message: action.allowsMessage && messageDraft.trim() ? messageDraft.trim() : undefined,
       });
       setOrders((current) => current.map((item) => (item.id === updated.id ? updated : item)));
       setActionError(null);
@@ -239,6 +244,7 @@ export function AdminQueue() {
       // and the operator may be typing its pickup code while this reply arrives.
       if (action.needsReason) setReasonDraft("");
       if (action.needsPickupCode) setPickupDraft("");
+      if (action.allowsMessage) setMessageDraft("");
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "No pudimos actualizar el pedido.");
     }
@@ -464,6 +470,21 @@ export function AdminQueue() {
                       />
                     </div>
                   )}
+                  {action.allowsMessage && (
+                    <div className="form-row">
+                      <label htmlFor={`closing-${action.status}`}>Mensaje de despedida y confirmación (opcional)</label>
+                      <textarea
+                        id={`closing-${action.status}`}
+                        className="field"
+                        rows={3}
+                        maxLength={500}
+                        placeholder="¡Gracias por elegir Élité Intel! Tu pedido quedó listo. Te esperamos pronto."
+                        value={messageDraft}
+                        onChange={(event) => setMessageDraft(event.target.value)}
+                      />
+                      <span className="muted small">Le llega al cliente por WhatsApp y SMS y lo ve en el estado final de su pedido.</span>
+                    </div>
+                  )}
                   <button
                     type="button"
                     className={`btn btn-block ${action.status === "FAILED" ? "btn-danger-solid" : "btn-primary"}`}
@@ -473,6 +494,12 @@ export function AdminQueue() {
                   </button>
                 </div>
               ))}
+              {selectedOrder.closing_message && (
+                <div className="callout">
+                  <strong>Mensaje enviado al cliente</strong>
+                  <p className="mt-1">{selectedOrder.closing_message}</p>
+                </div>
+              )}
               {nextActions(selectedOrder).length === 0 && selectedOrder.status !== "AWAITING_PAYMENT" && (
                 <p className="muted">Este pedido no tiene acciones pendientes.</p>
               )}

@@ -49,6 +49,7 @@ async def _track_view(session: AsyncSession, order: Order) -> OrderTrackOut:
         created_at=order.created_at,
         transfer=transfer_details() if awaiting_transfer else None,
         transfer_reported_at=order.transfer_reported_at,
+        closing_message=order.closing_message,
     )
 
 

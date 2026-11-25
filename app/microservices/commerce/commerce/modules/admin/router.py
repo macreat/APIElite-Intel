@@ -9,6 +9,7 @@ from ...errors import ApiError
 from ..agent import service as agent_service
 from ..auth.dependencies import CurrentUser, require_roles
 from ..catalog.service import list_active_alerts
+from ..notify.service import notify_customer
 from ..orders.models import Order
 from ..orders.schemas import AdminOrderPatch
 from ..orders.service import daily_report, transition
@@ -49,6 +50,10 @@ async def list_orders(
     return [await staff_order(session, o) for o in result.scalars().all()]
 
 
+# Statuses that finish an order for the customer: a farewell message may go with them.
+CLOSING_STATUSES = {"COMPLETED", "READY_FOR_PICKUP", "DELIVERED"}
+
+
 @router.patch("/orders/{order_id}", response_model=StaffOrderOut)
 async def patch_order(
     order_id: str,
@@ -69,6 +74,18 @@ async def patch_order(
         reason=body.reason,
         pickup_code=body.pickup_code,
     )
+    message = (body.customer_message or "").strip()
+    if message and body.status in CLOSING_STATUSES:
+        order.closing_message = message
+        session.add(order)
+        await session.commit()
+        await session.refresh(order)
+        await notify_customer(
+            session,
+            order,
+            f"Elite Intel, pedido {order.tracking_code}: {message}",
+            kind="customer.closing_message",
+        )
     return await staff_order(session, order)
 
 

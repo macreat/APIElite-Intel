@@ -225,3 +225,38 @@ def test_sms_never_carries_links():
         sms_text(body)
         == "Elite Intel: recibimos tu pago de $12.500. Tu pedido RPHBK9 ya está en preparación."
     )
+
+
+def test_closing_message_reaches_the_customer(client, bot):
+    """Finishing an order with a farewell message: saved, shown when tracking, sent by WhatsApp."""
+    created = create_topup(client, "k-close", phone="3245710972").json()
+    staff = login(client, "operator")
+    set_status(client, staff, created["order_id"], "IN_PROGRESS")
+    message = "¡Gracias por elegir Élité Intel! Tu recarga quedó lista. Te esperamos pronto."
+    res = client.patch(
+        f"/api/v1/admin/orders/{created['order_id']}",
+        json={"status": "COMPLETED", "customer_message": message},
+        headers=staff,
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["closing_message"] == message
+
+    track = client.get(f"/api/v1/orders/track/{created['tracking_code']}").json()
+    assert track["status"] == "COMPLETED" and track["closing_message"] == message
+
+    flush()
+    assert any(message in body for r, body in bot if r == "573245710972")
+
+
+def test_no_closing_message_on_failure(client):
+    """A message only goes with a finished order; a failure keeps its reason."""
+    created = create_topup(client, "k-close-2").json()
+    staff = login(client, "operator")
+    set_status(client, staff, created["order_id"], "IN_PROGRESS")
+    res = client.patch(
+        f"/api/v1/admin/orders/{created['order_id']}",
+        json={"status": "FAILED", "reason": "número inválido", "customer_message": "hola"},
+        headers=staff,
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["closing_message"] is None

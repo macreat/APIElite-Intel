@@ -188,6 +188,8 @@ export interface TrackedOrder {
   /** Present while a transfer order waits for its money. */
   transfer: TransferDetails | null;
   transfer_reported_at: string | null;
+  /** The shop's farewell and confirmation message, once the order is finished. */
+  closing_message?: string | null;
 }
 
 export interface SandboxPaymentSummary {
@@ -228,6 +230,7 @@ export interface OrderSummary {
   created_at: string;
   updated_at: string;
   transfer_reported_at?: string | null;
+  closing_message?: string | null;
   payment_confirmed_at?: string | null;
   deposit_cop?: number | null;
   amount_due_cop?: number;

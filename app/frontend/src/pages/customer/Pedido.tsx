@@ -65,6 +65,14 @@ export function Pedido() {
       )}
       {order.customer_phone_masked && <p className="muted">Celular: {order.customer_phone_masked}</p>}
 
+      {order.closing_message && (
+        <section className="card closing-message mt-4" aria-labelledby="closing-title">
+          <p className="xp-eyebrow" id="closing-title">Mensaje de la tienda</p>
+          <p className="closing-message__text">{order.closing_message}</p>
+          <p className="muted small">Élité Intel · Cra 32 # 10-48, Pasto</p>
+        </section>
+      )}
+
       <h2 className="mt-6">Seguimiento</h2>
       <ol className="timeline mt-4">
         {order.timeline.map((event, index) => (

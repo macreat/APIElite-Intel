@@ -37,7 +37,7 @@ export function listAdminOrders(params: AdminOrdersParams = {}): Promise<StaffOr
 
 export function updateOrderStatus(
   id: string,
-  body: { status: OrderStatus; reason?: string; pickup_code?: string },
+  body: { status: OrderStatus; reason?: string; pickup_code?: string; customer_message?: string },
 ): Promise<StaffOrder> {
   return apiPatch<StaffOrder>(`/admin/orders/${id}`, body, { auth: true });
 }

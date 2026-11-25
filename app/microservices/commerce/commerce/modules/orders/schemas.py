@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class OrderEventOut(BaseModel):
@@ -29,6 +29,7 @@ class OrderOut(BaseModel):
     payment_confirmed_at: datetime | None = None
     deposit_cop: int | None = None
     amount_due_cop: int = 0
+    closing_message: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -57,9 +58,13 @@ class OrderTrackOut(BaseModel):
     # Present while a transfer order waits for its money.
     transfer: TransferDetails | None = None
     transfer_reported_at: datetime | None = None
+    # The shop's farewell and confirmation message, once the order is finished.
+    closing_message: str | None = None
 
 
 class AdminOrderPatch(BaseModel):
     status: str
     reason: str | None = None
     pickup_code: str | None = None
+    # Optional when finishing an order: sent to the customer and shown on the tracking page.
+    customer_message: str | None = Field(default=None, max_length=500)
