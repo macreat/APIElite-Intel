@@ -82,8 +82,8 @@
       /* Contactless sign: tap the card on a phone (NFC tag inside the card). */
       .front .nfc {
         position: absolute;
-        bottom: 6.4mm;
-        left: 3.6mm;
+        top: 3.2mm;
+        right: 3.6mm;
         width: 7mm;
         height: 7mm;
         fill: none;
@@ -97,13 +97,13 @@
       }
       .front .nfc-hint {
         position: absolute;
-        bottom: 3.2mm;
-        left: 3.4mm;
+        top: 10.6mm;
+        right: 3.2mm;
         font-size: 1.45mm;
         font-weight: 700;
         letter-spacing: 0.1em;
         color: var(--mint-soft);
-        text-align: left;
+        text-align: right;
         line-height: 1.25;
       }
       /* Website QR (?src=tarjeta, counted in the console), with the ELITE badge. */
@@ -276,11 +276,11 @@
       .back .info strong {
         font-weight: 800;
       }
-      /* Second NFC tag (reviews). It sits behind the front's top-right corner, diagonally
-         opposite the front tag (bottom left), so a phone reads one tag at a time. */
+      /* Second NFC tag (reviews), bottom left of the map. It sits behind the front's bottom-right
+         corner, about 30 mm from the front tag (top right), so a phone reads one tag at a time. */
       .back .nfc-review {
         position: absolute;
-        top: 5.6mm;
+        bottom: 23.4mm;
         left: 5.6mm;
         display: flex;
         align-items: center;
@@ -384,6 +384,7 @@
           </g>
           <text class="street" x="240" y="165">CALLE 10</text>
           <text class="street" x="96" y="77">CALLE 11</text>
+          <text class="street" x="96" y="-7">CALLE 12</text>
           <text class="street" transform="translate(212 146) rotate(-90)">CARRERA 32</text>
           <text class="street" transform="translate(74 60) rotate(-90)">CARRERA 33</text>
           <text class="street" transform="translate(348 150) rotate(-90)">CARRERA 31</text>
