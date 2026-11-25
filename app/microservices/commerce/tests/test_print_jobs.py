@@ -131,3 +131,30 @@ def test_purge(client):
     assert run(lambda s: purge_expired_uploads(s, 7)) == 1
     assert not any(p.exists() for p in stored)
     assert run(lambda s: s.get(PrintUpload, upload_id)).purged_at is not None
+
+
+def test_print_order_without_phone(client):
+    """The phone is optional for prints: the order goes through, just without notices."""
+    upload_id = upload(client, pdf_bytes(1)).json()["upload_id"]
+    res = client.post(
+        "/api/v1/print-jobs",
+        json={
+            "files": [{"upload_id": upload_id, "copies": 1}],
+            "payment_method": "store",
+            "customer_name": "Ana",
+            "customer_phone": None,
+        },
+        headers={"Idempotency-Key": "k-no-phone"},
+    )
+    assert res.status_code == 201, res.text
+    assert res.json()["tracking_code"]
+
+
+def test_two_orders_get_two_tracking_codes(client):
+    """Same phone, same price, new key: two different orders with two different codes."""
+    upload_id = upload(client, pdf_bytes(1)).json()["upload_id"]
+    first = create_print_job(client, "k-a", upload_id).json()
+    upload_id = upload(client, pdf_bytes(1)).json()["upload_id"]
+    second = create_print_job(client, "k-b", upload_id).json()
+    assert first["order_id"] != second["order_id"]
+    assert first["tracking_code"] != second["tracking_code"]

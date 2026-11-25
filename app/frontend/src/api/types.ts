@@ -106,7 +106,8 @@ export interface CreatePrintJobPayload {
   }>;
   payment_method: PaymentMethod;
   customer_name: string;
-  customer_phone: string;
+  /** Optional: without it the order goes through, only without WhatsApp/SMS notices. */
+  customer_phone: string | null;
   deposit?: boolean;
 }
 

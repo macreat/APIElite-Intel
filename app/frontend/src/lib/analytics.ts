@@ -18,6 +18,7 @@ export type AnalyticsEventName =
   | "product_category"
   | "signup"
   | "review_click"
+  | "review_qr_scan"
   | "virtual_tour";
 
 function newVisitId(): string {

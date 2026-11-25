@@ -44,9 +44,9 @@ class Settings(BaseSettings):
     store_lat: float = 1.2144921
     store_lng: float = -77.2873431
     store_maps_url: str = "https://www.google.com/maps/place/Cra.+32+%23+10-48,+Pasto,+Nari%C3%B1o/@1.2144921,-77.2873431,18z"
-    # Where the review QR sends people. Until the Google Business profile is verified it is the
-    # place on Google Maps; then set it to the profile's "Pedir reseñas" link (g.page/r/.../review).
-    store_review_url: str = "https://www.google.com/maps/place/Cra.+32+%23+10-48,+Pasto,+Nari%C3%B1o/@1.2144921,-77.2873431,18z"
+    # Where /resena (and every review QR) sends people: the "Pedir reseñas" link of the verified
+    # Google Business profile, which opens its "escribir una opinión" form straight away.
+    store_review_url: str = "https://g.page/r/CU34ztwSKI2YEBM/review"
     # Landmarks people in Pasto use to find the shop.
     store_references: str = (
         "En diagonal a la Panadería Los Pinos, cerca de la Escuela Normal Superior "

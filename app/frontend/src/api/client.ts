@@ -1,4 +1,4 @@
-import { getIdempotencyKey } from "./idempotency";
+import { clearIdempotencyKey, fingerprintOf, getIdempotencyKey } from "./idempotency";
 import { readJSON, writeJSON, removeKey } from "../lib/storage";
 import type { ApiErrorBody } from "./types";
 
@@ -147,24 +147,25 @@ export function apiPost<T>(
 }
 
 /**
- * POST that carries an Idempotency-Key derived from a stable `formId`.
- * Retrying the same logical submission reuses the key; call
- * `resetIdempotency` once the request succeeds so a *new* submission
- * (e.g. a second top-up) gets a fresh key.
+ * POST that creates an order with an Idempotency-Key. Retrying the same order after a failure
+ * reuses the key; once the order is created the key is dropped, so the next order (even an
+ * identical one) is a new order with its own tracking code.
  */
-export function apiPostIdempotent<T>(
+export async function apiPostIdempotent<T>(
   path: string,
   body: unknown,
   formId: string,
   opts: Pick<RequestOptions, "auth"> = {},
 ): Promise<T> {
-  const key = getIdempotencyKey(formId);
-  return request<T>(path, {
+  const key = getIdempotencyKey(formId, fingerprintOf(body));
+  const result = await request<T>(path, {
     method: "POST",
     body,
     headers: { "Idempotency-Key": key },
     ...opts,
   });
+  clearIdempotencyKey(formId);
+  return result;
 }
 
 export function apiPatch<T>(path: string, body?: unknown, opts: Pick<RequestOptions, "auth"> = {}): Promise<T> {

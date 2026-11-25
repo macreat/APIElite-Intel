@@ -361,7 +361,9 @@ export function Impresiones() {
     else window.location.href = url;
   }
 
-  const phoneValid = isValidColombianMobile(phoneInput);
+  // The phone is optional: without it the order still goes through, only without WhatsApp/SMS notices.
+  const phoneEmpty = phoneInput.replace(/\D/g, "").length === 0;
+  const phoneValid = phoneEmpty || isValidColombianMobile(phoneInput);
   const readyFiles = files.filter((entry) => entry.uploadId);
   const hasBlockingErrors = files.some((entry) => entry.uploadError);
   const canSubmit =
@@ -382,7 +384,7 @@ export function Impresiones() {
         files: readyFiles.map(toPayloadFile),
         payment_method: paymentMethod,
         customer_name: customerName,
-        customer_phone: normalizePhone(phoneInput),
+        customer_phone: phoneEmpty ? null : normalizePhone(phoneInput),
         deposit: depositOn,
       });
       if (paymentMethod === "online" && response.checkout_url) {
@@ -660,14 +662,20 @@ export function Impresiones() {
             <input id="printName" className="field" value={customerName} onChange={(event) => setCustomerName(event.target.value)} />
           </div>
           <div className="form-row">
-            <label htmlFor="printPhone">Tu celular</label>
+            <label htmlFor="printPhone">Tu celular (opcional)</label>
             <input
               id="printPhone"
-              className={`field${phoneInput && !phoneValid ? " field--invalid" : ""}`}
+              className={`field${!phoneValid ? " field--invalid" : ""}`}
               inputMode="numeric"
+              aria-describedby="printPhoneHint"
               value={formatPhoneInput(phoneInput)}
               onChange={(event) => setPhoneInput(event.target.value)}
             />
+            <span id="printPhoneHint" className={!phoneValid ? "field-error" : "muted small"}>
+              {!phoneValid
+                ? "Revisa el número: un celular de Colombia tiene 10 dígitos y empieza por 3."
+                : "Si lo dejas, te avisamos por WhatsApp cuando esté listo."}
+            </span>
           </div>
           <div className="form-row">
             <span className="label">Cómo pagas</span>
