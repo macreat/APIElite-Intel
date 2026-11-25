@@ -4,7 +4,7 @@
 
 Error correction H keeps the code readable with the badge covering its centre (H tolerates
 about 30 % of damage; the badge covers about 7 % of the modules). The ?src= value is counted
-in the console (Crecimiento > Visitas > "Escaneo del QR de reseñas"), so every printed piece
+in the console (Crecimiento > Visitas > "Escaneo de QR"), so every printed piece
 can carry its own source. Needs `qrcode[pil]`; run it in a throwaway container:
 
     docker run --rm -v "$PWD":/w -w /w python:3.12-slim \

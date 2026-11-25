@@ -18,7 +18,7 @@ export type AnalyticsEventName =
   | "product_category"
   | "signup"
   | "review_click"
-  | "review_qr_scan"
+  | "qr_scan"
   | "virtual_tour";
 
 function newVisitId(): string {
@@ -84,6 +84,14 @@ export function trackPageview(path: string): void {
   currentPath = path;
   // Where the visit came from only matters for its first page.
   send({ type: "pageview", path, referrer: first && document.referrer ? document.referrer : null });
+  // Printed QR codes carry ?src= (tarjeta, qr-mostrador...): count each scan with its source and
+  // the page it opens, so the card's two codes and the counter's are told apart in the console.
+  if (first) {
+    const source = new URLSearchParams(window.location.search).get("src");
+    if (source && /^[a-z0-9-]{1,40}$/.test(source)) {
+      trackEvent("qr_scan", path === "/" ? source : `${source} · ${path}`);
+    }
+  }
 }
 
 export function trackEvent(name: AnalyticsEventName, label?: string): void {

@@ -20,10 +20,9 @@ BLEED_MM = 3
 
 
 def build() -> str:
-    qr = (HERE / "qr-resena.svg").read_text(encoding="utf-8")
-    qr = qr[qr.index("<svg"):]
-    html = TEMPLATE.read_text(encoding="utf-8").replace("<!--REVIEW_QR-->", qr)
-    BUILT.write_text(html, encoding="utf-8")
+    # The QR codes (qr-tarjeta-web.png, qr-tarjeta-resena.png, made with make_qr_logo.py)
+    # sit next to the template, so the copy loads them by relative path.
+    BUILT.write_text(TEMPLATE.read_text(encoding="utf-8"), encoding="utf-8")
     return BUILT.as_uri()
 
 

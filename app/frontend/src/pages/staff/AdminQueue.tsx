@@ -410,6 +410,14 @@ export function AdminQueue() {
             <p className="drawer__amount">
               <Money amountCop={selectedOrder.amount_cop} />
             </p>
+            {selectedOrder.deposit_cop ? (
+              <div className="callout mt-2">
+                <p>
+                  Pagó con anticipo del 50 %: transfiere <strong>{formatCOP(selectedOrder.amount_due_cop)}</strong> y paga{" "}
+                  <strong>{formatCOP(selectedOrder.amount_cop - selectedOrder.amount_due_cop)}</strong> al recibir.
+                </p>
+              </div>
+            ) : null}
 
             <h3>Cliente</h3>
             <dl className="detail-list card">
@@ -432,8 +440,8 @@ export function AdminQueue() {
               <div className="card mt-3 stack">
                 <p>
                   {selectedOrder.transfer_reported_at
-                    ? "El cliente avisó que ya transfirió. Verifica que el dinero esté en la cuenta con el código en la descripción."
-                    : "Esperando la transferencia del cliente."}
+                    ? `El cliente avisó que ya transfirió. Verifica que lleguen ${formatCOP(selectedOrder.amount_due_cop)} a la cuenta con el código ${selectedOrder.tracking_code} en la descripción.`
+                    : `Esperando la transferencia de ${formatCOP(selectedOrder.amount_due_cop)}.`}
                 </p>
                 <button
                   type="button"

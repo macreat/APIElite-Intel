@@ -233,7 +233,8 @@ export interface OrderSummary {
   closing_message?: string | null;
   payment_confirmed_at?: string | null;
   deposit_cop?: number | null;
-  amount_due_cop?: number;
+  /** What is transferred before preparing: the deposit, or the total. Always sent by the server. */
+  amount_due_cop: number;
 }
 
 /** An order as staff see it: the same fields plus the service payload the agent receives. */

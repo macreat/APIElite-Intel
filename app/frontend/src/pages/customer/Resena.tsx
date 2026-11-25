@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Copy, Star } from "lucide-react";
 import { useStoreInfo } from "../../hooks/useStoreInfo";
 import { trackEvent } from "../../lib/analytics";
@@ -20,13 +20,6 @@ export function Resena() {
   const [selected, setSelected] = useState(0);
   const [copied, setCopied] = useState(false);
   const reviewUrl = info?.review_url ?? info?.maps_url ?? "https://www.google.com/maps";
-
-  // Each printed QR carries its own ?src= (qr-mostrador, tarjeta...), so the console counts
-  // the scans of every piece separately under "Lo que más tocan".
-  useEffect(() => {
-    const source = new URLSearchParams(window.location.search).get("src");
-    if (source && /^[a-z0-9-]{1,40}$/.test(source)) trackEvent("review_qr_scan", source);
-  }, []);
 
   async function copy(): Promise<boolean> {
     try {

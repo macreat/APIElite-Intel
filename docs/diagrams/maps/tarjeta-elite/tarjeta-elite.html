@@ -82,8 +82,8 @@
       /* Contactless sign: tap the card on a phone (NFC tag inside the card). */
       .front .nfc {
         position: absolute;
-        top: 3.2mm;
-        right: 3.6mm;
+        bottom: 6.4mm;
+        left: 3.6mm;
         width: 7mm;
         height: 7mm;
         fill: none;
@@ -97,14 +97,35 @@
       }
       .front .nfc-hint {
         position: absolute;
-        top: 10.6mm;
-        right: 3.2mm;
-        font-size: 1.55mm;
+        bottom: 3.2mm;
+        left: 3.4mm;
+        font-size: 1.45mm;
         font-weight: 700;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.1em;
         color: var(--mint-soft);
-        text-align: right;
+        text-align: left;
         line-height: 1.25;
+      }
+      /* Website QR (?src=tarjeta, counted in the console), with the ELITE badge. */
+      .front .qr-web {
+        position: absolute;
+        top: 3.2mm;
+        left: 3.4mm;
+        display: grid;
+        justify-items: center;
+        gap: 0.5mm;
+      }
+      .front .qr-web img {
+        width: 12.5mm;
+        height: 12.5mm;
+        border-radius: 1mm;
+        background: #ffffff;
+      }
+      .front .qr-web span {
+        font-size: 1.35mm;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--mint-soft);
       }
       .front .mark {
         width: 19mm;
@@ -208,8 +229,8 @@
         height: 16mm;
         padding: 1.4mm 4mm 0 4mm;
         display: grid;
-        grid-template-columns: 1fr 1fr 12mm;
-        gap: 1.1mm 3mm;
+        grid-template-columns: 1fr 1fr 13mm;
+        gap: 1.1mm 2.4mm;
         align-content: start;
         font-size: 2.05mm;
         font-weight: 600;
@@ -242,12 +263,9 @@
         gap: 0.2mm;
         margin-top: -1mm;
       }
-      .back .info .review svg {
-        width: 9.4mm;
-        height: 9.4mm;
-        fill: var(--navy);
-        stroke: none;
-        background: #ffffff;
+      .back .info .review img {
+        width: 11.6mm;
+        height: 11.6mm;
       }
       .back .info .review span {
         font-size: 1.45mm;
@@ -295,7 +313,11 @@
           <path d="M12.5 5.5a9.5 9.5 0 0 1 0 13" />
           <path d="M16 2.5a14 14 0 0 1 0 19" />
         </svg>
-        <p class="nfc-hint">ACERCA<br />TU CELULAR</p>
+        <p class="nfc-hint">ACERCA TU CELULAR<br />PARA CALIFICARNOS</p>
+        <div class="qr-web">
+          <img src="qr-tarjeta-web.png" alt="QR a élité.com" />
+          <span>PIDE EN LÍNEA</span>
+        </div>
         <svg class="mark" viewBox="22 22 56 60" fill="none" aria-label="Élité Intel">
           <path d="M38 48 L49.5 54.6 L49.5 67.8 L38 74.4 L26.5 67.8 L26.5 54.6 Z" stroke="#2b5f91" stroke-width="2.8" stroke-linejoin="round" />
           <path d="M62 48 L73.5 54.6 L73.5 67.8 L62 74.4 L50.5 67.8 L50.5 54.6 Z" stroke="#2b5f91" stroke-width="2.8" stroke-linejoin="round" />
@@ -367,10 +389,10 @@
         </div>
         <div class="wide">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-          <span>Lun a vie 8 a. m. a 6 p. m. · Sáb y festivos 8 a. m. a 3 p. m.</span>
+          <span>Lun a vie 8 a. m.–6 p. m. · Sáb y festivos 8 a. m.–3 p. m.</span>
         </div>
         <div class="review">
-          <!--REVIEW_QR-->
+          <img src="qr-tarjeta-resena.png" alt="QR para calificarnos en Google" />
           <span>★ CALIFÍCANOS</span>
         </div>
       </div>

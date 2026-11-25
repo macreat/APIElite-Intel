@@ -9,6 +9,7 @@ const base: OrderSummary = {
   amount_cop: 10000,
   payment_method: "store",
   tracking_code: "AAAAAA",
+  amount_due_cop: 10000,
   pickup_code: null,
   customer_name: null,
   customer_phone: null,

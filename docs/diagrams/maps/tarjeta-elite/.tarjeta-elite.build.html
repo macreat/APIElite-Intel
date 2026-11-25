@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tarjeta Élité Intel 85 x 54 mm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      /*
+       * Business card, 85 x 54 mm trim, with 3 mm bleed on every side (91 x 60 mm page).
+       * Text stays 4 mm inside the trim. Render with render.py: PDF for the print shop,
+       * PNG previews at 300 dpi cut to the trim.
+       */
+      @page {
+        size: 91mm 60mm;
+        margin: 0;
+      }
+      :root {
+        --navy: #0b1222;
+        --navy-2: #13203b;
+        --mint: #00c9a2;
+        --mint-soft: #7eead4;
+        --hex-dim: #2b5f91;
+        --paper: #f5f2ea;
+        --ink: #0f1a33;
+        --line: #0f1a33;
+        --amber: #e7a915;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: #ffffff;
+        font-family: "Inter", system-ui, sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .card {
+        position: relative;
+        width: 91mm;
+        height: 60mm;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+      }
+      .card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      /* The 85 x 54 mm trim box, 3 mm in from the page edge. */
+      .trim {
+        position: absolute;
+        left: 3mm;
+        top: 3mm;
+        width: 85mm;
+        height: 54mm;
+      }
+
+      /* ---------- Front: the brand side ---------- */
+      .front {
+        background:
+          radial-gradient(70% 90% at 50% 38%, rgba(0, 201, 162, 0.16), transparent 70%),
+          linear-gradient(160deg, var(--navy-2), var(--navy));
+      }
+      .front .pattern {
+        position: absolute;
+        inset: 0;
+        opacity: 0.09;
+      }
+      .front .trim {
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 2.2mm;
+        text-align: center;
+        color: #ffffff;
+      }
+      /* Contactless sign: tap the card on a phone (NFC tag inside the card). */
+      .front .nfc {
+        position: absolute;
+        bottom: 6.4mm;
+        left: 3.6mm;
+        width: 7mm;
+        height: 7mm;
+        fill: none;
+        stroke: var(--mint);
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+      .front .nfc circle {
+        fill: var(--mint);
+        stroke: none;
+      }
+      .front .nfc-hint {
+        position: absolute;
+        bottom: 3.2mm;
+        left: 3.4mm;
+        font-size: 1.45mm;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--mint-soft);
+        text-align: left;
+        line-height: 1.25;
+      }
+      /* Website QR (?src=tarjeta, counted in the console), with the ELITE badge. */
+      .front .qr-web {
+        position: absolute;
+        top: 3.2mm;
+        left: 3.4mm;
+        display: grid;
+        justify-items: center;
+        gap: 0.5mm;
+      }
+      .front .qr-web img {
+        width: 12.5mm;
+        height: 12.5mm;
+        border-radius: 1mm;
+        background: #ffffff;
+      }
+      .front .qr-web span {
+        font-size: 1.35mm;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--mint-soft);
+      }
+      .front .mark {
+        width: 19mm;
+        height: auto;
+      }
+      .front .word {
+        font-size: 6.4mm;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        line-height: 1;
+      }
+      .front .word b {
+        color: var(--mint);
+        font-weight: 800;
+      }
+      .front .tag {
+        font-size: 2.15mm;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--mint-soft);
+      }
+      .front .web {
+        margin-top: 1mm;
+        font-size: 2.3mm;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: rgba(255, 255, 255, 0.82);
+      }
+
+      /* ---------- Back: the map side ---------- */
+      .back {
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .back .map {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 91mm;
+        height: 38mm;
+      }
+      .back .map .roads rect {
+        fill: var(--paper);
+        stroke: var(--line);
+        stroke-width: 0.9;
+      }
+      .back .map .arrows path {
+        fill: none;
+        stroke: var(--line);
+        stroke-width: 1.1;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .back .map .street {
+        fill: var(--ink);
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+      .back .map .store {
+        fill: var(--navy);
+      }
+      .back .map .store-word {
+        fill: var(--mint);
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+      }
+      .back .map .poi rect {
+        fill: var(--amber);
+      }
+      .back .map .poi text {
+        fill: var(--ink);
+        font-size: 9px;
+        font-weight: 700;
+        paint-order: stroke;
+        stroke: var(--paper);
+        stroke-width: 3px;
+      }
+      .back .map .dot {
+        fill: #ffffff;
+        stroke: var(--navy);
+        stroke-width: 2;
+      }
+      .back .map .park rect {
+        fill: rgba(0, 201, 162, 0.22);
+        stroke: rgba(0, 150, 120, 0.7);
+        stroke-width: 0.9;
+      }
+      .back .map .park text {
+        fill: var(--ink);
+        font-size: 9px;
+        font-weight: 700;
+      }
+      .back .info {
+        position: absolute;
+        left: 3mm;
+        top: 38mm;
+        width: 85mm;
+        height: 16mm;
+        padding: 1.4mm 4mm 0 4mm;
+        display: grid;
+        grid-template-columns: 1fr 1fr 13mm;
+        gap: 1.1mm 3mm;
+        align-content: start;
+        font-size: 2.05mm;
+        font-weight: 600;
+        line-height: 1.2;
+        border-top: 0.35mm solid var(--line);
+      }
+      .back .info div {
+        display: flex;
+        align-items: center;
+        gap: 1.4mm;
+      }
+      .back .info svg {
+        flex: none;
+        width: 3.2mm;
+        height: 3.2mm;
+        fill: none;
+        stroke: var(--navy);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .back .info .wide {
+        grid-column: 1 / 3;
+      }
+      .back .info .review {
+        grid-column: 3;
+        grid-row: 1 / span 3;
+        display: grid;
+        justify-items: center;
+        gap: 0.2mm;
+        margin-top: -1mm;
+      }
+      .back .info .review img {
+        width: 11.6mm;
+        height: 11.6mm;
+      }
+      .back .info .review span {
+        font-size: 1.45mm;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .back .info strong {
+        font-weight: 800;
+      }
+      .back .stripe {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 91mm;
+        height: 4.4mm;
+        background: var(--navy);
+      }
+      .back .stripe::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: -0.9mm;
+        width: 91mm;
+        height: 0.5mm;
+        background: var(--mint);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- FRONT -->
+    <section class="card front" id="front">
+      <svg class="pattern" viewBox="0 0 91 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="hex" width="9" height="15.6" patternUnits="userSpaceOnUse">
+            <path d="M4.5 0 L9 2.6 L9 7.8 L4.5 10.4 L0 7.8 L0 2.6 Z" fill="none" stroke="#7eead4" stroke-width="0.25" />
+          </pattern>
+        </defs>
+        <rect width="91" height="60" fill="url(#hex)" />
+      </svg>
+      <div class="trim">
+        <svg class="nfc" viewBox="0 0 24 24" aria-label="Acerca tu celular: tarjeta con NFC">
+          <circle cx="5" cy="12" r="1.8" />
+          <path d="M9 8.5a5 5 0 0 1 0 7" />
+          <path d="M12.5 5.5a9.5 9.5 0 0 1 0 13" />
+          <path d="M16 2.5a14 14 0 0 1 0 19" />
+        </svg>
+        <p class="nfc-hint">ACERCA TU CELULAR<br />PARA CALIFICARNOS</p>
+        <div class="qr-web">
+          <img src="qr-tarjeta-web.png" alt="QR a élité.com" />
+          <span>PIDE EN LÍNEA</span>
+        </div>
+        <svg class="mark" viewBox="22 22 56 60" fill="none" aria-label="Élité Intel">
+          <path d="M38 48 L49.5 54.6 L49.5 67.8 L38 74.4 L26.5 67.8 L26.5 54.6 Z" stroke="#2b5f91" stroke-width="2.8" stroke-linejoin="round" />
+          <path d="M62 48 L73.5 54.6 L73.5 67.8 L62 74.4 L50.5 67.8 L50.5 54.6 Z" stroke="#2b5f91" stroke-width="2.8" stroke-linejoin="round" />
+          <path d="M50 30 L61.5 36.6 L61.5 49.8 L50 56.4 L38.5 49.8 L38.5 36.6 Z" stroke="#00c9a2" stroke-width="2.8" stroke-linejoin="round" />
+          <circle cx="38" cy="48" r="3.7" fill="#2b5f91" />
+          <circle cx="62" cy="48" r="3.7" fill="#2b5f91" />
+          <circle cx="50" cy="56.4" r="4" fill="#7eead4" stroke="#ffffff" stroke-width="0.4" />
+        </svg>
+        <p class="word">ÉLITÉ <b>INTEL</b></p>
+        <p class="tag">Papelería · Recargas · Impresiones</p>
+        <p class="web">élité.com</p>
+      </div>
+    </section>
+
+    <!-- BACK -->
+    <section class="card back" id="back">
+      <svg class="map" viewBox="8 -22 470 196" preserveAspectRatio="xMidYMid slice" aria-label="Mapa: Cra 32 entre Calle 10 y Calle 11, en diagonal a la Panadería Los Pinos">
+        <g transform="rotate(-24 200 84)">
+          <g class="roads">
+            <rect x="-120" y="150" width="640" height="22" />
+            <rect x="-120" y="64" width="640" height="18" />
+            <rect x="-120" y="-20" width="640" height="18" />
+            <rect x="60" y="-140" width="20" height="440" />
+            <rect x="196" y="-140" width="24" height="440" />
+            <rect x="334" y="-140" width="20" height="440" />
+          </g>
+          <g class="arrows">
+            <path d="M0 161 h16 m-5 -4 l5 4 l-5 4" />
+            <path d="M300 73 h-16 m5 -4 l-5 4 l5 4" />
+            <path d="M208 20 v16 m-4 -5 l4 5 l4 -5" />
+          </g>
+          <text class="street" x="240" y="165">CALLE 10</text>
+          <text class="street" x="96" y="77">CALLE 11</text>
+          <text class="street" x="96" y="-7">CALLE 12</text>
+          <text class="street" transform="translate(212 146) rotate(-90)">CARRERA 32</text>
+          <text class="street" transform="translate(74 60) rotate(-90)">CARRERA 33</text>
+          <text class="street" transform="translate(348 150) rotate(-90)">CARRERA 31</text>
+          <!-- The shop: Cra 32 # 10-48, between Calle 10 and Calle 11 -->
+          <rect class="store" x="230" y="92" width="86" height="50" rx="5" />
+          <text class="store-word" x="273" y="123" text-anchor="middle">ELITE</text>
+          <circle class="dot" cx="224" cy="117" r="5" />
+          <!-- Landmarks -->
+          <g class="poi">
+            <rect x="180" y="46" width="11" height="11" rx="2.5" />
+            <text x="175" y="55" text-anchor="end">Panadería Los Pinos</text>
+            <rect x="232" y="182" width="11" height="11" rx="2.5" />
+            <text x="249" y="191">La Normal ↓</text>
+          </g>
+          <!-- Parque San Felipe: southeast, past Carrera 31 and Calle 10 -->
+          <g class="park">
+            <rect x="362" y="178" width="90" height="56" rx="5" />
+            <text x="370" y="194">Parque</text>
+            <text x="370" y="206">San Felipe ↘</text>
+          </g>
+        </g>
+      </svg>
+      <div class="info">
+        <div>
+          <svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.4L3 21z" /><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2.3.9v1.8c-4.4.4-8.4-3.6-8-8h1.8l.9 2.3L9 9.5z" /></svg>
+          <span><strong>300 120 8303</strong></span>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18" /></svg>
+          <span><strong>élité.com</strong></span>
+        </div>
+        <div class="wide">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          <span>Cra 32 # 10-48 · Barrio La Aurora, Pasto</span>
+        </div>
+        <div class="wide">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          <span>Lun a vie 8 a. m. a 6 p. m. · Sáb y festivos 8 a. m. a 3 p. m.</span>
+        </div>
+        <div class="review">
+          <img src="qr-tarjeta-resena.png" alt="QR para calificarnos en Google" />
+          <span>★ CALIFÍCANOS</span>
+        </div>
+      </div>
+      <div class="stripe"></div>
+    </section>
+  </body>
+</html>

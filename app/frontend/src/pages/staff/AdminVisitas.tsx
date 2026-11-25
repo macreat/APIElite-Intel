@@ -39,7 +39,7 @@ const EVENT_LABELS: Record<string, string> = {
   product_category: "Categoría de producto",
   signup: "Cuenta creada",
   review_click: "Reseña en Google (mensaje)",
-  review_qr_scan: "Escaneo del QR de reseñas",
+  qr_scan: "Escaneo de QR",
   virtual_tour: "Recorrido virtual",
 };
 
