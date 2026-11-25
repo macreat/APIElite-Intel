@@ -246,14 +246,18 @@ export function Home() {
 
       <section className="xp-reveal" aria-labelledby="reveal-title">
         <div className="xp-reveal__stage">
-          <img
-            className="xp-reveal__img"
-            src="/experience/counter.webp"
-            srcSet="/experience/counter-sm.webp 960w, /experience/counter.webp 1920w"
-            sizes="100vw"
-            alt="Gemelo digital de la tienda Élité Intel: la vitrina de papelería, el mostrador con el computador y la impresora, y la pared de accesorios, trazados con las líneas de la marca"
-            loading="lazy"
-          />
+          {/* The hexagon clips the media; the twin drifts and a scan line sweeps inside it. */}
+          <div className="xp-reveal__media">
+            <img
+              className="xp-reveal__img"
+              src="/experience/counter.webp"
+              srcSet="/experience/counter-sm.webp 960w, /experience/counter.webp 1920w, /experience/counter-2x.webp 2752w"
+              sizes="100vw"
+              alt="Gemelo digital en 3D de la tienda Élité Intel: la vitrina de papelería, el escritorio con el computador de Elite Intel y la impresora, la ventana con plantas y la pared de accesorios, con las líneas menta de la marca"
+              loading="lazy"
+            />
+            <span className="xp-reveal__scan" aria-hidden="true" />
+          </div>
           <svg className="xp-reveal__outline" viewBox="-1 -1 2 2" aria-hidden="true">
             <path d="M0 -1 L0.866 -0.5 L0.866 0.5 L0 1 L-0.866 0.5 L-0.866 -0.5 Z" vectorEffect="non-scaling-stroke" />
           </svg>

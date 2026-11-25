@@ -62,7 +62,7 @@ ffmpeg -v error -y -i "$SRC/personal.jpeg" -filter_complex "drawbox=x=88:y=1069:
 ffmpeg -v error -y -i "$CLEAN" -vf "crop=760:760:450:560,scale=480:480" -c:v libwebp -quality 82 "$OUT/personal.webp"
 ffmpeg -v error -y -i "$CLEAN" -vf "crop=860:1075:340:130,eq=contrast=1.05:saturation=1.06,scale=640:-2:flags=lanczos,unsharp=3:3:0.3"   -c:v libwebp -quality 86 "$OUT/personal-retrato.webp"
 
-# The home reveal image (public/experience/counter.webp) is the shop's digital twin, drawn in a
-# browser: see scripts/digital-twin/README.md.
+# The home reveal image (public/experience/counter.webp) is the shop's 3D digital twin, generated
+# with AI from these media: see scripts/digital-twin/README.md.
 
 ls -la "$OUT"
