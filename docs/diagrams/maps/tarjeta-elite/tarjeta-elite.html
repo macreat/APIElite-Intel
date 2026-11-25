@@ -276,6 +276,39 @@
       .back .info strong {
         font-weight: 800;
       }
+      /* Second NFC tag (reviews). It sits behind the front's top-right corner, diagonally
+         opposite the front tag (bottom left), so a phone reads one tag at a time. */
+      .back .nfc-review {
+        position: absolute;
+        top: 5.6mm;
+        left: 5.6mm;
+        display: flex;
+        align-items: center;
+        gap: 1.3mm;
+        padding: 1.1mm 2.2mm 1.1mm 1.5mm;
+        border-radius: 1.6mm;
+        background: var(--navy);
+        box-shadow: 0 0 0 0.35mm var(--paper);
+      }
+      .back .nfc-review .nfc-icon {
+        width: 5.2mm;
+        height: 5.2mm;
+        fill: none;
+        stroke: var(--mint);
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+      .back .nfc-review .nfc-icon circle {
+        fill: var(--mint);
+        stroke: none;
+      }
+      .back .nfc-review p {
+        font-size: 1.45mm;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        line-height: 1.25;
+        color: var(--mint-soft);
+      }
       .back .stripe {
         position: absolute;
         left: 0;
@@ -313,10 +346,10 @@
           <path d="M12.5 5.5a9.5 9.5 0 0 1 0 13" />
           <path d="M16 2.5a14 14 0 0 1 0 19" />
         </svg>
-        <p class="nfc-hint">ACERCA TU CELULAR<br />PARA CALIFICARNOS</p>
+        <p class="nfc-hint">ACERCA TU CELULAR<br />Y PIDE EN LÍNEA</p>
         <div class="qr-web">
           <img src="qr-tarjeta-web.png" alt="QR a élité.com" />
-          <span>PIDE EN LÍNEA</span>
+          <span>ESCANEA Y PIDE</span>
         </div>
         <svg class="mark" viewBox="22 22 56 60" fill="none" aria-label="Élité Intel">
           <path d="M38 48 L49.5 54.6 L49.5 67.8 L38 74.4 L26.5 67.8 L26.5 54.6 Z" stroke="#2b5f91" stroke-width="2.8" stroke-linejoin="round" />
@@ -351,7 +384,7 @@
           </g>
           <text class="street" x="240" y="165">CALLE 10</text>
           <text class="street" x="96" y="77">CALLE 11</text>
-          <text class="street" x="96" y="-7">CALLE 12</text>
+          <text class="street" x="236" y="-7">CALLE 12</text>
           <text class="street" transform="translate(212 146) rotate(-90)">CARRERA 32</text>
           <text class="street" transform="translate(74 60) rotate(-90)">CARRERA 33</text>
           <text class="street" transform="translate(348 150) rotate(-90)">CARRERA 31</text>
@@ -374,6 +407,15 @@
           </g>
         </g>
       </svg>
+      <div class="nfc-review" aria-label="Acerca tu celular para calificarnos: tarjeta con NFC">
+        <svg class="nfc-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.8" />
+            <path d="M9 8.5a5 5 0 0 1 0 7" />
+            <path d="M12.5 5.5a9.5 9.5 0 0 1 0 13" />
+            <path d="M16 2.5a14 14 0 0 1 0 19" />
+          </svg>
+        <p>ACERCA TU CELULAR<br />PARA CALIFICARNOS</p>
+      </div>
       <div class="info">
         <div>
           <svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.4L3 21z" /><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2.3.9v1.8c-4.4.4-8.4-3.6-8-8h1.8l.9 2.3L9 9.5z" /></svg>
