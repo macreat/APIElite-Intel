@@ -1,0 +1,151 @@
+<title>Resultados encuesta del café</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: one column of question cards; each option is a number field beside its own bar. */
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --fg: #0f1a33;
+    --muted: #5b6b86;
+    --line: #dde3ee;
+    --mint: #00a887;
+    --bar: #c9efe6;
+    --font: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0b1222; --card: #121c33; --fg: #e8eef8; --muted: #93a2bd; --line: #22304f; --mint: #00c9a2; --bar: #134a45; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #0b1222; --card: #121c33; --fg: #e8eef8; --muted: #93a2bd; --line: #22304f; --mint: #00c9a2; --bar: #134a45; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+  .wrap { max-width: 760px; margin: 0 auto; padding-block: 2rem 3rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 1rem; }
+  h1 { margin: 0; font-size: 1.6rem; text-wrap: balance; }
+  .lede { margin: 0; color: var(--muted); }
+  .summary { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: .35rem .9rem; font-variant-numeric: tabular-nums; }
+  .pill strong { color: var(--mint); }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; display: grid; gap: .6rem; }
+  .q h2 { margin: 0; font-size: 1rem; }
+  .q .n { color: var(--muted); font-size: .85rem; font-weight: 400; }
+  .opt { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: .6rem; align-items: center; }
+  .label { position: relative; border-radius: 8px; overflow: hidden; padding: .45rem .7rem; min-width: 0; }
+  .label .fill { position: absolute; inset: 0 auto 0 0; background: var(--bar); width: 0; transition: width .25s; }
+  .label span { position: relative; display: flex; justify-content: space-between; gap: .5rem; }
+  .label em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+  .opt.top .label em { color: var(--mint); font-weight: 700; }
+  input { width: 100%; font: inherit; padding: .45rem .5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); text-align: center; font-variant-numeric: tabular-nums; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
+  .warn { margin: 0; font-size: .85rem; color: #c0392b; }
+  .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  button { font: inherit; padding: .55rem 1rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  button.primary { background: var(--mint); border-color: var(--mint); color: #04231c; font-weight: 600; }
+  #csv { width: 100%; min-height: 9rem; font-family: ui-monospace, Consolas, monospace; font-size: .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); padding: .6rem; }
+  @media (prefers-reduced-motion: reduce) { .label .fill { transition: none; } }
+</style>
+
+<div class="wrap">
+  <h1>Resultados de la encuesta del café</h1>
+  <p class="lede">Escribe el total de cada fila de la hoja (cuántas X tiene). Los porcentajes se calculan solos y quedan guardados en este dispositivo.</p>
+  <div class="summary" id="summary"></div>
+  <div id="questions"></div>
+  <div class="actions">
+    <button type="button" class="primary" id="copy">Copiar resultados (CSV)</button>
+    <button type="button" id="example">Cargar ejemplo</button>
+    <button type="button" id="clear">Borrar todo</button>
+  </div>
+  <textarea id="csv" readonly aria-label="Resultados en formato CSV"></textarea>
+</div>
+
+<script>
+const QUESTIONS = [
+  ["¿Cómo haces hoy tus impresiones?", ["Traigo el archivo al local (USB, correo)", "Lo mando por WhatsApp", "Imprimo en casa o en otro lugar"]],
+  ["¿Pedirías desde el celular y recogerías listo, sin fila?", ["Sí, seguro", "Tal vez", "No, prefiero venir"]],
+  ["¿Qué servicio usas más?", ["Impresiones y copias", "Recargas y pagos Bemóvil", "Papelería"]],
+  ["¿Cómo prefieres pagar?", ["Efectivo en la tienda", "Nequi o transferencia", "Tarjeta"]],
+  ["¿Qué te haría usar élité.com?", ["10 % de descuento por crear tu cuenta", "No hacer fila", "Aviso por WhatsApp cuando esté listo"]],
+  ["¿Cómo conociste Élité Intel?", ["Paso por aquí / vivo cerca", "Me lo recomendaron", "Redes sociales o Google"]],
+];
+const LETTERS = ["A", "B", "C"];
+const KEY = "encuesta-cafe-v1";
+// Example numbers, only shown when "Cargar ejemplo" is pressed.
+const EXAMPLE = [[22, 21, 7], [26, 17, 7], [24, 18, 8], [15, 31, 4], [14, 23, 13], [30, 12, 8]];
+
+let counts = QUESTIONS.map(() => [0, 0, 0]);
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (Array.isArray(saved) && saved.length === QUESTIONS.length) counts = saved;
+} catch { /* storage blocked: start empty */ }
+
+const box = document.getElementById("questions");
+box.innerHTML = QUESTIONS.map(([q, opts], qi) => `
+  <section class="q" aria-labelledby="q${qi}">
+    <h2 id="q${qi}">${qi + 1}. ${q} <span class="n" id="n${qi}"></span></h2>
+    ${opts.map((o, oi) => `
+      <div class="opt" id="row${qi}-${oi}">
+        <label class="label" for="in${qi}-${oi}"><span class="fill" id="fill${qi}-${oi}"></span><span><b>${LETTERS[oi]} · ${o}</b><em id="pct${qi}-${oi}">0 %</em></span></label>
+        <input id="in${qi}-${oi}" type="number" min="0" max="50" inputmode="numeric" value="${counts[qi][oi] || ""}" placeholder="0">
+      </div>`).join("")}
+    <p class="warn" id="warn${qi}" hidden></p>
+  </section>`).join("");
+
+function render() {
+  const people = Math.max(...counts.map((c) => c[0] + c[1] + c[2]));
+  const rows = [["pregunta", "opcion", "texto", "personas", "porcentaje"]];
+  counts.forEach((c, qi) => {
+    const total = c[0] + c[1] + c[2];
+    const top = Math.max(...c);
+    document.getElementById(`n${qi}`).textContent = total ? `· ${total} respuestas` : "";
+    c.forEach((v, oi) => {
+      const pct = total ? Math.round((v / total) * 100) : 0;
+      document.getElementById(`pct${qi}-${oi}`).textContent = `${v} · ${pct} %`;
+      document.getElementById(`fill${qi}-${oi}`).style.width = `${pct}%`;
+      document.getElementById(`row${qi}-${oi}`).classList.toggle("top", total > 0 && v === top);
+      rows.push([qi + 1, LETTERS[oi], `"${QUESTIONS[qi][1][oi]}"`, v, `${pct}%`]);
+    });
+    const warn = document.getElementById(`warn${qi}`);
+    warn.hidden = !(people && total !== people);
+    warn.textContent = `Esta pregunta suma ${total} y la que más suma tiene ${people}. Revisa el conteo de la hoja.`;
+  });
+  const winners = counts.map((c, qi) => c[0] + c[1] + c[2] ? QUESTIONS[qi][1][c.indexOf(Math.max(...c))] : null);
+  document.getElementById("summary").innerHTML = people
+    ? `<span class="pill">Personas encuestadas: <strong>${people}</strong></span>
+       <span class="pill">Pedirían desde el celular: <strong>${pctOf(1, 0)} %</strong> sí · ${pctOf(1, 1)} % tal vez</span>
+       <span class="pill">Lo que más los motiva: <strong>${winners[4] ?? "-"}</strong></span>`
+    : `<span class="pill">Todavía no hay datos: escribe los totales de la hoja.</span>`;
+  document.getElementById("csv").value = rows.map((r) => r.join(",")).join("\n");
+  try { localStorage.setItem(KEY, JSON.stringify(counts)); } catch { /* not saved, still shown */ }
+}
+
+function pctOf(qi, oi) {
+  const t = counts[qi][0] + counts[qi][1] + counts[qi][2];
+  return t ? Math.round((counts[qi][oi] / t) * 100) : 0;
+}
+
+box.addEventListener("input", (event) => {
+  const m = event.target.id.match(/^in(\d)-(\d)$/);
+  if (!m) return;
+  const v = Math.max(0, Math.min(50, parseInt(event.target.value, 10) || 0));
+  counts[+m[1]][+m[2]] = v;
+  render();
+});
+
+function fill(data) {
+  counts = data.map((c) => [...c]);
+  counts.forEach((c, qi) => c.forEach((v, oi) => { document.getElementById(`in${qi}-${oi}`).value = v || ""; }));
+  render();
+}
+document.getElementById("example").addEventListener("click", () => fill(EXAMPLE));
+const clearBtn = document.getElementById("clear");
+clearBtn.addEventListener("click", () => {
+  if (clearBtn.dataset.armed) { delete clearBtn.dataset.armed; clearBtn.textContent = "Borrar todo"; fill(QUESTIONS.map(() => [0, 0, 0])); return; }
+  clearBtn.dataset.armed = "1";
+  clearBtn.textContent = "Toca otra vez para borrar";
+  setTimeout(() => { delete clearBtn.dataset.armed; clearBtn.textContent = "Borrar todo"; }, 3000);
+});
+document.getElementById("copy").addEventListener("click", async () => {
+  const area = document.getElementById("csv");
+  try { await navigator.clipboard.writeText(area.value); document.getElementById("copy").textContent = "Copiado"; }
+  catch { area.select(); }
+});
+render();
+</script>
