@@ -49,6 +49,9 @@ services:
       WHATSAPP_BOT_URL: http://whatsapp-bot:9310
       WHATSAPP_BOT_TOKEN: ${BOT_TOKEN:-dev-bot-token-change-me}
       SMS_PROVIDER: ${SMS_PROVIDER:-none}
+      # Welcome email (Resend). Empty key: emails are recorded as skipped, nothing breaks.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
       TWILIO_FROM: ${TWILIO_FROM:-}

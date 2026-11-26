@@ -83,6 +83,7 @@ async def enqueue(
     order_id: str | None = None,
     attachment_upload_id: str | None = None,
     attachment_name: str | None = None,
+    subject: str | None = None,
 ) -> OutboundMessage | None:
     if not recipient:
         return None
@@ -91,6 +92,7 @@ async def enqueue(
     message = OutboundMessage(
         channel=channel,
         recipient=recipient,
+        subject=subject,
         body=body,
         kind=kind,
         order_id=order_id,
@@ -136,7 +138,9 @@ async def deliver_due(session: AsyncSession, limit: int = 20) -> int:
             message.status = "skipped"
             message.last_error = f"{message.channel} channel not configured"
             continue
-        outcome = await channel.send(message.recipient, message.body, _attachment(message))
+        outcome = await channel.send(
+            message.recipient, message.body, _attachment(message), subject=message.subject
+        )
         message.attempts += 1
         if outcome.ok:
             message.status = "sent"

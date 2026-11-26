@@ -39,6 +39,9 @@ class Order(Base):
     deposit_cop: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # What the shop says to the customer when the order is finished (farewell and confirmation).
     closing_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Welcome bonus applied at creation: amount_cop is already net of this discount.
+    discount_cop: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    bonus_code: Mapped[str | None] = mapped_column(String(20), nullable=True)
 
     @property
     def amount_due_cop(self) -> int:

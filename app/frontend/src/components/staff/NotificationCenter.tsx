@@ -4,7 +4,15 @@ import { Bell, Volume2, VolumeX, X } from "lucide-react";
 import { listStaffNotifications, markAllNotificationsRead } from "../../api/admin";
 import type { StaffNotification } from "../../api/types";
 import { useAdminSocket } from "../../hooks/useAdminSocket";
-import { announce, setSpeakerEnabled, speakerEnabled, speakerUnlocked, speechSupported, unlockSpeaker } from "../../lib/speaker";
+import {
+  announce,
+  autoplayAllowed,
+  setSpeakerEnabled,
+  speakerEnabled,
+  speakerUnlocked,
+  speechSupported,
+  unlockSpeaker,
+} from "../../lib/speaker";
 import { relativeTime } from "../../lib/time";
 
 const MAX_ITEMS = 60;
@@ -104,7 +112,19 @@ export function NotificationCenter() {
     }
   }, [status, load]);
 
-  // After a reload the speaker is "on" but the browser keeps it mute until the first touch.
+  // After a reload the speaker is "on". Where the browser allows autoplay for the console (the
+  // counter PC) it sounds right away; elsewhere it stays mute until the first touch.
+  useEffect(() => {
+    if (!speaker || audioReady) return undefined;
+    let alive = true;
+    void autoplayAllowed().then((allowed) => {
+      if (alive && allowed) setAudioReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [speaker, audioReady]);
+
   useEffect(() => {
     if (!speaker || audioReady) return undefined;
     const unlock = () => {

@@ -30,6 +30,8 @@ class OrderOut(BaseModel):
     deposit_cop: int | None = None
     amount_due_cop: int = 0
     closing_message: str | None = None
+    discount_cop: int | None = None
+    bonus_code: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -60,6 +62,7 @@ class OrderTrackOut(BaseModel):
     transfer_reported_at: datetime | None = None
     # The shop's farewell and confirmation message, once the order is finished.
     closing_message: str | None = None
+    discount_cop: int | None = None
 
 
 class AdminOrderPatch(BaseModel):

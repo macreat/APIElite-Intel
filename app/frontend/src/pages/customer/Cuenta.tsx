@@ -12,6 +12,7 @@ import { Money } from "../../components/ui/Money";
 import { ErrorNote, Spinner } from "../../components/ui/Feedback";
 import { useAuth } from "../../state/AuthContext";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { MyBonusCard } from "../../components/ui/MyBonusCard";
 
 const SERVICE_LABELS: Record<string, string> = {
   topup: "Recarga",
@@ -357,6 +358,8 @@ function Profile() {
         </button>
       </div>
       <p className="muted">{[user.phone && formatPhoneInput(user.phone), user.email].filter(Boolean).join(" · ")}</p>
+
+      <MyBonusCard />
 
       <div className="card mt-4 stack">
         <label className="check-row">

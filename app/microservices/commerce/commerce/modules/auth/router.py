@@ -57,6 +57,9 @@ async def register(
         accepts_offers=body.accepts_offers,
         ip_hash=ip_hash(client_ip(request)),
     )
+    from ..bonus.service import welcome_new_customer
+
+    await welcome_new_customer(session, user)
     return await _pair(session, user, request)
 
 

@@ -139,11 +139,23 @@ async def create_order(
     customer_phone: str | None = None,
     with_pickup_code: bool = False,
     deposit: bool = False,
+    bonus_code: str | None = None,
 ) -> Order:
     """Create a CREATED order and immediately move it to AWAITING_PAYMENT.
 
+    A welcome bonus (typed code, or the signed-in customer's own) lowers `amount_cop` before
+    anything else looks at it, and is consumed in the same transaction as the order.
     Caller is responsible for the idempotency lookup before calling this.
     """
+    from ..bonus import service as bonus_service
+
+    bonus = await bonus_service.resolve(
+        session, service=service, code=bonus_code, customer_id=customer_id
+    )
+    discount = bonus_service.discount_for(amount_cop, bonus.percent) if bonus else 0
+    if bonus is not None and discount == 0:
+        bonus = None  # nothing to discount yet (price to be quoted): keep the bonus for later
+    amount_cop -= discount
     ensure_payment_method_available(payment_method, amount_cop, deposit)
     order = Order(
         id=new_order_id(),
@@ -158,9 +170,13 @@ async def create_order(
         customer_name=customer_name,
         customer_phone=customer_phone,
         deposit_cop=deposit_for(amount_cop) if deposit else None,
+        discount_cop=discount or None,
+        bonus_code=bonus.code if bonus else None,
     )
     session.add(order)
     await session.flush()
+    if bonus is not None:
+        await bonus_service.redeem(session, bonus, order.id)
 
     session.add(
         OrderEvent(

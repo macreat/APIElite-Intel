@@ -109,6 +109,18 @@ export interface CreatePrintJobPayload {
   /** Optional: without it the order goes through, only without WhatsApp/SMS notices. */
   customer_phone: string | null;
   deposit?: boolean;
+  /** Welcome bonus code; signed-in customers get their own without it. */
+  bonus_code?: string | null;
+}
+
+export type BonusService = "print" | "catalog";
+
+export interface Bonus {
+  code: string;
+  percent: number;
+  services: BonusService[];
+  expires_at: string;
+  status: "active" | "used" | "expired";
 }
 
 export interface PrintRate {
@@ -150,6 +162,7 @@ export interface CartCheckoutPayload {
   customer_name: string;
   customer_phone: string;
   deposit?: boolean;
+  bonus_code?: string | null;
 }
 
 export interface OrderTimelineEvent {
@@ -190,6 +203,8 @@ export interface TrackedOrder {
   transfer_reported_at: string | null;
   /** The shop's farewell and confirmation message, once the order is finished. */
   closing_message?: string | null;
+  /** Welcome bonus discount; amount_cop is already net of it. */
+  discount_cop?: number | null;
 }
 
 export interface SandboxPaymentSummary {
@@ -235,6 +250,8 @@ export interface OrderSummary {
   deposit_cop?: number | null;
   /** What is transferred before preparing: the deposit, or the total. Always sent by the server. */
   amount_due_cop: number;
+  discount_cop?: number | null;
+  bonus_code?: string | null;
 }
 
 /** An order as staff see it: the same fields plus the service payload the agent receives. */

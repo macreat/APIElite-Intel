@@ -220,7 +220,7 @@ export function Home() {
             Recargas, impresiones y papelería. Pides desde el celular y lo dejamos listo en el mostrador.
           </p>
           <div className="xp-hero__actions">
-            <Link to="/recargas" className="btn btn-bubble">
+            <Link to="/impresiones?tipo=normal&tinta=color" className="btn btn-bubble">
               Hacer un pedido
             </Link>
             <a href="#track-title" className="btn btn-ghost">
@@ -326,7 +326,7 @@ export function Home() {
         <div className="xp-outro__row container container--site">
           <BrandMark className="xp-outro__mark" />
           <p>Recargas, impresiones y papelería, listas en el mostrador.</p>
-          <Link to="/recargas" className="btn btn-primary">
+          <Link to="/impresiones?tipo=normal&tinta=color" className="btn btn-primary">
             Hacer un pedido
           </Link>
         </div>

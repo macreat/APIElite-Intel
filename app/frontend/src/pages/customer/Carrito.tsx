@@ -14,13 +14,18 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { usePaymentMethods } from "../../hooks/useOnlinePayments";
 import { PaymentPicker } from "../../components/ui/PaymentPicker";
 import { depositFor, effectivePayment, requiresPrepayment } from "../../lib/payments";
+import { BonusField, type AppliedBonus } from "../../components/ui/BonusField";
+import { bonusDiscount } from "../../lib/bonus";
 
 const ALLOWED_PAYMENTS: PaymentMethod[] = ["store", "transfer", "online"];
 
 export function Carrito() {
   const methods = usePaymentMethods();
-  const { state, dispatch, total } = useCart();
+  const { state, dispatch, total: subtotal } = useCart();
   const navigate = useNavigate();
+  const [bonus, setBonus] = useState<AppliedBonus | null>(null);
+  const discount = bonus ? bonusDiscount(subtotal, bonus.percent) : 0;
+  const total = subtotal - discount;
 
   const [customerName, setCustomerName] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
@@ -46,6 +51,7 @@ export function Carrito() {
         deposit: depositOn,
         customer_name: customerName,
         customer_phone: normalizePhone(phoneInput),
+        bonus_code: bonus && !bonus.automatic ? bonus.code : null,
       });
       if (paymentMethod === "online" && response.checkout_url) {
         const token = extractCheckoutToken(response.checkout_url);
@@ -140,9 +146,17 @@ export function Carrito() {
       </div>
 
       <div className="card mt-4">
-        <p className="total-line">
+        <BonusField service="catalog" totalCop={subtotal} value={bonus} onChange={setBonus} />
+        <p className="total-line mt-3">
           <span>Total</span>
-          <Money amountCop={total} />
+          <span>
+            {discount > 0 && (
+              <s className="muted small total-line__before">
+                <Money amountCop={subtotal} />
+              </s>
+            )}
+            <Money amountCop={total} />
+          </span>
         </p>
         <div className="form-row mt-3">
           <label htmlFor="cartName">Tu nombre</label>

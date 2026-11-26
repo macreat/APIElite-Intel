@@ -59,6 +59,8 @@ class PrintJobCreate(BaseModel):
     customer_name: str | None = None
     customer_phone: str | None = None
     deposit: bool = False
+    # Welcome bonus code; signed-in customers get their own without typing it.
+    bonus_code: str | None = Field(default=None, max_length=20)
 
 
 class PrintJobCreated(BaseModel):

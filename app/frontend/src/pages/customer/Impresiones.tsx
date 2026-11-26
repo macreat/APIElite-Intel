@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Camera, FileText, MessageCircle, ScanBarcode, UploadCloud } from "lucide-react";
 import { extractCheckoutToken } from "../../lib/checkoutToken";
 import {
@@ -37,6 +37,8 @@ import { useStoreContact } from "../../hooks/useStoreContact";
 import { whatsappLink } from "../../lib/whatsapp";
 import { trackEvent } from "../../lib/analytics";
 import { useAuth } from "../../state/AuthContext";
+import { BonusField, type AppliedBonus } from "../../components/ui/BonusField";
+import { bonusDiscount } from "../../lib/bonus";
 
 interface FileEntry {
   localId: string;
@@ -178,10 +180,16 @@ export function Impresiones() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // "Hacer un pedido" opens /impresiones?tipo=normal&tinta=color: what most people ask for.
+  const [searchParams] = useSearchParams();
+  const linkedType = searchParams.get("tipo");
+  const linkedInk = searchParams.get("tinta");
 
   const [rates, setRates] = useState<PrintRate[]>([]);
-  const [printType, setPrintType] = useState<PrintType | null>(null);
-  const [defaultColor, setDefaultColor] = useState<PrintColor>("bw");
+  const [printType, setPrintType] = useState<PrintType | null>(
+    linkedType === "laser" || linkedType === "normal" || linkedType === "photo" ? linkedType : null,
+  );
+  const [defaultColor, setDefaultColor] = useState<PrintColor>(linkedInk === "color" ? "color" : "bw");
   const [defaultPaper, setDefaultPaper] = useState<PrintPaper>("bond");
   const [defaultPhotoSize, setDefaultPhotoSize] = useState<PrintSize>("10x15");
 
@@ -190,7 +198,9 @@ export function Impresiones() {
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
-  const quoteTotal = quote?.total ?? null;
+  const [bonus, setBonus] = useState<AppliedBonus | null>(null);
+  const discount = bonus ? bonusDiscount(quote?.total ?? null, bonus.percent) : 0;
+  const quoteTotal = quote ? quote.total - discount : null;
 
   const [customerName, setCustomerName] = useState(user?.name ?? "");
   const [phoneInput, setPhoneInput] = useState(user?.phone ?? "");
@@ -386,6 +396,7 @@ export function Impresiones() {
         customer_name: customerName,
         customer_phone: phoneEmpty ? null : normalizePhone(phoneInput),
         deposit: depositOn,
+        bonus_code: bonus && !bonus.automatic ? bonus.code : null,
       });
       if (paymentMethod === "online" && response.checkout_url) {
         const token = extractCheckoutToken(response.checkout_url);
@@ -648,9 +659,17 @@ export function Impresiones() {
           {!quoting && quoteError && <ErrorNote message={quoteError} />}
           {!quoting && quote && (
             <>
-              <p className="total-line" aria-live="polite">
+              <BonusField service="print" totalCop={quote.total} value={bonus} onChange={setBonus} />
+              <p className="total-line mt-3" aria-live="polite">
                 <span>Total</span>
-                <Money amountCop={quote.total} />
+                <span>
+                  {discount > 0 && (
+                    <s className="muted small total-line__before">
+                      <Money amountCop={quote.total} />
+                    </s>
+                  )}
+                  <Money amountCop={quote.total - discount} />
+                </span>
               </p>
               {quote.estimated && (
                 <p className="muted">Estimado: el precio de los archivos sin conteo de páginas (Word, o un PDF que no pudimos abrir) se confirma al validarlos en la tienda.</p>

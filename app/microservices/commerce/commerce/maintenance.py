@@ -27,6 +27,7 @@ from .db import AsyncSessionLocal
 
 # Children before parents, so it works without cascades (SQLite in tests, Postgres in prod).
 ACTIVITY_TABLES = (
+    "bonuses",
     "order_events",
     "order_items",
     "topup_details",

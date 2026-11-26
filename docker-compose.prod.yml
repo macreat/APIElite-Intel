@@ -35,6 +35,9 @@ services:
       TRANSFER_HOLDER: ${TRANSFER_HOLDER:-}
       WHATSAPP_BOT_TOKEN: ${BOT_TOKEN:?set BOT_TOKEN, for example with openssl rand -hex 32}
       SMS_PROVIDER: ${SMS_PROVIDER:-none}
+      # Welcome email (Resend). Empty key: emails are recorded as skipped, nothing breaks.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
       # The sandbox lets anyone approve their own payment: keep online payment off until a real gateway exists.
       ONLINE_PAYMENTS_ENABLED: ${ONLINE_PAYMENTS_ENABLED:-false}
       ELITE_CONNECTOR_URL: ${ELITE_CONNECTOR_URL:-}

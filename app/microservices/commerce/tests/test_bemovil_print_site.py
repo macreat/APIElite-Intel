@@ -228,7 +228,7 @@ def test_print_files_reach_the_store_whatsapp_and_the_console(client, monkeypatc
     monkeypatch.setattr(settings, "store_notify_whatsapp", "573001208303")
     sent = []
 
-    async def fake_send(recipient, body, attachment=None):
+    async def fake_send(recipient, body, attachment=None, subject=None):
         sent.append((recipient, body, attachment))
         return DeliveryResult(ok=True, provider_id="m")
 

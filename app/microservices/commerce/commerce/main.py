@@ -28,6 +28,8 @@ from .modules.analytics import router as analytics_router
 from .modules.auth import router as auth_router
 from .modules.bemovil import router as bemovil_router
 from .modules.bemovil import service as bemovil_service
+from .modules.bonus import router as bonus_router
+from .modules.bonus import service as bonus_service
 from .modules.catalog import admin_router as catalog_admin_router
 from .modules.catalog import router as catalog_router
 from .modules.catalog import service as catalog_service
@@ -72,6 +74,7 @@ def wire_modules() -> None:
     admin_hub.wire()
     connector_service.wire()
     notify_service.wire()
+    bonus_service.wire()
 
 
 @asynccontextmanager
@@ -150,6 +153,7 @@ app.include_router(admin_router.router, prefix=API_PREFIX)
 app.include_router(admin_insights_router.router, prefix=API_PREFIX)
 app.include_router(bemovil_router.router, prefix=API_PREFIX)
 app.include_router(analytics_router.router, prefix=API_PREFIX)
+app.include_router(bonus_router.router, prefix=API_PREFIX)
 app.include_router(agent_router.files_router, prefix=API_PREFIX)
 
 # WebSocket endpoints at the root, proxied directly by nginx.

@@ -410,6 +410,11 @@ export function AdminQueue() {
             <p className="drawer__amount">
               <Money amountCop={selectedOrder.amount_cop} />
             </p>
+            {selectedOrder.discount_cop ? (
+              <p className="muted small">
+                Ya tiene descontada la bonificación {selectedOrder.bonus_code} (−{formatCOP(selectedOrder.discount_cop)}). Cobra este valor.
+              </p>
+            ) : null}
             {selectedOrder.deposit_cop ? (
               <div className="callout mt-2">
                 <p>

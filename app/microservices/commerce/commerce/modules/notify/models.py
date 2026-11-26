@@ -11,15 +11,18 @@ def utcnow() -> datetime:
 
 
 class OutboundMessage(Base):
-    """Outbox for WhatsApp and SMS. Rows are written in the request that causes them and
+    """Outbox for WhatsApp, SMS and email. Rows are written in the request that causes them and
     delivered by a background sender with retries, so a slow or offline provider never
     blocks or loses a notification."""
 
     __tablename__ = "outbound_messages"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    channel: Mapped[str] = mapped_column(String(10), nullable=False)  # whatsapp | sms
-    recipient: Mapped[str] = mapped_column(String(20), nullable=False)  # digits with country code
+    channel: Mapped[str] = mapped_column(String(10), nullable=False)  # whatsapp | sms | email
+    # Digits with country code, or an email address.
+    recipient: Mapped[str] = mapped_column(String(254), nullable=False)
+    # Email only; the body is then HTML.
+    subject: Mapped[str | None] = mapped_column(String(200), nullable=True)
     body: Mapped[str] = mapped_column(Text, nullable=False)
     kind: Mapped[str] = mapped_column(String(40), nullable=False)
     order_id: Mapped[str | None] = mapped_column(ForeignKey("orders.id"), nullable=True, index=True)

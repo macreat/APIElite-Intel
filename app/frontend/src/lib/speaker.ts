@@ -65,8 +65,27 @@ export function announce(text: string): void {
 
 /** Whether the page may play sound now: the browser saw a click or key press in this tab. */
 export function speakerUnlocked(): boolean {
+  if (audio?.state === "running") return true;
   const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
-  return activation ? activation.hasBeenActive : audio?.state === "running";
+  return activation ? activation.hasBeenActive : false;
+}
+
+/**
+ * Whether this browser lets the console play sound without a tap. True on the counter PC when
+ * autoplay is allowed for the site (the "Consola Élité" shortcut, or the browser's site
+ * setting); false in a normal browser after a reload, where the first touch unlocks it.
+ */
+export async function autoplayAllowed(): Promise<boolean> {
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "running") return true;
+    // A blocked resume() never settles: give it a moment, then read the state.
+    await Promise.race([audio.resume().catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 400))]);
+    // resume() changes the state behind the type checker's back.
+    return (audio.state as AudioContextState) === "running";
+  } catch {
+    return false;
+  }
 }
 
 /**

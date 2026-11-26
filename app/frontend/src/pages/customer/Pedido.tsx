@@ -47,6 +47,11 @@ export function Pedido() {
         Total: {order.amount_cop > 0 ? <Money amountCop={order.amount_cop} /> : "por cotizar"}
         <span className="muted"> · {PAYMENT_LABELS[order.payment_method] ?? order.payment_method}</span>
       </p>
+      {order.discount_cop ? (
+        <p className="muted small">
+          Incluye tu bonificación: −<Money amountCop={order.discount_cop} />
+        </p>
+      ) : null}
       {order.transfer && (
         <div className="mt-4">
           <TransferInstructions

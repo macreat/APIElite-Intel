@@ -1,7 +1,8 @@
 """Delivery channels behind one small interface, so providers can change without touching
-the outbox: the WhatsApp bot (app/whatsapp-bot) and Twilio SMS."""
+the outbox: the WhatsApp bot (app/whatsapp-bot), Twilio SMS and Resend email."""
 
 import logging
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -37,7 +38,11 @@ class Channel(ABC):
 
     @abstractmethod
     async def send(
-        self, recipient: str, body: str, attachment: Attachment | None = None
+        self,
+        recipient: str,
+        body: str,
+        attachment: Attachment | None = None,
+        subject: str | None = None,
     ) -> DeliveryResult: ...
 
 
@@ -51,7 +56,11 @@ class WhatsAppBotChannel(Channel):
         return {"Authorization": f"Bearer {settings.whatsapp_bot_token}"}
 
     async def send(
-        self, recipient: str, body: str, attachment: Attachment | None = None
+        self,
+        recipient: str,
+        body: str,
+        attachment: Attachment | None = None,
+        subject: str | None = None,
     ) -> DeliveryResult:
         payload: dict = {"to": recipient, "text": body}
         if attachment is not None:
@@ -109,7 +118,11 @@ class TwilioSmsChannel(Channel):
         )
 
     async def send(
-        self, recipient: str, body: str, attachment: Attachment | None = None
+        self,
+        recipient: str,
+        body: str,
+        attachment: Attachment | None = None,
+        subject: str | None = None,
     ) -> DeliveryResult:
         url = (
             "https://api.twilio.com/2010-04-01/Accounts/"
@@ -134,7 +147,61 @@ class TwilioSmsChannel(Channel):
         )
 
 
+_TAGS = re.compile(r"<[^>]+>")
+
+
+def plain_text(html: str) -> str:
+    """The text part of an email, for clients that do not render HTML."""
+    text = re.sub(r"(?i)<br\s*/?>|</p>|</h[1-6]>|</tr>|</li>", "\n", html)
+    text = re.sub(r"(?is)<(style|head)[^>]*>.*?</\1>", "", text)
+    text = _TAGS.sub("", text)
+    lines = [" ".join(line.split()) for line in text.splitlines()]
+    return "\n".join(line for line in lines if line).replace("&nbsp;", " ").replace("&amp;", "&")
+
+
+class ResendEmailChannel(Channel):
+    name = "email"
+
+    def configured(self) -> bool:
+        return bool(settings.resend_api_key and settings.email_from)
+
+    async def send(
+        self,
+        recipient: str,
+        body: str,
+        attachment: Attachment | None = None,
+        subject: str | None = None,
+    ) -> DeliveryResult:
+        payload: dict = {
+            "from": settings.email_from,
+            "to": [recipient],
+            "subject": subject or "Élité Intel",
+            "html": body,
+            "text": plain_text(body),
+        }
+        if settings.email_reply_to:
+            payload["reply_to"] = settings.email_reply_to
+        try:
+            async with httpx.AsyncClient(timeout=TIMEOUT) as client:
+                response = await client.post(
+                    "https://api.resend.com/emails",
+                    json=payload,
+                    headers={"Authorization": f"Bearer {settings.resend_api_key}"},
+                )
+        except httpx.HTTPError as exc:
+            return DeliveryResult(ok=False, error=f"resend unreachable: {exc.__class__.__name__}")
+        if response.status_code == 200:
+            return DeliveryResult(ok=True, provider_id=response.json().get("id"))
+        # 4xx (bad address, unverified domain) will not fix itself; 429 and 5xx are retried.
+        return DeliveryResult(
+            ok=False,
+            error=f"resend {response.status_code}: {response.text[:300]}",
+            permanent=400 <= response.status_code < 500 and response.status_code != 429,
+        )
+
+
 whatsapp = WhatsAppBotChannel()
 sms = TwilioSmsChannel()
+email = ResendEmailChannel()
 
-CHANNELS: dict[str, Channel] = {whatsapp.name: whatsapp, sms.name: sms}
+CHANNELS: dict[str, Channel] = {whatsapp.name: whatsapp, sms.name: sms, email.name: email}

@@ -43,6 +43,12 @@ POSTGRES_UPGRADES: list[str] = [
     "ALTER TABLE outbound_messages ADD COLUMN IF NOT EXISTS attachment_name VARCHAR(255)",
     # The shop's farewell and confirmation message, shown on the finished order.
     "ALTER TABLE orders ADD COLUMN IF NOT EXISTS closing_message VARCHAR(500)",
+    # Welcome bonus: the discount an order got and the code that gave it.
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_cop INTEGER",
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS bonus_code VARCHAR(20)",
+    # Email in the outbox: addresses are longer than phone numbers, and emails have a subject.
+    "ALTER TABLE outbound_messages ALTER COLUMN recipient TYPE VARCHAR(254)",
+    "ALTER TABLE outbound_messages ADD COLUMN IF NOT EXISTS subject VARCHAR(200)",
 ]
 
 

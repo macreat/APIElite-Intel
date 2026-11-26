@@ -75,6 +75,17 @@ class Settings(BaseSettings):
     twilio_auth_token: str = ""
     twilio_from: str = ""
 
+    # Email (Resend, https://resend.com). Empty key disables the channel: messages are recorded
+    # as skipped. The sender must be on a domain verified in Resend (élité.com in punycode).
+    resend_api_key: str = ""
+    email_from: str = "Élité Intel <hola@xn--lit-9lad.com>"
+    email_reply_to: str = ""
+
+    # Welcome bonus for customers who create an account: single use, by code or automatic.
+    welcome_bonus_percent: int = 10
+    welcome_bonus_days: int = 30
+    welcome_bonus_services: list[str] = ["print", "catalog"]
+
     outbox_sweep_interval_s: int = 5
     outbox_max_attempts: int = 6
 
