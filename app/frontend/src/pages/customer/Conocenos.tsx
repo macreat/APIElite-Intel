@@ -5,6 +5,7 @@ import { useStoreInfo, mapsDirectionsUrl } from "../../hooks/useStoreInfo";
 import { scrollToPosition, useReducedMotion, useSmoothScroll } from "../../experience/motion";
 import { whatsappLink } from "../../lib/whatsapp";
 import { trackEvent } from "../../lib/analytics";
+import { SocialLinks } from "../../components/ui/SocialLinks";
 
 const VIDEO_MP4 = "/conocenos/recorrido.mp4";
 const VIDEO_WEBM = "/conocenos/recorrido.webm";
@@ -251,6 +252,15 @@ export function Conocenos() {
           </Link>
         </div>
       </div>
+      <aside className="tour-follow" aria-labelledby="follow-title">
+        <p className="xp-eyebrow">Síguenos en redes</p>
+        <h3 id="follow-title">Élité Intel también está en tu celular</h3>
+        <p className="tour-follow__text">
+          Promociones, novedades del mostrador y el día a día de la tienda. Síguenos y entérate
+          primero.
+        </p>
+        <SocialLinks source="conocenos" />
+      </aside>
     </section>
   );
 

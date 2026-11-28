@@ -26,6 +26,7 @@ EVENT_NAMES = {
     "review_click",
     "qr_scan",
     "virtual_tour",
+    "social_follow",
 }
 
 

@@ -64,10 +64,98 @@
   margin-top: var(--space-2);
 }
 
-.site-footer__links {
+/* ---------- Social profiles: footer icons and the invitation at the end of the tour ---------- */
+
+.social-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--slate-100);
+  text-decoration: none;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.55);
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.social-link:hover {
+  transform: translateY(-1px);
+}
+
+.social-link:focus-visible {
+  outline: 2px solid var(--mint-400);
+  outline-offset: 3px;
+}
+
+.social-link--instagram:hover {
+  border-color: #e1306c;
+  background: rgba(225, 48, 108, 0.14);
+}
+
+.social-link--tiktok:hover {
+  border-color: #25f4ee;
+  background: rgba(37, 244, 238, 0.12);
+}
+
+.social-links--buttons .social-link {
+  min-width: 220px;
+  padding: 10px 18px 10px 14px;
+  border-radius: 999px;
+}
+
+.social-link__text {
+  display: grid;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.social-link__text strong {
+  font-size: 0.95rem;
+}
+
+.social-link__text span {
+  color: var(--slate-300);
+  font-size: 0.8rem;
+}
+
+.social-links--icons {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.social-links--icons .social-link {
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.site-footer__social {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.site-footer__social > span {
+  color: var(--slate-200);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-link,
+  .social-link:hover {
+    transition: none;
+    transform: none;
+  }
 }
 
 /* ---------- WhatsApp button ---------- */
@@ -1619,7 +1707,10 @@
 .tour-meet {
   position: relative;
   display: grid;
-  place-items: center;
+  /* One column for the card and the invitation below it, so both share the same width. */
+  grid-template-columns: minmax(0, 520px);
+  justify-content: center;
+  align-content: center;
   min-height: 100svh;
   padding: 64px 16px;
   overflow: hidden;
@@ -1707,6 +1798,35 @@
   justify-content: center;
   gap: 10px;
   margin-top: 18px;
+}
+
+/* Under the advisor's card: the invitation to follow the shop. Same glass, a lighter weight. */
+.tour-follow {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 520px;
+  margin-top: 18px;
+  padding: 24px 24px 26px;
+  text-align: center;
+  border-radius: 24px;
+  background: rgba(10, 14, 26, 0.7);
+  border: 1px solid rgba(94, 234, 212, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+.tour-follow h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.tour-follow__text {
+  max-width: 26rem;
+  margin: 0 0 12px;
+  color: var(--slate-300);
+  line-height: 1.55;
 }
 
 .tour-still__video {
