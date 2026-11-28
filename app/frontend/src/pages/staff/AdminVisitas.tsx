@@ -41,6 +41,7 @@ const EVENT_LABELS: Record<string, string> = {
   review_click: "Reseña en Google (mensaje)",
   qr_scan: "Escaneo de QR",
   virtual_tour: "Recorrido virtual",
+  social_follow: "Redes sociales",
 };
 
 function duration(seconds: number): string {

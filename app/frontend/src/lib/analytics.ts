@@ -19,7 +19,8 @@ export type AnalyticsEventName =
   | "signup"
   | "review_click"
   | "qr_scan"
-  | "virtual_tour";
+  | "virtual_tour"
+  | "social_follow";
 
 function newVisitId(): string {
   const bytes = new Uint8Array(16);
