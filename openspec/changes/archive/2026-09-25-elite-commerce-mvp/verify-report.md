@@ -77,7 +77,7 @@ Flakiness check: the full service suite passed 5 consecutive runs with code froz
 | Resend of unacknowledged dispatches every 30 s | Implemented in `resend_unacked_loop`; no timing test | Integration test with a shortened interval (Phase 1) |
 | Connector posting to a live Elite Intel | Disabled path tested; payload mapping reviewed against `TransactionCreate` | Point `ELITE_CONNECTOR_URL` at the shop's Elite Intel during the pilot |
 | Print dialog on Windows and DOCX conversion | Implemented (SumatraPDF, LibreOffice); needs the shop PC | Pilot checklist on the shop PC |
-| Real Bimóvil selectors | Proven against the practice page; the real page is unknown | Run the smoke test on the shop PC with `BIMOVIL_SMOKE_URL` |
+| Real Bemovil selectors | Proven against the practice page; the real page is unknown | Run the smoke test on the shop PC with `BIMOVIL_SMOKE_URL` |
 | Real payment gateway and WhatsApp | Out of scope by proposal | Phase 1 |
 
 ### Design Deviations

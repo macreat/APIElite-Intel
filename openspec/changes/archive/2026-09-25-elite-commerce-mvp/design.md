@@ -12,7 +12,7 @@ The Node.js agent on the shop PC dials `/agent/ws`, receives orders, prepares th
 ┌──────────────┐   ┌──────────────────────────────────────────────┐   ┌───────────────────────┐
 │ React SPA    │──►│ nginx :3300 ─► commerce :9302 (FastAPI)      │◄──│ elite-agent (Node/TS) │
 │ /admin       │   │                 auth orders topups print     │WSS│  outbound only        │
-└──────────────┘   │                 catalog payments notify agent│   │  Playwright ► Bimovil │
+└──────────────┘   │                 catalog payments notify agent│   │  Playwright ► Bemovil │
                    │                 ▼            ▼               │   │  print dialog         │
                    │           PostgreSQL :5732  /data/uploads    │   │  outbox.json          │
                    └──────────────────────────────────────────────┘   └───────────────────────┘
@@ -236,8 +236,8 @@ sequenceDiagram
   API-->>W: tracking_code
   API->>A: order.dispatch
   A->>API: order.ack (IN_PROGRESS)
-  A->>A: abre Bimóvil y precarga, sin confirmar
-  Op->>A: verifica y ejecuta en Bimóvil
+  A->>A: abre Bemovil y precarga, sin confirmar
+  Op->>A: verifica y ejecuta en Bemovil
   Op->>API: PATCH COMPLETED (panel) o order.result (agente)
   API-->>W: tracking muestra "Recarga exitosa"
 ```
@@ -255,5 +255,5 @@ sequenceDiagram
 ## Open Questions
 
 - Real plan list and print rates from the owner (seeded as reference values).
-- Bimovil form selectors on the owner's account (configurable map).
+- Bemovil form selectors on the owner's account (configurable map).
 - Payment gateway contract (Wompi or Mercado Pago).

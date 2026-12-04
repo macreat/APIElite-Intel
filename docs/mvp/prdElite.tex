@@ -40,7 +40,7 @@
 % --- Header/Footer ---
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\textcolor{elitemuted}{PRD - Plataforma de comercio Elite Intel}}
+\fancyhead[L]{\small\textcolor{elitemuted}{PRD - Plataforma de comercio élité}}
 \fancyhead[R]{\small\textcolor{elitemuted}{Confidencial}}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -57,10 +57,17 @@
 \lstset{basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{elitepaper}, frame=single, rulecolor=\color{eliterule}, breaklines=true, columns=fullflexible, keepspaces=true, xleftmargin=4pt, xrightmargin=4pt, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1}
 
 % --- Custom commands ---
-\newcommand{\docversion}{v1.0}
-\newcommand{\docdate}{25 de septiembre de 2026}
-\newcommand{\fasecerovalor}{USD 1.400 a 1.900 (estimado)}
-\newcommand{\faseunovalor}{USD 4.800 a 6.500 (estimado)}
+\newcommand{\docversion}{v2.0}
+\newcommand{\docdate}{4 de diciembre de 2026}
+\newcommand{\fasecerovalor}{USD 1.000 a 1.500 (estimado)}
+\newcommand{\faseunovalor}{USD 3.000 a 5.000 (estimado)}
+% Partes. Escribir los nombres exactamente como aparecen en la cédula y en el registro mercantil.
+\newcommand{\duenanombre}{Nohemí Gómez Sánchez}
+\newcommand{\duenacc}{37.082.017}
+\newcommand{\devnombre}{Mateo Almeida Gómez}
+\newcommand{\devcc}{1.004.191.436}
+\newcommand{\matricula}{\rule{2.4cm}{0.4pt}}
+\newcommand{\dominio}{élité.com}
 \newcommand{\code}[1]{\texttt{#1}}
 
 \begin{document}
@@ -78,25 +85,31 @@
 \end{tikzpicture}\\[1cm]
 {\Huge\bfseries\textcolor{elitekey}{PRD}\\[0.3cm]}
 {\Large\textcolor{elitemuted}{Product Requirements Document}\\[1.4cm]}
-{\LARGE\bfseries\textcolor{elitekey}{ELITE INTEL}}\\[0.4cm]
+{\LARGE\bfseries\textcolor{elitekey}{ÉLITÉ}}\\[0.2cm]
+{\large\textcolor{elitemuted}{servicios y sistemas tecnológicos · \dominio}}\\[0.4cm]
 {\Large Plataforma de comercio en línea con agente local}\\[0.2cm]
 {\large\textcolor{elitemuted}{Recargas, impresiones y papelería}}\\[1.6cm]
 {\color{elitecyan}\rule{0.33\textwidth}{3pt}}{\color{elitemagenta}\rule{0.33\textwidth}{3pt}}{\color{eliteyellow}\rule{0.33\textwidth}{3pt}}\\[1cm]
 
-\begin{minipage}{0.45\textwidth}
+\begin{minipage}[t]{0.45\textwidth}
 \begin{flushleft}
 \textbf{\textcolor{elitecyan}{Cliente:}}\\
-Elite Intel\\
-Colombia\\[0.8cm]
+\duenanombre\\
+CC \duenacc\\
+Propietaria de élité\\
+Pasto, Nariño, Colombia\\[0.8cm]
 \textbf{\textcolor{elitecyan}{Versión del documento:}}\\
 \docversion\\
 \end{flushleft}
 \end{minipage}
 \hfill
-\begin{minipage}{0.45\textwidth}
+\begin{minipage}[t]{0.45\textwidth}
 \begin{flushright}
 \textbf{\textcolor{elitecyan}{Proveedor:}}\\
-MACREAT - developer\\[0.8cm]
+\devnombre\\
+CC \devcc\\
+MACREAT - developer\\
+Software y marketing digital\\[0.8cm]
 \textbf{\textcolor{elitecyan}{Fecha:}}\\
 \docdate\\
 \end{flushright}
@@ -116,10 +129,11 @@ MACREAT - developer\\[0.8cm]
 % ========================================
 \section{Resumen Ejecutivo}
 
-Elite Intel es un negocio de papelería, impresiones y recargas en Colombia que ya administra sus ingresos, gastos e inventario con la aplicación de escritorio Elite Intel.
-Hoy los pedidos llegan por el mostrador y por WhatsApp, y el operador redigita cada dato: copia números en Bimóvil, descarga archivos del chat y configura el diálogo de impresión a mano.
+élité es un negocio de papelería, impresiones y recargas en Pasto, Colombia, de propiedad de \duenanombre{} (CC \duenacc), persona natural comerciante inscrita en el registro mercantil de la Cámara de Comercio de Pasto.
+El negocio ya administra sus ingresos, gastos e inventario con la aplicación de escritorio Elite Intel.
+Hoy los pedidos llegan por el mostrador y por WhatsApp, y el operador redigita cada dato: copia números en Bemovil, descarga archivos del chat y configura el diálogo de impresión a mano.
 
-Este documento define una \textbf{plataforma de comercio en la nube} donde el cliente pide desde el celular y la orden llega al PC del negocio \textbf{ya preparada}: Bimóvil abierto con los datos precargados o el archivo abierto en el diálogo de impresión.
+Este documento define una \textbf{plataforma de comercio en la nube} donde el cliente pide desde el celular y la orden llega al PC del negocio \textbf{ya preparada}: Bemovil abierto con los datos precargados o el archivo abierto en el diálogo de impresión.
 Un \textbf{agente local} en ese PC recibe las órdenes por una conexión saliente y un operador las valida y confirma.
 El principio rector es \textbf{human-in-the-loop}: ninguna recarga ni impresión se ejecuta sin la confirmación de una persona.
 
@@ -130,13 +144,16 @@ La propuesta al cliente se presenta como una experiencia interactiva (\code{docs
 \toprule
 \textbf{Campo} & \textbf{Detalle} \\
 \midrule
-Objeto & Tienda web de recargas, impresiones y papelería con agente en el PC del negocio \\
-Estado & MVP funcional con pruebas automáticas; listo para piloto en tienda \\
+Contratante & \duenanombre, CC \duenacc, propietaria de élité \\
+Contratista & \devnombre{} (MACREAT), CC \devcc \\
+Objeto & Tienda web de recargas, impresiones y papelería con agente en el PC del negocio, más la gestión de redes sociales y marketing digital del negocio \\
+Estado & En producción en \code{\dominio} desde el 23 de noviembre de 2026, con pruebas automáticas \\
+Dominio & \code{\dominio} (en DNS: \code{xn--lit-9lad.com}) \\
 Valor Fase 0 (piloto) & \fasecerovalor \\
 Valor Fase 1 (producción) & \faseunovalor \\
 Duración Fase 0 & 3 semanas, incluidas 2 de uso real \\
 Duración Fase 1 & 9 semanas \\
-Moneda & Dólares americanos (USD) \\
+Moneda & Valores de referencia en dólares (USD); cada pago se hace en pesos colombianos a la TRM del día del pago \\
 Base documental & SPEC v0.1 (\code{docs/\allowbreak mds/\allowbreak spec.md}) y artefactos en \code{openspec/} \\
 \bottomrule
 \end{tabularx}
@@ -149,7 +166,7 @@ Base documental & SPEC v0.1 (\code{docs/\allowbreak mds/\allowbreak spec.md}) y 
 
 \subsection{Situación actual}
 \begin{itemize}
-  \item El negocio opera desde un PC con varios portales web; las recargas se hacen en \textbf{Bimóvil}.
+  \item El negocio opera desde un PC con varios portales web; las recargas se hacen en \textbf{Bemovil}.
   \item Los pedidos de impresión llegan por \textbf{WhatsApp}: el operador descarga, abre y configura cada archivo.
   \item Al cierre del día cada venta se pasa manualmente al kardex para que Elite Intel la procese.
   \item Elite Intel ya tiene la lista real de precios: 148 filas en \code{PRECIOS\_PRODUCTOS\_PAPELERIA.xlsx}, de las que salen 139 productos vendibles.
@@ -164,11 +181,11 @@ Cada dato redigitado es una recarga al número equivocado o una impresión con l
 \toprule
 \textbf{Actor} & \textbf{Rol} \\
 \midrule
-Cliente & Pide desde \code{elite.com}, con o sin cuenta \\
+Cliente & Pide desde \code{\dominio}, con o sin cuenta \\
 Operador & Valida y ejecuta las órdenes desde el panel y el agente \\
 Administrador & Dueño: catálogo, planes, tarifas, usuarios y reportes \\
 Agente local & Servicio en el PC del negocio que prepara cada orden \\
-Proveedores & Bimóvil, pasarela de pago, WhatsApp Business \\
+Proveedores & Bemovil, pasarela de pago, WhatsApp Business \\
 \bottomrule
 \end{tabularx}
 
@@ -205,7 +222,7 @@ OBJ-6 & Atención ágil & Alerta si una orden espera más de 10 min \\
 \begin{itemize}
   \item Ejecución 100\% automática de recargas sin validación humana.
   \item Envíos a domicilio.
-  \item Extracción de planes por \textit{scraping} de Bimóvil (depende de sus términos de uso).
+  \item Extracción de planes por \textit{scraping} de Bemovil (depende de sus términos de uso).
 \end{itemize}
 
 % ========================================
@@ -246,7 +263,7 @@ RF-REC-02 & Número colombiano de 10 dígitos que empieza en 3; se acepta y norm
 RF-REC-03 & Planes desde un catálogo mantenido por el administrador, con marca de valor de referencia. \\
 RF-REC-04 & Pago en línea o en la tienda. \\
 RF-REC-05 & Al quedar pagable, la orden pasa a \code{PENDING\_OPERATOR} y se envía al agente. \\
-RF-REC-06 & El agente abre Bimóvil con la sesión del negocio y precarga los datos, sin confirmar. \\
+RF-REC-06 & El agente abre Bemovil con la sesión del negocio y precarga los datos, sin confirmar. \\
 RF-REC-07 & Solo el operador marca \code{COMPLETED} o \code{FAILED} (con motivo obligatorio). \\
 RF-REC-08 & El cliente ve el resultado en el seguimiento web (WhatsApp y SMS en Fase 1). \\
 \bottomrule
@@ -307,7 +324,7 @@ RNF-02 & Latencia & Menos de 3 s de la confirmación al agente (envío inmediato
 RNF-03 & Seguridad & HTTPS; JWT de 15 minutos con refresco; token de dispositivo revocable guardado con hash. \\
 RNF-04 & Seguridad & El PC no expone puertos: el agente abre la conexión saliente. \\
 RNF-05 & Privacidad & Archivos con retención de 7 días; Ley 1581 de 2012. \\
-RNF-06 & Credenciales & Las credenciales de Bimóvil nunca salen del PC ni se guardan en la nube. \\
+RNF-06 & Credenciales & Las credenciales de Bemovil nunca salen del PC ni se guardan en la nube. \\
 RNF-07 & Idempotencia & \code{Idempotency-Key} obligatoria; el agente ignora entregas repetidas. \\
 RNF-08 & Auditoría & Registro inmutable de cada cambio de estado: actor, origen y hora. \\
 RNF-09 & Escalabilidad & Un módulo por servicio con tablas y eventos propios, separable en contenedores. \\
@@ -337,7 +354,7 @@ La nube nunca entra al PC; el agente sale hacia la nube, recibe órdenes y se la
   \node[box, below=of edge, minimum height=1.6cm] (core) {commerce (FastAPI)\\\scriptsize auth, órdenes, recargas, impresiones, catálogo, pagos, avisos, agente};
   \node[box, below=of core] (db) {PostgreSQL\\\scriptsize órdenes y auditoría};
   \node[box, right=2.3cm of core] (agent) {Agente Elite\\\scriptsize Node.js + Playwright};
-  \node[box, below=of agent] (bim) {Bimóvil};
+  \node[box, below=of agent] (bim) {Bemovil};
   \node[box, below=of bim] (prn) {Impresora};
   \begin{scope}[on background layer]
     \node[zone, fit=(spa)(adm), label={[font=\scriptsize\color{elitemuted}]above:Cliente}] {};
@@ -366,7 +383,7 @@ La nube nunca entra al PC; el agente sale hacia la nube, recibe órdenes y se la
 4 & SQLAlchemy asíncrono & HTTP y WebSockets comparten un solo ciclo de eventos \\
 5 & Archivos en volumen con URLs HMAC que expiran & Interfaz de almacenamiento lista para MinIO o S3 \\
 6 & Pasarela intercambiable, \textit{sandbox} en el MVP & Wompi o Mercado Pago se conectan por configuración \\
-7 & Planes administrados con marca de referencia & El \textit{scraping} de Bimóvil es frágil y depende de sus términos \\
+7 & Planes administrados con marca de referencia & El \textit{scraping} de Bemovil es frágil y depende de sus términos \\
 8 & Conector por eventos a Elite Intel, apagado por defecto & No toca datos existentes hasta que el dueño lo active \\
 9 & El agente nunca envía formularios del proveedor & Principio human-in-the-loop \\
 \bottomrule
@@ -412,8 +429,8 @@ La nube nunca entra al PC; el agente sale hacia la nube, recibe órdenes y se la
   \item El cliente elige operador, número y plan, y toca ``Pagar en la tienda''.
   \item La web envía \code{POST /api/v1/topups} con \code{Idempotency-Key}.\\ La orden pasa a \code{PENDING\_OPERATOR}.
   \item La nube envía \code{order.dispatch} al agente; el agente responde \code{order.ack} y la orden pasa a \code{IN\_PROGRESS}.
-  \item El agente abre Bimóvil con la sesión del negocio y precarga operador, número y valor. No confirma.
-  \item El operador verifica, ejecuta en Bimóvil y marca el resultado en el panel o en el agente.
+  \item El agente abre Bemovil con la sesión del negocio y precarga operador, número y valor. No confirma.
+  \item El operador verifica, ejecuta en Bemovil y marca el resultado en el panel o en el agente.
   \item El seguimiento del cliente muestra ``Recarga exitosa''; el conector registra el ingreso en Elite Intel.
 \end{enumerate}
 
@@ -429,7 +446,7 @@ La nube nunca entra al PC; el agente sale hacia la nube, recibe órdenes y se la
 % ========================================
 \section{Especificación de la API}
 
-Base: \code{https://api.elite.com/api/v1}. Errores con el formato \code{\{"error": \{"code", "message", "field"\}\}}. Valores en pesos enteros (COP).
+Base: \code{https://\dominio/api/v1}. Errores con el formato \code{\{"error": \{"code", "message", "field"\}\}}. Valores en pesos enteros (COP).
 
 {\small\begin{longtable}{p{1.4cm}p{5.6cm}p{1.8cm}p{4.6cm}}
 \toprule
@@ -525,7 +542,7 @@ Modo de prueba & \code{dry-run}: prepara archivos y registra lo que haría, sin 
 \end{tabularx}
 
 \vspace{0.3cm}
-\noindent\textbf{Riesgo principal:} la automatización depende del HTML de Bimóvil. Se mitiga con selectores configurables, prueba de humo diaria, el plan B del portapapeles y, si existe, la API de distribuidor.
+\noindent\textbf{Riesgo principal:} la automatización depende del HTML de Bemovil. Se mitiga con selectores configurables, prueba de humo diaria, el plan B del portapapeles y, si existe, la API de distribuidor.
 
 % ========================================
 \section{Integración con Elite Intel}
@@ -554,7 +571,7 @@ La nota de cada transacción incluye el número de orden para conciliar.
   \item Validación de archivos por contenido, tamaño máximo de 25 MB y URLs firmadas con expiración.
   \item Webhooks de pago con firma HMAC-SHA256 y eventos deduplicados.
   \item Tokens del agente guardados con hash y revocables desde el panel.
-  \item Credenciales de Bimóvil solo en el PC del negocio.
+  \item Credenciales de Bemovil solo en el PC del negocio.
   \item Secretos en variables de entorno, nunca en el repositorio.
   \item Respaldos diarios cifrados de PostgreSQL (Fase 1).
 \end{itemize}
@@ -597,7 +614,8 @@ Punta a punta & Playwright & recarga, impresión y papelería contra el sistema 
 \begin{itemize}
   \item Repositorio con servicios, tienda, panel, agente y Docker Compose.
   \item Especificaciones, diseño y tareas en \code{openspec/}.
-  \item Presentación interactiva \code{docs/demo.html} y este PRD.
+  \item Presentación interactiva \code{docs/mvp/demo.html}, la capacitación del mostrador y este PRD.
+  \item La entrega total con todos los documentos está en la sección \ref{sec:entrega} y en \code{docs/mvp/entregaTotal.html}.
 \end{itemize}
 
 \subsection{Cronograma}
@@ -624,10 +642,11 @@ Punta a punta & Playwright & recarga, impresión y papelería contra el sistema 
 Fase 0 - Piloto & \fasecerovalor \\
 Fase 1 - Producción & \faseunovalor \\
 Fase 2 & Se cotiza tras medir la Fase 1 \\
-Mantenimiento & USD 90 a 150 mensuales, incluye vigilancia de cambios en Bimóvil \\
+Mantenimiento & USD 90 a 150 mensuales, incluye vigilancia de cambios en Bemovil \\
 Servidor (VPS) & USD 12 a 30 mensuales, a cargo del cliente \\
 WhatsApp Business & Costo por mensaje según Meta, a cargo del cliente \\
 Forma de pago & 50\% al inicio de cada fase, 50\% contra entrega \\
+Cómo se paga & Transferencia a una cuenta a nombre de \devnombre, contra una cuenta de cobro firmada por cada pago \\
 \bottomrule
 \end{tabularx}
 
@@ -658,8 +677,8 @@ CA-10 & Las suites de pruebas pasan en el pipeline sin advertencias \\
 \toprule
 \textbf{Riesgo} & \textbf{Impacto} & \textbf{Mitigación} \\
 \midrule
-Cambios en el HTML de Bimóvil & Alto: la precarga falla & Selectores configurables, prueba diaria, plan B del portapapeles \\
-Términos de uso de Bimóvil & Alto & Solo se precarga con la sesión del operador; preferir API de distribuidor \\
+Cambios en el HTML de Bemovil & Alto: la precarga falla & Selectores configurables, prueba diaria, plan B del portapapeles \\
+Términos de uso de Bemovil & Alto & Solo se precarga con la sesión del operador; preferir API de distribuidor \\
 PC del negocio apagado & Medio & Cola en la nube y reentrega ordenada \\
 Planes desactualizados & Medio & Panel de planes y marca de referencia \\
 Costo de WhatsApp & Bajo & Avisos web en el piloto; WhatsApp medido en Fase 1 \\
@@ -677,31 +696,134 @@ Adopción del cliente & Medio & Piloto de dos semanas y código de seguimiento e
 \midrule
 \textbf{La lista real de planes por operador} & Reemplaza los valores de referencia \\
 \textbf{Las tarifas de impresión} & Define el precio que ve el cliente \\
-¿Bimóvil ofrece API o acuerdo de distribuidor? & Reemplaza la precarga por algo estable \\
+¿Bemovil ofrece API o acuerdo de distribuidor? & Reemplaza la precarga por algo estable \\
 ¿Wompi o Mercado Pago? & Condiciona la Fase 1 \\
 ¿Cuántos días guardar los archivos? & Dato de privacidad; proponemos 7 \\
 ¿Quién opera el panel y en qué horario? & Usuarios, alertas y tiempos de atención \\
-Dominio definitivo & \code{elite.com} es un marcador de posición \\
 \bottomrule
 \end{tabularx}
 
 % ========================================
+\section{Equipo y Responsabilidades}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Persona} & \textbf{Responsabilidad} \\
+\midrule
+\duenanombre & Propietaria de élité. Aprueba alcance, precios y entregas, y opera la consola como administradora. \\
+\devnombre & Ingeniería de software: diseño, desarrollo, despliegue, operación y soporte de la plataforma (MACREAT). \\
+\devnombre & Área de ingeniería de relaciones sociales y marketing social: estrategia, creación de contenido y gestión de los perfiles de élité en TikTok, Instagram y Google Business Profile. \\
+Personal de mostrador & Atiende la cola de pedidos en la consola, confirma transferencias y entrega pedidos. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Relaciones sociales y marketing social}
+\devnombre{} estuvo a cargo de la presencia digital de élité, como creador de contenido y responsable de las plataformas:
+\begin{itemize}
+  \item \textbf{Instagram} \code{@elit.eintel} y \textbf{TikTok} \code{@user7869259690097}: creación de los perfiles (logo y biografía), reel de inauguración con sonido propio y publicación en ambas redes.
+  \item \textbf{Google Business Profile}: ficha del negocio en Google Maps y código QR para pedir reseñas a los clientes.
+  \item \textbf{Diseño gráfico}: pendón roll-up y panfletos de recargas, impresiones remotas, pago de servicios y papelería, en la línea gráfica del sitio, más la hoja de imposición para habladores de acrílico en la vitrina.
+  \item \textbf{Material de punto de venta}: tarjeta de presentación con QR a \code{\dominio}, QR de reseña y etiquetas NFC, con conteo de escaneos en la consola.
+  \item \textbf{Contenido en el sitio}: recorrido virtual \code{/conocenos} con video de la tienda real, gemelo digital 3D de la tienda en la página de inicio y enlaces a las redes con medición de clics.
+  \item \textbf{Investigación de clientes}: encuesta del café en tienda (hoja de conteo para 50 personas, guion y página de resultados).
+\end{itemize}
+
+% ========================================
+\section{Entrega Total}
+\label{sec:entrega}
+
+Todos los documentos viven en el repositorio privado \code{macreat/APIElite-Intel}.
+El índice navegable de la entrega es \code{docs/mvp/entregaTotal.html}, que enlaza cada pieza de esta tabla.
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Documento} & \textbf{Ubicación y contenido} \\
+\midrule
+Plataforma en vivo & \code{https://\dominio}: tienda, \code{/conocenos} y consola \code{/admin} \\
+PRD (este documento) & \code{docs/mvp/prdElite.pdf}, fuente \code{prdElite.tex} \\
+Propuesta interactiva & \code{docs/mvp/demo.html}, también embebida en \code{entregaTotal.html} \\
+Capacitación del mostrador & \code{docs/mvp/capacitacion.html}, con capturas reales de la consola \\
+Acceso directo del mostrador & \code{docs/mostrador/} (consola con sonido sin toque) \\
+Diseño gráfico & \code{docs/mvp/diseños/}: pendón roll-up de 80 \texttimes{} 200 cm y cuatro panfletos (originales y versiones mejoradas) \\
+Habladores de vitrina & \code{docs/mvp/diseños/impresion/habladores-21x34.pdf}: tres panfletos por hoja de 21 \texttimes{} 34 cm, 9,9 \texttimes{} 12,9 cm al corte, para laminar en acrílico \\
+Tarjeta de presentación & \code{docs/mvp/tarjeta/} (frente, reverso y PDF de imprenta) \\
+Encuesta del café & \code{docs/mvp/encuesta-cafe.pdf} y \code{docs/encuesta/} (resultados) \\
+Despliegue y operación & \code{docs/DEPLOY.md} \\
+Arquitectura y diagramas & \code{docs/architecture/}, \code{docs/diagrams/} \\
+Requisitos de origen & \code{docs/mds/spec.md} (SPEC v0.1) y \code{docs/mds/feats.md} (rondas del cliente) \\
+Especificaciones & \code{openspec/} \\
+\bottomrule
+\end{tabularx}
+
+% ========================================
+\section{Marco Contractual en Colombia}
+\label{sec:contrato}
+
+Este documento, firmado por las dos partes, hace de \textbf{contrato de prestación de servicios} entre \duenanombre{} (contratante) y \devnombre{} (contratista).
+Las políticas de esta sección buscan que el contrato sea válido en Colombia y que sirva como soporte de ingresos del contratista ante entidades financieras.
+No sustituyen la revisión de un abogado ni de un contador público.
+
+\subsection{Validez del contrato}
+\begin{itemize}
+  \item \textbf{Requisitos de validez} (Código Civil, art. 1502): partes capaces, consentimiento libre, objeto lícito y causa lícita. El objeto y el precio están en las secciones de alcance y de términos económicos.
+  \item \textbf{Fuerza obligatoria} (Código Civil, art. 1602): el contrato es ley para las partes y solo se modifica por mutuo acuerdo escrito.
+  \item \textbf{Naturaleza}: prestación de servicios independiente, civil o comercial según el objeto (Código de Comercio, art. 824: los contratos comerciales se perfeccionan con el acuerdo).
+  \item \textbf{Sin relación laboral}: el contratista trabaja con autonomía técnica, con sus propias herramientas y sin horario ni subordinación (Código Sustantivo del Trabajo, art. 23). No hay salario ni prestaciones sociales.
+  \item \textbf{Identificación}: cada parte firma con su nombre completo y número de cédula tal como figuran en el documento de identidad; la contratante, además, con su número de matrícula mercantil.
+  \item \textbf{Firma}: manuscrita con huella, o electrónica según la Ley 527 de 1999 y el Decreto 2364 de 2012. El documento privado firmado se presume auténtico (Código General del Proceso, art. 244); el reconocimiento de firmas en notaría es opcional y le da más peso ante terceros.
+\end{itemize}
+
+\subsection{Pagos, moneda e impuestos}
+\begin{itemize}
+  \item \textbf{Moneda}: los valores se expresan en dólares como referencia, pero cada pago se hace en pesos colombianos a la TRM del día del pago (Código de Comercio, art. 874).
+  \item \textbf{Soporte de cada pago}: cuenta de cobro (o factura electrónica, si el contratista está obligado a facturar) por el valor de cada hito, y transferencia bancaria a una cuenta a nombre del contratista. No se paga en efectivo.
+  \item \textbf{RUT}: las dos partes mantienen su RUT actualizado; el del contratista, con la actividad de desarrollo de software (CIIU 6201).
+  \item \textbf{Documento soporte y retención}: si la contratante está obligada, emite el documento soporte de pago a no obligados a facturar (Resolución DIAN 000167 de 2021) y practica la retención en la fuente que corresponda.
+  \item \textbf{Seguridad social}: el contratista cotiza como independiente a salud, pensión y riesgos laborales por PILA, mes vencido, sobre un ingreso base de cotización del 40\% del valor mensualizado del contrato (Decreto 1273 de 2018; verificar su vigencia con un contador).
+\end{itemize}
+
+\subsection{Propiedad intelectual y datos}
+\begin{itemize}
+  \item \textbf{Software}: los derechos morales son del autor. Los derechos patrimoniales del código desarrollado para élité se transfieren a la contratante cuando pague la Fase 1 completa, por escrito (Ley 23 de 1982 y Ley 1915 de 2018). Las librerías y herramientas generales del contratista siguen siendo suyas, y él puede citar el proyecto en su portafolio.
+  \item \textbf{Contenido de redes}: los perfiles, cuentas y contenido publicado en nombre de élité son de la contratante; el contratista entrega los accesos al terminar el contrato.
+  \item \textbf{Datos personales}: los datos de clientes se tratan según la Ley 1581 de 2012; la contratante es la responsable del tratamiento y el contratista, el encargado.
+  \item \textbf{Confidencialidad}: las partes no divulgan información comercial de la otra durante el contrato ni dos años después.
+\end{itemize}
+
+\subsection{Uso como soporte ante entidades financieras}
+Para que \devnombre{} pueda presentar este contrato al solicitar un crédito, las entidades financieras suelen pedir, además del contrato firmado:
+\begin{itemize}
+  \item Las cuentas de cobro o facturas de cada pago.
+  \item Extractos bancarios de los últimos 3 a 6 meses donde se vean las transferencias de la contratante.
+  \item Un certificado de ingresos firmado por un contador público con tarjeta profesional, que lo expide tras revisar esos soportes.
+  \item RUT, declaración de renta si está obligado y planillas de seguridad social pagadas.
+  \item Copia de la cédula ampliada al 150\%.
+\end{itemize}
+Los valores del contrato deben coincidir con los pagos que de verdad se reciben: la entidad los compara con los extractos y con la información de la DIAN.
+Cada entidad tiene su propia lista; conviene pedirla antes de radicar la solicitud.
+
+% ========================================
 \section{Firmas}
 
+En constancia se firma en Pasto, el \rule{3cm}{0.4pt}.
+
 \vspace{1.5cm}
-\begin{minipage}{0.45\textwidth}
+\begin{minipage}[t]{0.45\textwidth}
 \centering
 \rule{\textwidth}{0.5pt}\\[0.2cm]
-\textbf{Por Elite Intel}\\
-Nombre y cédula\\
+\textbf{\duenanombre}\\
+CC \duenacc\\
+Propietaria de élité, contratante\\
+Matrícula mercantil \matricula\\
 Fecha:
 \end{minipage}
 \hfill
-\begin{minipage}{0.45\textwidth}
+\begin{minipage}[t]{0.45\textwidth}
 \centering
 \rule{\textwidth}{0.5pt}\\[0.2cm]
-\textbf{Por MACREAT}\\
-Nombre y cédula\\
+\textbf{\devnombre}\\
+CC \devcc\\
+MACREAT, contratista\\[0.45cm]
 Fecha:
 \end{minipage}
 

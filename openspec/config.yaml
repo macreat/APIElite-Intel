@@ -40,7 +40,7 @@ rules:
   apply:
     tdd: false
     guidelines:
-      - Credentials of Bimovil never leave the business PC.
+      - Credentials of Bemovil never leave the business PC.
       - The agent never clicks a final confirm button on a provider portal.
     test_command: "cd app/microservices/commerce && pytest"
   verify:

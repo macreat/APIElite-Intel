@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrega total · élité.com</title>
+<meta name="description" content="Entrega total de élité.com: plataforma en vivo, propuesta interactiva, PRD, capacitación, diseño gráfico y redes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* élité graphic line: same tokens as app/frontend/src/styles/tokens.css */
+  :root {
+    color-scheme: dark;
+    --navy-900: #0a0e1a;
+    --navy-800: #0f1629;
+    --navy-700: #151d35;
+    --navy-600: #1c2541;
+    --mint-400: #5eead4;
+    --mint-500: #2dd4bf;
+    --mint-600: #00d4aa;
+    --slate-100: #f1f5f9;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --brand-hex-dim: #0f2d4a;
+    --brand-node-dim: #14365e;
+    --brand-node: #7eead4;
+    --line: rgba(255, 255, 255, 0.1);
+    --card-bg: rgba(21, 29, 53, 0.6);
+    --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--navy-900); scroll-behavior: smooth; }
+  body { margin: 0; color: var(--slate-100); font: 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: var(--mint-500); }
+  :focus-visible { outline: 2px solid var(--mint-400); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: rgba(0, 212, 170, 0.3); }
+
+  /* Background hexagons, as on the flyers */
+  .hexbg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .hexbg svg { position: absolute; right: -180px; top: 60px; width: 720px; opacity: .55; }
+
+  header.bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px clamp(16px, 4vw, 48px);
+    background: rgba(10, 14, 26, 0.86); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; letter-spacing: .04em; }
+  .brand svg { width: 34px; height: 36px; }
+  .brand b { color: var(--mint-600); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 4px; }
+  nav.toc a { color: var(--slate-300); text-decoration: none; font-size: .88rem; padding: 6px 10px; border-radius: 99px; }
+  nav.toc a:hover { color: #fff; background: var(--navy-700); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px) 80px; }
+  section { padding-top: 72px; scroll-margin-top: 64px; }
+  .eyebrow { margin: 0 0 12px; color: var(--mint-600); font-size: .8rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--mint-600); }
+  h2 { margin: 0 0 8px; font-size: clamp(1.6rem, 3.4vw, 2.2rem); letter-spacing: -0.02em; font-weight: 800; }
+  .lede { color: var(--slate-300); font-size: 1.1rem; max-width: 62ch; margin: 18px 0 0; }
+  .sub { color: var(--slate-400); max-width: 70ch; margin: 0 0 24px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .pill { padding: 8px 16px; border-radius: 99px; background: var(--navy-700); border: 1px solid var(--line); font-weight: 600; font-size: .92rem; }
+  .pill.mint { background: transparent; border-color: var(--mint-600); color: var(--mint-600); }
+
+  .parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 36px; }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .3), 0 0 0 1px rgba(255, 255, 255, .04);
+  }
+  .card .k { color: var(--mint-600); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .card b { display: block; font-size: 1.1rem; margin-top: 6px; }
+  .card p { color: var(--slate-400); margin: 6px 0 0; font-size: .95rem; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  a.tile {
+    display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit;
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px;
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+  }
+  a.tile:hover { border-color: var(--mint-600); transform: translateY(-2px); box-shadow: 0 0 20px rgba(0, 212, 170, .15); }
+  .tile .num { color: var(--mint-600); font-weight: 800; font-size: 1.3rem; }
+  .tile b { font-size: 1.02rem; color: #fff; }
+  .tile p { margin: 0; color: var(--slate-400); font-size: .92rem; }
+  .tile code { color: var(--mint-400); font-size: .78rem; word-break: break-all; }
+
+  /* Embedded demo */
+  .frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 0 40px rgba(0, 212, 170, .08); }
+  .frame-top { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--navy-800); border-bottom: 1px solid var(--line); font-size: .85rem; color: var(--slate-400); }
+  .frame-top i { width: 10px; height: 10px; border-radius: 50%; background: var(--navy-600); }
+  .frame-top a { margin-left: auto; font-weight: 600; text-decoration: none; }
+  .frame iframe { display: block; width: 100%; height: min(78vh, 820px); border: 0; background: #fff; }
+
+  /* Design gallery */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; align-items: start; }
+  figure { margin: 0; background: var(--card-bg); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  figure a { display: block; background: var(--navy-800); }
+  figure img { display: block; width: 100%; height: 300px; object-fit: contain; padding: 12px; }
+  figcaption { padding: 12px 14px; font-size: .9rem; }
+  figcaption b { display: block; color: #fff; }
+  figcaption span { color: var(--slate-400); font-size: .84rem; }
+  .badge { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 99px; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--navy-600); color: var(--slate-300); }
+  .badge.new { background: rgba(0, 212, 170, .15); color: var(--mint-400); }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 720px) { .compare { grid-template-columns: 1fr; } nav.toc { display: none; } }
+
+  ul.work { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  ul.work li { display: flex; gap: 12px; align-items: flex-start; background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: var(--slate-300); }
+  ul.work li::before { content: ""; flex: none; width: 14px; height: 16px; margin-top: 4px; background: var(--mint-600); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+  .band {
+    margin-top: 80px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    background: var(--mint-600); color: var(--navy-900); border-radius: 16px; padding: 28px 32px;
+  }
+  .band b { display: block; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
+  .band p { margin: 0; font-weight: 600; }
+  .band a { color: var(--navy-900); }
+  footer { margin-top: 28px; color: var(--slate-400); font-size: .85rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } a.tile { transition: none; } a.tile:hover { transform: none; } }
+</style>
+</head>
+<body>
+<div class="hexbg" aria-hidden="true">
+  <svg viewBox="0 0 400 460" fill="none">
+    <path d="M200 10 L390 120 L390 340 L200 450 L10 340 L10 120 Z" stroke="#0f2d4a" stroke-width="4"/>
+    <path d="M200 90 L320 160 L320 300 L200 370 L80 300 L80 160 Z" stroke="#0f2d4a" stroke-width="4"/>
+  </svg>
+</div>
+
+<header class="bar">
+  <a class="brand" href="#inicio" aria-label="élité, inicio">
+    <svg viewBox="22 22 56 60" fill="none" aria-hidden="true">
+      <path d="M38 48 L49.5 54.6 L49.5 67.8 L38 74.4 L26.5 67.8 L26.5 54.6 Z" stroke="#0f2d4a" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M62 48 L73.5 54.6 L73.5 67.8 L62 74.4 L50.5 67.8 L50.5 54.6 Z" stroke="#0f2d4a" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M50 30 L61.5 36.6 L61.5 49.8 L50 56.4 L38.5 49.8 L38.5 36.6 Z" stroke="#00d4aa" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="38" cy="48" r="3.7" fill="#14365e"/>
+      <circle cx="62" cy="48" r="3.7" fill="#14365e"/>
+      <circle cx="50" cy="56.4" r="4" fill="#7eead4" stroke="#fff" stroke-width=".35"/>
+    </svg>
+    <span>ELITE <b>INTEL</b></span>
+  </a>
+  <nav class="toc" aria-label="Secciones">
+    <a href="#demo">Demo</a>
+    <a href="#documentos">Documentos</a>
+    <a href="#diseno">Diseño gráfico</a>
+    <a href="#redes">Redes</a>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio">
+    <p class="eyebrow">Entrega total · diciembre de 2026</p>
+    <h1>élité.com,<br><em>entregado completo.</em></h1>
+    <p class="lede">La plataforma de recargas, impresiones y papelería en vivo, sus documentos, la capacitación del personal, el diseño gráfico de la tienda y las redes sociales, en un solo lugar.</p>
+    <div class="pills">
+      <span class="pill mint">En vivo desde el 23-nov-2026</span>
+      <span class="pill">Recargas</span>
+      <span class="pill">Impresiones</span>
+      <span class="pill">Papelería</span>
+      <span class="pill">Pagos con Nequi y Bre-B</span>
+    </div>
+    <div class="parties">
+      <div class="card">
+        <span class="k">Cliente</span>
+        <b>Nohemí Gómez Sánchez</b>
+        <p>Propietaria de élité, persona natural comerciante. Pasto, Nariño.</p>
+      </div>
+      <div class="card">
+        <span class="k">Desarrollo, diseño y marketing digital</span>
+        <b>Mateo Almeida Gómez · MACREAT</b>
+        <p>Ingeniería de software, diseño gráfico, y relaciones sociales y marketing social en TikTok, Instagram y Google Business Profile.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="vivo">
+    <p class="eyebrow">01 · Plataforma</p>
+    <h2>En vivo en élité.com</h2>
+    <p class="sub">Lo que usan los clientes y el personal todos los días.</p>
+    <div class="grid">
+      <a class="tile" href="https://xn--lit-9lad.com/" target="_blank" rel="noopener"><span class="num">01</span><b>Tienda élité.com</b><p>Recargas, impresiones y papelería desde el celular.</p></a>
+      <a class="tile" href="https://xn--lit-9lad.com/conocenos" target="_blank" rel="noopener"><span class="num">02</span><b>Conócenos</b><p>Recorrido virtual con video de la tienda real.</p></a>
+      <a class="tile" href="https://xn--lit-9lad.com/admin" target="_blank" rel="noopener"><span class="num">03</span><b>Consola del negocio</b><p>Pedidos, transferencias, inventario, visitas y ajustes.</p></a>
+    </div>
+  </section>
+
+  <section id="demo">
+    <p class="eyebrow">02 · Propuesta interactiva</p>
+    <h2>La demo, aquí mismo</h2>
+    <p class="sub">Haz una recarga de punta a punta y recorre el sistema sin salir de esta página.</p>
+    <div class="frame">
+      <div class="frame-top" aria-hidden="false"><i></i><i></i><i></i><span>demo.html</span><a href="demo.html" target="_blank" rel="noopener">Abrir en pantalla completa</a></div>
+      <iframe src="demo.html" title="Propuesta interactiva de élité" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <section id="documentos">
+    <p class="eyebrow">03 · Documentos</p>
+    <h2>Proyecto, capacitación y operación</h2>
+    <p class="sub">El PRD lleva el alcance, los términos económicos, el equipo, el marco contractual y las firmas.</p>
+    <div class="grid">
+      <a class="tile" href="prdElite.pdf"><span class="num">PRD</span><b>Documento de requisitos</b><p>Alcance, arquitectura, precios, equipo y contrato.</p><code>docs/mvp/prdElite.pdf</code></a>
+      <a class="tile" href="capacitacion.html"><span class="num">Guía</span><b>Capacitación del mostrador</b><p>Cómo atender pedidos, con capturas reales de la consola.</p><code>docs/mvp/capacitacion.html</code></a>
+      <a class="tile" href="../mostrador/README.md"><span class="num">PC</span><b>Acceso directo de la consola</b><p>La consola en su propia ventana, con sonido de avisos.</p><code>docs/mostrador/</code></a>
+      <a class="tile" href="encuesta-cafe.pdf"><span class="num">50</span><b>Encuesta del café</b><p>Hoja de conteo para 50 personas y guion.</p><code>docs/mvp/encuesta-cafe.pdf</code></a>
+      <a class="tile" href="../encuesta/resultados.html"><span class="num">%</span><b>Resultados de la encuesta</b><p>La página de resultados.</p><code>docs/encuesta/resultados.html</code></a>
+      <a class="tile" href="../DEPLOY.md"><span class="num">Ops</span><b>Despliegue y operación</b><p>Servidor, dominio, respaldos y nuevas versiones.</p><code>docs/DEPLOY.md</code></a>
+      <a class="tile" href="../architecture/architecture.md"><span class="num">API</span><b>Arquitectura</b><p>Servicios, agente local y diagramas.</p><code>docs/architecture/</code></a>
+      <a class="tile" href="../mds/feats.md"><span class="num">Req</span><b>Rondas del cliente</b><p>Lo que pidió la propietaria, ronda a ronda. SPEC en <code>docs/mds/spec.md</code>.</p><code>docs/mds/feats.md</code></a>
+    </div>
+  </section>
+
+  <section id="diseno">
+    <p class="eyebrow">04 · Diseño gráfico</p>
+    <h2>Pendón, panfletos y tarjeta</h2>
+    <p class="sub">Material impreso de la tienda en la misma línea gráfica del sitio: navy, verde menta, Inter y el hexágono. Las versiones nuevas suman una ilustración hecha con Higgsfield sin tocar textos ni códigos QR.</p>
+
+    <div class="compare">
+      <figure>
+        <a href="diseños/originales/panfleto-recargas.png" target="_blank" rel="noopener"><img src="diseños/originales/panfleto-recargas.png" alt="Panfleto de recargas, versión original" loading="lazy"></a>
+        <figcaption><span class="badge">Original</span><b>Panfleto · Recargas</b><span>1632 × 2112 px</span></figcaption>
+      </figure>
+      <figure>
+        <a href="diseños/mejorados/panfleto-recargas-v2.png" target="_blank" rel="noopener"><img src="diseños/mejorados/panfleto-recargas-v2.png" alt="Panfleto de recargas con celular e impresora en línea menta" loading="lazy"></a>
+        <figcaption><span class="badge new">Mejorado</span><b>Panfleto · Recargas v2</b><span>Celular e impresora en línea menta sobre la red de hexágonos</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="card" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:center;margin-bottom:24px">
+      <a href="diseños/impresion/habladores-21x34.pdf" target="_blank" rel="noopener" style="display:block;background:#fff;border-radius:8px;padding:8px"><img src="diseños/impresion/habladores-21x34-vista.png" alt="Hoja de 34 por 21 cm con tres panfletos y marcas de corte" style="display:block;width:100%"></a>
+      <div>
+        <span class="k">Listo para imprenta</span>
+        <b>Habladores de acrílico para la vitrina</b>
+        <p>Tres panfletos por hoja de 21 × 34 cm, cada uno de 9,9 × 12,9 cm al corte, con 3 mm de sangrado y marcas de corte, a más de 400 dpi. Se imprimen, se laminan y van en el acrílico sujeto a la vitrina.</p>
+        <p><a href="diseños/impresion/habladores-21x34.pdf">Descargar PDF de impresión</a> · el script <code>diseños/imponer.py</code> arma la hoja con otros tamaños o panfletos.</p>
+      </div>
+    </div>
+
+    <div class="gallery">
+      <figure>
+        <a href="diseños/mejorados/pendon-roll-up-80x200-v2.png" target="_blank" rel="noopener"><img src="diseños/mejorados/pendon-roll-up-80x200-v2.png" alt="Pendón roll-up mejorado" loading="lazy"></a>
+        <figcaption><span class="badge new">Mejorado</span><b>Pendón roll-up v2</b><span>80 × 200 cm</span></figcaption>
+      </figure>
+      <figure>
+        <a href="diseños/originales/pendon-roll-up-80x200.png" target="_blank" rel="noopener"><img src="diseños/originales/pendon-roll-up-80x200.png" alt="Pendón roll-up original" loading="lazy"></a>
+        <figcaption><span class="badge">Original</span><b>Pendón roll-up</b><span>80 × 200 cm</span></figcaption>
+      </figure>
+      <figure>
+        <a href="diseños/originales/panfleto-impresiones-remotas.png" target="_blank" rel="noopener"><img src="diseños/originales/panfleto-impresiones-remotas.png" alt="Panfleto de impresiones remotas" loading="lazy"></a>
+        <figcaption><span class="badge">Original</span><b>Panfleto · Impresiones remotas</b><span>1632 × 2112 px</span></figcaption>
+      </figure>
+      <figure>
+        <a href="diseños/originales/panfleto-pago-servicios.png" target="_blank" rel="noopener"><img src="diseños/originales/panfleto-pago-servicios.png" alt="Panfleto de pago de servicios" loading="lazy"></a>
+        <figcaption><span class="badge">Original</span><b>Panfleto · Pago de servicios</b><span>1632 × 2112 px</span></figcaption>
+      </figure>
+      <figure>
+        <a href="diseños/originales/panfleto-papeleria-accesorios.png" target="_blank" rel="noopener"><img src="diseños/originales/panfleto-papeleria-accesorios.png" alt="Panfleto de papelería y accesorios" loading="lazy"></a>
+        <figcaption><span class="badge">Original</span><b>Panfleto · Papelería y accesorios</b><span>1632 × 2112 px</span></figcaption>
+      </figure>
+      <figure>
+        <a href="tarjeta/tarjeta-elite/tarjeta-elite-frente.png" target="_blank" rel="noopener"><img src="tarjeta/tarjeta-elite/tarjeta-elite-frente.png" alt="Tarjeta de presentación, frente" loading="lazy"></a>
+        <figcaption><span class="badge">Tarjeta</span><b>Tarjeta · Frente</b><span>QR a élité.com y NFC</span></figcaption>
+      </figure>
+      <figure>
+        <a href="tarjeta/tarjeta-elite/tarjeta-elite-reverso.png" target="_blank" rel="noopener"><img src="tarjeta/tarjeta-elite/tarjeta-elite-reverso.png" alt="Tarjeta de presentación, reverso" loading="lazy"></a>
+        <figcaption><span class="badge">Tarjeta</span><b>Tarjeta · Reverso</b><span>QR y NFC para reseñas en Google · <a href="tarjeta/tarjeta-elite/tarjeta-elite-imprenta.pdf">PDF de imprenta</a></span></figcaption>
+      </figure>
+      <figure>
+        <a href="diseños/mejorados/visual-elite-higgsfield.png" target="_blank" rel="noopener"><img src="diseños/mejorados/visual-elite-higgsfield.png" alt="Ilustración de celular e impresora en línea menta" loading="lazy"></a>
+        <figcaption><span class="badge new">Recurso</span><b>Ilustración élité</b><span>Hecha con Higgsfield, sin texto, para reutilizar en piezas nuevas</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="redes">
+    <p class="eyebrow">05 · Relaciones sociales y marketing social</p>
+    <h2>La presencia digital de élité</h2>
+    <p class="sub">Mateo Almeida Gómez estuvo a cargo del área de ingeniería de relaciones sociales y marketing social, como creador de contenido y responsable de las plataformas.</p>
+    <div class="grid" style="margin-bottom:16px">
+      <a class="tile" href="https://www.instagram.com/elit.eintel/" target="_blank" rel="noopener"><span class="num">IG</span><b>Instagram @elit.eintel</b><p>Perfil, logo, biografía y reel de inauguración.</p></a>
+      <a class="tile" href="https://www.tiktok.com/@user7869259690097" target="_blank" rel="noopener"><span class="num">TT</span><b>TikTok @user7869259690097</b><p>Perfil y reel de inauguración con sonido propio.</p></a>
+      <a class="tile" href="https://xn--lit-9lad.com/resena" target="_blank" rel="noopener"><span class="num">G</span><b>Google Business Profile</b><p>Ficha en Google Maps y página para dejar reseña.</p></a>
+    </div>
+    <ul class="work">
+      <li>Creación y gestión de los perfiles de Instagram y TikTok, y el reel de inauguración publicado en ambas redes.</li>
+      <li>Ficha del negocio en Google Business Profile y el flujo de reseñas con QR y NFC.</li>
+      <li>Diseño del pendón, los panfletos y la tarjeta de presentación, con conteo de escaneos en la consola.</li>
+      <li>Recorrido virtual de la tienda y gemelo digital 3D en la página de inicio.</li>
+      <li>Encuesta del café para conocer a los clientes en la tienda.</li>
+    </ul>
+  </section>
+
+  <div class="band">
+    <div><p>Pide desde el celular</p><b>élité.com</b></div>
+    <p>WhatsApp 300 120 8303<br>Cra 32 # 10-48, La Aurora · Pasto</p>
+  </div>
+  <footer>Repositorio privado <code>macreat/APIElite-Intel</code> · carpeta <code>docs/mvp/</code>. Abre esta página desde esa carpeta para que funcionen los enlaces.</footer>
+</main>
+</body>
+</html>

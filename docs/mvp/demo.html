@@ -708,20 +708,20 @@ kbd { font-family: inherit; font-size: .78rem; border: 1px solid var(--rule); bo
     <div>
       <p class="kicker"><b>Escena 4 de 5.</b> Ahora eres el operador</p>
       <h2 id="t-shop">El agente llena el formulario. El último clic es tuyo.</h2>
-      <p class="lede">El agente vive en el PC del negocio. Abre Bimóvil con la sesión que ya iniciaste y precarga operador, número y valor. <strong>Nunca confirma una recarga por su cuenta</strong>, y las credenciales de Bimóvil no salen de ese PC.</p>
-      <p class="note" style="margin-top:20px">Revisa los datos en la ventana, ejecuta en Bimóvil y marca el resultado en la notificación del agente.</p>
-      <p class="hint" style="margin-top:14px">Si algo cambia en Bimóvil y el agente no puede llenar el formulario, copia los datos al portapapeles y te avisa. Nunca se pierde una orden.</p>
+      <p class="lede">El agente vive en el PC del negocio. Abre Bemovil con la sesión que ya iniciaste y precarga operador, número y valor. <strong>Nunca confirma una recarga por su cuenta</strong>, y las credenciales de Bemovil no salen de ese PC.</p>
+      <p class="note" style="margin-top:20px">Revisa los datos en la ventana, ejecuta en Bemovil y marca el resultado en la notificación del agente.</p>
+      <p class="hint" style="margin-top:14px">Si algo cambia en Bemovil y el agente no puede llenar el formulario, copia los datos al portapapeles y te avisa. Nunca se pierde una orden.</p>
     </div>
     <div class="desk" aria-label="PC del negocio">
       <div class="screen2">
         <div class="win">
-          <div class="win-top"><i></i><i></i><i></i><span>Bimóvil, sesión del negocio</span></div>
+          <div class="win-top"><i></i><i></i><i></i><span>Bemovil, sesión del negocio</span></div>
           <div class="win-body">
-            <p class="practice">Simulación para esta propuesta. En el piloto, la página real de Bimóvil.</p>
+            <p class="practice">Simulación para esta propuesta. En el piloto, la página real de Bemovil.</p>
             <div class="pf"><label>Operador</label><output id="fOp"></output></div>
             <div class="pf"><label>Número</label><output id="fNum"></output></div>
             <div class="pf"><label>Valor</label><output id="fAmt"></output></div>
-            <button class="submit-fake" id="btnExec" disabled>Ejecutar recarga en Bimóvil</button>
+            <button class="submit-fake" id="btnExec" disabled>Ejecutar recarga en Bemovil</button>
           </div>
         </div>
         <div class="agent-toast" id="agentToast" role="dialog" aria-label="Notificación del agente">
@@ -736,7 +736,7 @@ kbd { font-family: inherit; font-size: .78rem; border: 1px solid var(--rule); bo
             <select id="reason">
               <option value="">Elige un motivo</option>
               <option>Número no válido en el operador</option>
-              <option>Bimóvil fuera de servicio</option>
+              <option>Bemovil fuera de servicio</option>
               <option>Saldo insuficiente del punto</option>
             </select>
             <button class="btn danger" id="btnFailOk" disabled>Marcar como fallida</button>
@@ -756,7 +756,7 @@ kbd { font-family: inherit; font-size: .78rem; border: 1px solid var(--rule); bo
     <div class="compare">
       <div class="cmp"><s>6 tareas a mano</s><b>2</b><span>acciones del operador: revisar y confirmar</span></div>
       <div class="cmp"><s>3 datos dictados en voz alta</s><b>0</b><span>datos redigitados, el cliente los escribió una vez</span></div>
-      <div class="cmp"><s>WhatsApp, Bimóvil, kardex</s><b>1</b><span>cola de órdenes con historial y reporte diario</span></div>
+      <div class="cmp"><s>WhatsApp, Bemovil, kardex</s><b>1</b><span>cola de órdenes con historial y reporte diario</span></div>
     </div>
     <div class="actions">
       <button class="btn cyan" data-go="map">Abrir el mapa de la plataforma</button>
@@ -868,7 +868,7 @@ kbd { font-family: inherit; font-size: .78rem; border: 1px solid var(--rule); bo
           <g class="n" tabindex="0" data-k="files"><rect x="322" y="278" width="112" height="54" rx="3"/><text x="334" y="301">Archivos</text><text class="sub" x="334" y="318">cifrados, 7 días</text></g>
 
           <g class="n" tabindex="0" data-k="agent"><rect x="486" y="120" width="132" height="64" rx="3"/><text x="498" y="145">Agente Elite</text><text class="sub" x="498" y="163">Node.js + Playwright</text></g>
-          <g class="n" tabindex="0" data-k="bimovil"><rect x="486" y="220" width="132" height="44" rx="3"/><text x="498" y="247">Bimóvil</text></g>
+          <g class="n" tabindex="0" data-k="bimovil"><rect x="486" y="220" width="132" height="44" rx="3"/><text x="498" y="247">Bemovil</text></g>
           <g class="n" tabindex="0" data-k="printer"><rect x="486" y="286" width="132" height="44" rx="3"/><text x="498" y="313">Impresora</text></g>
 
           <path class="e" d="M144 97 H194"/>
@@ -948,7 +948,7 @@ kbd { font-family: inherit; font-size: .78rem; border: 1px solid var(--rule); bo
     <ol class="phases">
       <li class="ph now"><p class="when">Semanas 1 a 3</p><h3>Fase 0. Piloto en la tienda</h3><p>El MVP de este repositorio instalado: tienda web, panel, agente en el PC y los 139 productos. Planes y tarifas reales cargados. Dos semanas de uso con clientes reales y medición.</p><div class="gantt" aria-hidden="true"><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></li>
       <li class="ph next"><p class="when">Semanas 4 a 12</p><h3>Fase 1. Producción</h3><p>Pasarela de pago real (Wompi o Mercado Pago), avisos por WhatsApp, agente como servicio de Windows con bandeja del sistema, puerta de entrada en Laravel, monitoreo y alertas, respaldos cifrados y manual del operador.</p><div class="gantt" aria-hidden="true"><i></i><i></i><i></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i></div></li>
-      <li class="ph"><p class="when">Después, según resultados</p><h3>Fase 2. Crecimiento</h3><p>Planes de recarga automáticos si Bimóvil ofrece API de distribuidor, envíos a domicilio y separación en microservicios cuando el volumen lo justifique. Nada de esto se construye antes de medir la Fase 1.</p></li>
+      <li class="ph"><p class="when">Después, según resultados</p><h3>Fase 2. Crecimiento</h3><p>Planes de recarga automáticos si Bemovil ofrece API de distribuidor, envíos a domicilio y separación en microservicios cuando el volumen lo justifique. Nada de esto se construye antes de medir la Fase 1.</p></li>
     </ol>
   </div>
 </section>
@@ -962,18 +962,18 @@ kbd { font-family: inherit; font-size: .78rem; border: 1px solid var(--rule); bo
     <div class="price-grid">
       <div class="price" style="--c: var(--cyan)">
         <h3>Fase 0. Piloto</h3>
-        <p class="amt">USD 1.400 a 1.900</p>
+        <p class="amt">USD 1.000 a 1.500</p>
         <ul><li>Instalación en la nube y en el PC del negocio</li><li>Carga de planes, tarifas y catálogo reales</li><li>Dos semanas de acompañamiento en tienda</li><li>Ajustes a partir de lo medido</li></ul>
       </div>
       <div class="price" style="--c: var(--key)">
         <h3>Fase 1. Producción</h3>
-        <p class="amt">USD 4.800 a 6.500</p>
+        <p class="amt">USD 3.000 a 5.000</p>
         <ul><li>Pagos en línea reales y avisos por WhatsApp</li><li>Agente como servicio de Windows</li><li>Monitoreo, alertas y respaldos</li><li>Pruebas de punta a punta y manual del operador</li></ul>
       </div>
     </div>
     <div class="run panel" style="margin-top:14px">
       <div><span>Servidor en la nube (VPS)</span><b>USD 12 a 30 al mes</b></div>
-      <div><span>Mantenimiento y vigilancia de Bimóvil</span><b>USD 90 a 150 al mes</b></div>
+      <div><span>Mantenimiento y vigilancia de Bemovil</span><b>USD 90 a 150 al mes</b></div>
       <div><span>WhatsApp Business</span><b>Por mensaje, según Meta</b></div>
       <div><span>Forma de pago</span><b>50% al iniciar cada fase, 50% contra entrega</b></div>
     </div>
@@ -986,7 +986,7 @@ kbd { font-family: inherit; font-size: .78rem; border: 1px solid var(--rule); bo
   <div class="inner">
     <button class="back" data-go="map"><svg aria-hidden="true"><use href="#i-back"/></svg>Mapa</button>
     <p class="kicker">Lo que necesitamos de ustedes</p>
-    <h2 id="t-asks">Siete respuestas para salir a producción.</h2>
+    <h2 id="t-asks">Seis respuestas para salir a producción.</h2>
     <p class="lede">Márquenlas mientras las respondemos en la reunión.</p>
     <ol class="asks" id="asks"></ol>
   </div>
@@ -1003,7 +1003,7 @@ kbd { font-family: inherit; font-size: .78rem; border: 1px solid var(--rule); bo
       <button class="btn cyan via-dock" id="btnAlign">Poner en registro</button>
       <button class="btn line" data-go="entry">Volver al inicio</button>
     </div>
-    <p class="hint" style="margin-top:24px">MACREAT, desarrollo. Documento de requisitos completo: prdElite.pdf.</p>
+    <p class="hint" style="margin-top:24px">Mateo Almeida Gómez (MACREAT), desarrollo y marketing digital, para Nohemí Gómez Sánchez, propietaria de élité. Documento de requisitos completo: prdElite.pdf. Entrega total: entregaTotal.html.</p>
   </div>
 </section>
 </main>
@@ -1099,7 +1099,7 @@ kbd { font-family: inherit; font-size: .78rem; border: 1px solid var(--rule); bo
   /* ---------------- 1. Así es hoy ---------------- */
   const CHORES = [
     ['El cliente dicta el número en voz alta; lo anotas en un papel.', 'Papel', 1, 1],
-    ['Abres Bimóvil, eliges operador y escribes número y valor.', 'Bimóvil', 1, 2],
+    ['Abres Bemovil, eliges operador y escribes número y valor.', 'Bemovil', 1, 2],
     ['Revisas WhatsApp y descargas los dos archivos del cliente.', 'WhatsApp', 1, 0],
     ['Abres cada archivo, eliges copias, color y tamaño, e imprimes.', 'Visor PDF', 1, 1],
     ['Le escribes al cliente que ya está listo.', 'WhatsApp', 0, 0],
@@ -1278,7 +1278,7 @@ Idempotency-Key: <span class="s">${o.key}</span>
     const run = ++shopRun;
     const o = state.order;
     ['#fOp', '#fNum', '#fAmt'].forEach(s => { $(s).textContent = ''; $(s).classList.remove('fill'); });
-    $('#btnExec').disabled = true; $('#btnExec').classList.remove('armed'); $('#btnExec').textContent = 'Ejecutar recarga en Bimóvil';
+    $('#btnExec').disabled = true; $('#btnExec').classList.remove('armed'); $('#btnExec').textContent = 'Ejecutar recarga en Bemovil';
     $('#btnDone').disabled = true;
     $('#reasonBox').classList.remove('on');
     $('#agentToast').classList.remove('on');
@@ -1334,7 +1334,7 @@ Idempotency-Key: <span class="s">${o.key}</span>
     { id: 'link', t: 'Conexión con Elite Intel', d: 'Las ventas entran solas a tus reportes.', c: 'var(--cyan)' },
     { id: 'phases', t: 'Fases y tiempos', d: 'Del piloto a producción.', c: 'var(--key)' },
     { id: 'invest', t: 'Inversión', d: 'Cuánto cuesta construirlo y mantenerlo.', c: 'var(--magenta)' },
-    { id: 'asks', t: 'Lo que necesitamos', d: 'Siete respuestas para arrancar.', c: 'var(--yellow)' }
+    { id: 'asks', t: 'Lo que necesitamos', d: 'Seis respuestas para arrancar.', c: 'var(--yellow)' }
   ];
   function paintMap() {
     $('#stations').innerHTML = STATIONS.map(s => `<button class="station ${s.wide ? 'wide' : ''} ${state.seen.has(s.id) ? 'seen' : ''}" style="--c:${s.c}" data-go="${s.id}"><span class="ink"></span><span><h3>${s.t}</h3><p>${s.d}</p></span><span class="state">${state.seen.has(s.id) ? 'Visto' : 'Por explorar'}</span></button>`).join('') +
@@ -1501,7 +1501,7 @@ Idempotency-Key: <span class="s">${o.key}</span>
     db: ['PostgreSQL', 'Órdenes, productos, planes y la auditoría inmutable: cada cambio de estado con quién, cuándo y desde dónde. Respaldo diario cifrado.'],
     files: ['Archivos de impresión', 'Se guardan cifrados, se descargan solo con enlaces firmados que vencen en minutos y se borran solos a los 7 días (Ley 1581 de 2012).'],
     agent: ['Agente Elite', 'Corre en el PC del negocio y abre la conexión hacia la nube: el PC no expone ningún puerto. Late cada 15 segundos, guarda lo pendiente si se cae internet y nunca procesa dos veces la misma orden.'],
-    bimovil: ['Bimóvil', 'El agente usa la sesión que el operador ya abrió y precarga el formulario. No guarda contraseñas ni toca el botón de confirmar.'],
+    bimovil: ['Bemovil', 'El agente usa la sesión que el operador ya abrió y precarga el formulario. No guarda contraseñas ni toca el botón de confirmar.'],
     printer: ['Impresora', 'El agente abre el diálogo de impresión con copias, páginas, color, tamaño y caras ya elegidas. El operador revisa e imprime.']
   };
   $$('.arch .n').forEach(n => {
@@ -1518,10 +1518,10 @@ Idempotency-Key: <span class="s">${o.key}</span>
 
   /* ---------------- Estación: Garantías ---------------- */
   const GUAR = [
-    ['Una recarga sin que un operador la confirme', 'El agente precarga Bimóvil pero no hace el clic final. El servidor rechaza cualquier resultado del agente que no traiga la confirmación del operador.', 'Regla en el servicio de órdenes y prueba automática.'],
+    ['Una recarga sin que un operador la confirme', 'El agente precarga Bemovil pero no hace el clic final. El servidor rechaza cualquier resultado del agente que no traiga la confirmación del operador.', 'Regla en el servicio de órdenes y prueba automática.'],
     ['La misma orden procesada dos veces', 'Cada orden viaja con una llave única. El servidor devuelve la misma orden si la petición se repite, y el agente ignora una entrega que ya atendió.', 'Idempotency-Key en la API y registro local en el agente.'],
     ['Perder una orden porque el PC estaba apagado', 'Las órdenes esperan en la nube y se entregan en orden de llegada cuando el agente vuelve. Si la confirmación no llega, se reenvía cada 30 segundos.', 'Cola persistente y reenvío automático.'],
-    ['Que las credenciales de Bimóvil salgan del negocio', 'El agente usa el perfil del navegador del PC con la sesión ya iniciada. La nube no pide, no recibe ni guarda esas credenciales.', 'Diseño del agente; no existe campo para guardarlas.'],
+    ['Que las credenciales de Bemovil salgan del negocio', 'El agente usa el perfil del navegador del PC con la sesión ya iniciada. La nube no pide, no recibe ni guarda esas credenciales.', 'Diseño del agente; no existe campo para guardarlas.'],
     ['Abrir la puerta del PC a internet', 'El agente se conecta hacia afuera por WebSocket seguro con un token de dispositivo que el administrador puede revocar. No hay puertos abiertos en el negocio.', 'Conexión saliente con token rotativo.'],
     ['Guardar los archivos de los clientes para siempre', 'Los archivos se cifran, se descargan con enlaces que vencen en 5 minutos y se eliminan a los 7 días. Solo queda el registro de la orden.', 'Barrido automático de retención, Ley 1581 de 2012.']
   ];
@@ -1535,11 +1535,10 @@ Idempotency-Key: <span class="s">${o.key}</span>
   const ASKS = [
     ['La lista real de planes de recarga por operador', 'Reemplaza los valores de referencia.'],
     ['Las tarifas de impresión: blanco y negro, color, carta, oficio y doble cara', 'Define el precio que ve el cliente.'],
-    ['¿Bimóvil ofrece API o acuerdo de distribuidor?', 'Si existe, reemplaza la precarga del navegador por algo más estable.'],
+    ['¿Bemovil ofrece API o acuerdo de distribuidor?', 'Si existe, reemplaza la precarga del navegador por algo más estable.'],
     ['¿Qué pasarela prefieren: Wompi o Mercado Pago?', 'Condiciona la Fase 1.'],
     ['¿Cuántos días guardamos los archivos de impresión?', 'Proponemos 7; es un dato de privacidad.'],
-    ['¿Quién opera el panel y en qué horario?', 'Define usuarios, alertas y tiempos de atención.'],
-    ['El dominio definitivo', 'elite.com es un marcador de posición.']
+    ['¿Quién opera el panel y en qué horario?', 'Define usuarios, alertas y tiempos de atención.']
   ];
   $('#asks').innerHTML = ASKS.map(([t, d], i) => `<li class="ask"><input type="checkbox" id="ask${i}"><label for="ask${i}"><b>${t}</b><p>${d}</p></label></li>`).join('');
   const askState = store.get('asks') || [];
@@ -1584,8 +1583,8 @@ Idempotency-Key: <span class="s">${o.key}</span>
       : ['El agente confirmó que la recibió. Prueba el botón de reintento, o sigue.', 'Seguir la orden hasta el mostrador', () => go('shop'), true];
     if (sc === 'shop') {
       if (!$('#btnDone').disabled) return ['Ya ejecutaste. Marca el resultado en la notificación del agente.', 'Marcar como completada', click('#btnDone'), false];
-      if (!$('#btnExec').disabled) return ['Los datos están precargados. <b>El clic final es tuyo.</b>', 'Ejecutar en Bimóvil', click('#btnExec'), false];
-      return ['El agente está llenando el formulario de Bimóvil.', 'Precargando datos', null, false];
+      if (!$('#btnExec').disabled) return ['Los datos están precargados. <b>El clic final es tuyo.</b>', 'Ejecutar en Bemovil', click('#btnExec'), false];
+      return ['El agente está llenando el formulario de Bemovil.', 'Precargando datos', null, false];
     }
     if (sc === 'result') return ['Terminaste el recorrido. El resto de la plataforma ya está desbloqueado.', 'Abrir el mapa de la plataforma', () => go('map'), true];
     if (sc === 'map') {

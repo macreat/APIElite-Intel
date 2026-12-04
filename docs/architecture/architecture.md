@@ -18,7 +18,7 @@ The platform moves the typing to the customer, once, and moves the preparation t
 Trust model:
 
 - The operator is the only one who can complete a top-up or print job.
-- Bimóvil credentials live only on the shop PC, inside the browser profile the operator already uses.
+- Bemovil credentials live only on the shop PC, inside the browser profile the operator already uses.
 - The shop PC accepts no inbound connections.
 - Customer files are private, fetched through expiring signed links and deleted after 7 days (Ley 1581 de 2012).
 
@@ -79,7 +79,7 @@ In production the same compose file runs on a VPS behind TLS (Caddy or Let's Enc
 | Messaging | In-process bus with SPEC event names | Transport swap to Redis Streams keeps contracts | Services are split |
 | Persistence | SQLAlchemy async, UTC-aware columns | One event loop for HTTP and WebSockets; identical behaviour on SQLite and PostgreSQL | - |
 | Payments | Provider interface, sandbox now | Wompi or Mercado Pago by configuration | Owner picks a gateway |
-| Plans | Admin-managed with a reference mark | Scraping Bimóvil is fragile and depends on its terms | A distributor API exists |
+| Plans | Admin-managed with a reference mark | Scraping Bemovil is fragile and depends on its terms | A distributor API exists |
 | Agent safety | Pre-fill only, never submit; results need operator confirmation | Human-in-the-loop is the product's core promise | Never, in Phase 1 |
 
 ## Evolution

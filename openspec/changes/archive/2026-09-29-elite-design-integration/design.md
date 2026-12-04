@@ -137,5 +137,5 @@ On phones the console table collapses to stacked cards and the detail panel beco
 
 - Existing unit tests and all E2E journeys unchanged in intent; selectors follow labels and roles, not classes.
 - New unit tests: amount privacy context, KPI counting, tracking-code form validation.
-- New E2E: home tracking box, bottom tabs at 390 px, privacy toggle persists, brand shell present, Bimóvil page unbranded, no horizontal scroll at 360 px.
+- New E2E: home tracking box, bottom tabs at 390 px, privacy toggle persists, brand shell present, Bemovil page unbranded, no horizontal scroll at 360 px.
 - `scripts/check-contrast.mjs`: computes WCAG ratios for every declared pair in `tokens.css`; runs in `npm test`.

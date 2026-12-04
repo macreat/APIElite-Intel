@@ -9,8 +9,8 @@ sequenceDiagram
   API-->>W: 201 tracking_code
   API->>A: order.dispatch (menos de 3 s)
   A->>API: order.ack (IN_PROGRESS)
-  A->>A: precarga Bimóvil, no confirma
-  Op->>Op: verifica y ejecuta en Bimóvil
+  A->>A: precarga Bemovil, no confirma
+  Op->>Op: verifica y ejecuta en Bemovil
   Op->>API: Completada (panel u order.result con operator_confirmed)
   API-->>W: seguimiento "Recarga exitosa."
   API->>API: conector registra el ingreso en Elite Intel

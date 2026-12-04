@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Estado | Borrador |
-| Dominio | `elite.com` (placeholder) |
+| Dominio | `élité.com` (`xn--lit-9lad.com`) |
 | Fase actual | Fase 1 — Recargas, Impresiones, Catálogo |
 | Relacionado | API existente de Elite Intel (ingesta manual de operaciones/transacciones diarias) |
 
@@ -13,7 +13,7 @@
 
 ## 1. Contexto y objetivo
 
-Hoy el negocio opera desde un PC que usa varios portales web (ej. **Bimóvil** para recargas) y recibe pedidos de impresión por **WhatsApp**. Todo es manual: copiar números, descargar archivos, abrir diálogos de impresión.
+Hoy el negocio opera desde un PC que usa varios portales web (ej. **Bemovil** para recargas) y recibe pedidos de impresión por **WhatsApp**. Todo es manual: copiar números, descargar archivos, abrir diálogos de impresión.
 
 **Objetivo:** que el cliente haga su pedido en la web y que la orden llegue al PC del negocio **ya preparada** (página abierta con datos precargados, archivo abierto en el diálogo de impresión). El operador solo **valida y confirma**.
 
@@ -24,7 +24,7 @@ Hoy el negocio opera desde un PC que usa varios portales web (ej. **Bimóvil** p
 ## 2. Alcance
 
 ### Fase 1 (este spec)
-- [ ] **Recargas** — cliente elige operador, número y paquete; la orden se despacha al agente local, que abre Bimóvil con los datos.
+- [ ] **Recargas** — cliente elige operador, número y paquete; la orden se despacha al agente local, que abre Bemovil con los datos.
 - [ ] **Impresiones** — cliente sube archivos y opciones; el agente descarga y abre el archivo listo para imprimir.
 - [ ] **Catálogo** — papelería y accesorios, con carrito y pedido para recoger en tienda.
 - [ ] **Panel admin** — cola de órdenes en tiempo real, estados, catálogo, reportes.
@@ -40,11 +40,11 @@ Hoy el negocio opera desde un PC que usa varios portales web (ej. **Bimóvil** p
 
 | Actor | Descripción | Entrada |
 |---|---|---|
-| Cliente | Usuario final (con o sin cuenta) | `elite.com` |
-| Operador | Personal del negocio que valida y ejecuta | `elite.com/admin` + Agente local |
-| Admin | Dueño; gestiona catálogo, precios, usuarios, reportes | `elite.com/admin` |
+| Cliente | Usuario final (con o sin cuenta) | `élité.com` |
+| Operador | Personal del negocio que valida y ejecuta | `élité.com/admin` + Agente local |
+| Admin | Dueño; gestiona catálogo, precios, usuarios, reportes | `élité.com/admin` |
 | Agente local | Servicio en el PC del negocio que recibe órdenes y automatiza el escritorio/navegador | Conexión saliente al gateway |
-| Proveedores externos | Bimóvil, pasarela de pago | Web / API |
+| Proveedores externos | Bemovil, pasarela de pago | Web / API |
 
 ---
 
@@ -58,11 +58,11 @@ Hoy el negocio opera desde un PC que usa varios portales web (ej. **Bimóvil** p
 | RF-REC-03 | El sistema muestra paquetes/planes del operador desde un **catálogo de planes** mantenido por el admin (ver nota). |
 | RF-REC-04 | El cliente confirma y paga (o elige "pagar en tienda"). |
 | RF-REC-05 | La orden pasa a `PENDING_OPERATOR` y se envía al agente local en tiempo real. |
-| RF-REC-06 | El agente abre Bimóvil en el navegador del negocio y precarga operador, número y valor/paquete. |
-| RF-REC-07 | El operador verifica y ejecuta la recarga en Bimóvil; luego marca la orden como `COMPLETED` o `FAILED` (con motivo) desde el agente o el panel. |
+| RF-REC-06 | El agente abre Bemovil en el navegador del negocio y precarga operador, número y valor/paquete. |
+| RF-REC-07 | El operador verifica y ejecuta la recarga en Bemovil; luego marca la orden como `COMPLETED` o `FAILED` (con motivo) desde el agente o el panel. |
 | RF-REC-08 | El cliente recibe notificación del resultado (web + opcional WhatsApp/SMS/email). |
 
-> **Nota sobre planes:** en Fase 1 los planes se cargan/actualizan en la BD (manual o semiautomático). Extraer planes en vivo desde Bimóvil vía scraping depende de sus términos de uso y es frágil; se evalúa en Fase 2 o se solicita API oficial al proveedor.
+> **Nota sobre planes:** en Fase 1 los planes se cargan/actualizan en la BD (manual o semiautomático). Extraer planes en vivo desde Bemovil vía scraping depende de sus términos de uso y es frágil; se evalúa en Fase 2 o se solicita API oficial al proveedor.
 
 ### 4.2 Impresiones (RF-IMP)
 | ID | Requerimiento |
@@ -106,7 +106,7 @@ Hoy el negocio opera desde un PC que usa varios portales web (ej. **Bimóvil** p
 | RNF-03 | Seguridad | HTTPS obligatorio; JWT de corta vida; agente autenticado con token de dispositivo rotativo. |
 | RNF-04 | Seguridad | El PC del negocio **no expone puertos**: el agente inicia la conexión saliente (WebSocket/WSS). |
 | RNF-05 | Privacidad | Archivos de impresión cifrados en reposo y borrados a los N días. Cumplimiento Ley 1581 de 2012 (habeas data). |
-| RNF-06 | Credenciales | Las credenciales de Bimóvil **nunca** salen del PC del negocio ni se guardan en la nube. |
+| RNF-06 | Credenciales | Las credenciales de Bemovil **nunca** salen del PC del negocio ni se guardan en la nube. |
 | RNF-07 | Idempotencia | Cada orden tiene `idempotency_key`; el agente no puede procesar dos veces la misma orden. |
 | RNF-08 | Auditoría | Log inmutable de cambios de estado (quién, cuándo, desde dónde). |
 | RNF-09 | Escalabilidad | Microservicios desplegables de forma independiente (contenedores). |
@@ -127,7 +127,7 @@ Hoy el negocio opera desde un PC que usa varios portales web (ej. **Bimóvil** p
 | Mensajería | **Redis Streams** (Fase 1) → RabbitMQ si crece | Eventos entre servicios. |
 | BD | **PostgreSQL** (schema por servicio) | |
 | Archivos | S3-compatible (MinIO en VPS, o S3/R2) | Impresiones y fotos de catálogo. |
-| Agente local | **Node.js + TypeScript + Playwright** | Automatiza navegador (Bimóvil) e impresión. |
+| Agente local | **Node.js + TypeScript + Playwright** | Automatiza navegador (Bemovil) e impresión. |
 | Infra | Docker Compose en VPS → Kubernetes opcional | Caddy/Nginx como reverse proxy con TLS. |
 
 ### 6.2 Diagrama general
@@ -135,8 +135,8 @@ Hoy el negocio opera desde un PC que usa varios portales web (ej. **Bimóvil** p
 ```mermaid
 flowchart LR
   subgraph Cliente
-    WEB[React SPA<br/>elite.com]
-    ADM[Panel Admin<br/>elite.com/admin]
+    WEB[React SPA<br/>élité.com]
+    ADM[Panel Admin<br/>élité.com/admin]
   end
 
   subgraph VPS[VPS en la nube]
@@ -156,7 +156,7 @@ flowchart LR
 
   subgraph Negocio[PC del negocio]
     AG[Agente local<br/>Node + TS + Playwright]
-    BR[Navegador → Bimóvil]
+    BR[Navegador → Bemovil]
     PR[Impresora]
   end
 
@@ -230,9 +230,9 @@ sequenceDiagram
   P-->>C: checkout
   P->>O: payment.approved
   O->>A: WSS order.dispatch (PENDING_OPERATOR)
-  A->>A: Playwright abre Bimóvil y precarga datos
+  A->>A: Playwright abre Bemovil y precarga datos
   A->>Op: notificación de escritorio
-  Op->>A: verifica y ejecuta en Bimóvil
+  Op->>A: verifica y ejecuta en Bemovil
   A->>G: PATCH /orders/{id} COMPLETED
   G->>C: notificación "recarga exitosa"
 ```
@@ -265,7 +265,7 @@ sequenceDiagram
 
 ## 8. Contrato de API (resumen)
 
-Base: `https://api.elite.com/api/v1`
+Base: `https://élité.com/api/v1`
 
 | Método | Endpoint | Rol | Descripción |
 |---|---|---|---|
@@ -368,13 +368,13 @@ erDiagram
 | Runtime | Node.js 20+ / TypeScript, empaquetado como servicio de Windows (ej. `node-windows` o NSSM) |
 | Conexión | WSS saliente al gateway, reconexión con backoff, heartbeat cada 15 s |
 | Auth | Token de dispositivo emitido por `auth-service`, rotación periódica |
-| Recargas | Playwright con **perfil de navegador persistente** (sesión de Bimóvil ya iniciada por el operador); precarga campos, **no** hace clic en "confirmar" |
+| Recargas | Playwright con **perfil de navegador persistente** (sesión de Bemovil ya iniciada por el operador); precarga campos, **no** hace clic en "confirmar" |
 | Impresiones | Descarga → conversión (LibreOffice headless para DOCX) → abre diálogo de impresión / `SumatraPDF -print-dialog` |
 | UI | Bandeja del sistema + notificación de escritorio con botones "Completar" / "Fallida" |
 | Resiliencia | Cola local (SQLite) para resultados si se cae la conexión |
 | Logs | Rotativos en disco + envío al backend |
 
-> **Riesgo:** automatizar la UI de Bimóvil depende de su HTML; cualquier cambio rompe los selectores. Mitigar con selectores robustos, tests de humo diarios y fallback a "abrir Bimóvil + copiar datos al portapapeles". Revisar términos de uso de Bimóvil y, si existe, preferir su API de distribuidor.
+> **Riesgo:** automatizar la UI de Bemovil depende de su HTML; cualquier cambio rompe los selectores. Mitigar con selectores robustos, tests de humo diarios y fallback a "abrir Bemovil + copiar datos al portapapeles". Revisar términos de uso de Bemovil y, si existe, preferir su API de distribuidor.
 
 ---
 
@@ -393,7 +393,7 @@ erDiagram
 - [ ] URLs firmadas con expiración corta para descarga de archivos.
 - [ ] Webhooks de pago con verificación de firma.
 - [ ] Secretos en variables de entorno / gestor de secretos, nunca en el repo.
-- [ ] Credenciales de Bimóvil solo en el PC del negocio.
+- [ ] Credenciales de Bemovil solo en el PC del negocio.
 - [ ] Backups diarios de PostgreSQL cifrados y probados.
 
 ---
@@ -405,12 +405,12 @@ erDiagram
 | 1. Levantamiento | Este spec validado, historias de usuario, wireframes | 1 sem |
 | 2. Diseño | UI en Figma/Tailwind, contratos OpenAPI, esquema BD, ADRs | 1–2 sem |
 | 3. Construcción — base | Monorepo, CI/CD, gateway, auth, order-service, agente con WSS | 2 sem |
-| 4. Construcción — Recargas | topup-service + automatización Bimóvil + pagos | 2 sem |
+| 4. Construcción — Recargas | topup-service + automatización Bemovil + pagos | 2 sem |
 | 5. Construcción — Impresiones | print-service + storage + flujo de impresión en agente | 2 sem |
 | 6. Construcción — Catálogo | catalog-service + carrito + panel admin | 2 sem |
 | 7. Pruebas | Unit, integración, E2E (Playwright), prueba piloto en tienda | 1 sem |
 | 8. Despliegue | VPS producción, dominio, monitoreo, manual del operador | 1 sem |
-| 9. Mantenimiento | Soporte, monitoreo de selectores Bimóvil, mejoras | continuo |
+| 9. Mantenimiento | Soporte, monitoreo de selectores Bemovil, mejoras | continuo |
 
 ---
 
@@ -438,7 +438,7 @@ elite-platform/
 - **CI/CD:** GitHub Actions → build de imágenes → push a registry → deploy por SSH/compose en VPS.
 - **Entornos:** `dev` (local), `staging` (VPS pequeño), `prod`.
 - **Monitoreo:** Uptime Kuma + Grafana/Loki (o Better Stack). Alerta si el agente lleva > 2 min offline o hay órdenes > 10 min en `PENDING_OPERATOR`.
-- **Mantenimiento:** test de humo diario del flujo Bimóvil; rotación de tokens; borrado programado de archivos; actualización de dependencias mensual.
+- **Mantenimiento:** test de humo diario del flujo Bemovil; rotación de tokens; borrado programado de archivos; actualización de dependencias mensual.
 
 ---
 
@@ -453,4 +453,4 @@ elite-platform/
 | 5 | ¿Cómo se obtienen los planes de recarga? | Carga manual en admin; evaluar API/scraping en Fase 2 |
 | 6 | Notificaciones por WhatsApp | WhatsApp Business API (costo por mensaje) |
 | 7 | Integración con API actual de Elite Intel | Conector por eventos; falta el contrato |
-| 8 | Dominio final | `elite.com` es placeholder |
+| 8 | Dominio final | Definido: `élité.com` |

@@ -12,7 +12,7 @@
 - [x] 2.1 Header (desktop) and bottom tab bar (phone) with the brand shell.
 - [x] 2.2 Home: centered brand, mint bubble CTA, service cards with icons, tracking box, how-it-works steps.
 - [x] 2.3 Restyle top-up, print, catalog, product, cart, payment, tracking, account and confirmation screens.
-- [x] 2.4 Discovery tour restyled; practice Bimóvil page neutral and unbranded.
+- [x] 2.4 Discovery tour restyled; practice Bemovil page neutral and unbranded.
 
 ## Phase 3: Staff Console
 

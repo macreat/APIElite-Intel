@@ -28,7 +28,7 @@ No main spec existed before this change, so no delta was destructive.
 
 ## Carried Forward to the Pilot (not blockers)
 
-1. Run the Bimóvil smoke test on the shop PC against the real form and adjust `BIMOVIL_SELECTORS` if needed.
+1. Run the Bemovil smoke test on the shop PC against the real form and adjust `BIMOVIL_SELECTORS` if needed.
 2. Point `ELITE_CONNECTOR_URL` at the shop's Elite Intel and confirm the first synced transaction.
 3. Exercise the print dialog (SumatraPDF) and DOCX conversion (LibreOffice) on the shop PC.
 4. Add a timing test for the 30 s resend of unacknowledged dispatches.

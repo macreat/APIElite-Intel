@@ -12,7 +12,7 @@ Define the Elite Intel design system inside the commerce frontend, the accessibi
 
 The frontend MUST use the Elite Intel palette (navy 900-500, mint 400-700, rose for negative outcomes), the Inter typeface loaded explicitly, `rounded-xl` cards with hairline borders, `rounded-lg` controls, Lucide icons, and the three-hexagon brand mark with the "ELITE INTEL" wordmark.
 Component classes MUST keep Elite Intel's names (`card`, `btn-primary`, `btn-secondary`, `btn-danger`, `field`, `label`) so both codebases read the same.
-The practice Bimóvil page MUST NOT carry Elite branding, because it stands in for a third-party portal.
+The practice Bemovil page MUST NOT carry Elite branding, because it stands in for a third-party portal.
 
 **Status**: ARCHIVED (verified 2026-09-29, change `elite-design-integration`).
 

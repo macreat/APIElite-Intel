@@ -1,7 +1,7 @@
 # Elite Intel - Plataforma de comercio
 
 Online ordering for **Elite Intel**, a Colombian stationery, printing and mobile top-up store that already runs the Elite Intel desktop BI app.
-Customers order top-ups, print jobs and stationery from their phone, and each order reaches the shop PC **already prepared**: Bimóvil open with the data pre-filled, or the file open in the print dialog.
+Customers order top-ups, print jobs and stationery from their phone, and each order reaches the shop PC **already prepared**: Bemovil open with the data pre-filled, or the file open in the print dialog.
 An operator validates and confirms every order.
 Nothing is executed without a human, by design.
 
@@ -14,7 +14,7 @@ Nothing is executed without a human, by design.
 ┌──────────────┐   ┌──────────────────────────────────────────────┐   ┌───────────────────────┐
 │ React SPA    │──►│ nginx :3300 ─► commerce :9302 (FastAPI)      │◄──│ elite-agent (Node/TS) │
 │ /admin       │   │                 auth orders topups print     │WSS│  outbound only        │
-└──────────────┘   │                 catalog payments notify agent│   │  Playwright ► Bimóvil │
+└──────────────┘   │                 catalog payments notify agent│   │  Playwright ► Bemovil │
                    │                 ▼            ▼               │   │  print dialog         │
                    │           PostgreSQL :5732  /data/uploads    │   │  outbox on disk       │
                    └──────────────────────────────────────────────┘   └───────────────────────┘
@@ -31,7 +31,7 @@ Full detail in [docs/architecture/architecture.md](docs/architecture/architectur
 
 | Service | Tech | Port | Description |
 |---|---|---|---|
-| `frontend` | React 19 + Vite, served by nginx | `3300` | Storefront, live admin console, practice Bimóvil page; edge proxy for `/api` and WebSockets |
+| `frontend` | React 19 + Vite, served by nginx | `3300` | Storefront, live admin console, practice Bemovil page; edge proxy for `/api` and WebSockets |
 | `commerce` | FastAPI, SQLAlchemy async | `9302` | Orders, top-ups, printing, catalog, payments, notifications, agent channel, admin |
 | `postgres` | PostgreSQL 16 | `5732` | Orders, audit trail, catalog |
 | `agent` | Node.js 20 + TypeScript | none | Runs on the shop PC; a dry-run copy runs in compose with `--profile agent` |
@@ -54,7 +54,7 @@ docker compose --profile agent up -d --build
 | Operator account | `operador@elite.local` / `operador1234` |
 | Interactive API docs | http://localhost:9302/docs |
 | Health | http://localhost:3300/health |
-| Practice Bimóvil page | http://localhost:3300/sandbox/bimovil |
+| Practice Bemovil page | http://localhost:3300/sandbox/bimovil |
 
 Place a top-up at `/recargas` and watch it arrive in the admin console: the dry-run agent acknowledges it within a second, and you close it from the console.
 Stop the agent (`docker stop elite_agent`), place two orders, start it again, and both arrive in order, exactly once.

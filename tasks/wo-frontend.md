@@ -1,4 +1,4 @@
-# Work Order WU-4: storefront, admin console, practice Bimovil
+# Work Order WU-4: storefront, admin console, practice Bemovil
 
 ROLE: EXECUTOR. Do the work yourself; do not spawn subagents.
 
@@ -41,7 +41,7 @@ Staff:
 - `/admin/agente`: device list, issue token (show once with copy button), revoke, status.
 - `/admin/reportes`: date picker, sales per service, failed orders with reasons, median attention minutes. Simple bars in CSS, no chart lib.
 Practice:
-- `/sandbox/bimovil`: standalone page (no store header) styled as a neutral generic top-up portal, banner "Página de práctica. No es Bimóvil y no hace recargas reales." with a form: `select#operator` (values claro, movistar, tigo, wom), `input#phone`, `input#amount`, and a submit button that only shows "Simulación: aquí el operador confirmaría en Bimóvil.".
+- `/sandbox/bimovil`: standalone page (no store header) styled as a neutral generic top-up portal, banner "Página de práctica. No es Bemovil y no hace recargas reales." with a form: `select#operator` (values claro, movistar, tigo, wom), `input#phone`, `input#amount`, and a submit button that only shows "Simulación: aquí el operador confirmaría en Bemovil.".
 Guided tour (`specs/guided-discovery` second requirement): first-visit overlay "Descubre cómo funciona" that highlights, in place, the three service entries one at a time with short copy and a next/skip control, then invites to try a top-up; remembered in localStorage; re-openable from header.
 
 ## Tests

@@ -17,7 +17,7 @@ Cliente (celular) ──HTTPS──► Cloudflare ◄──túnel saliente──
                                                            ├─ commerce (API)
                                                            ├─ PostgreSQL
                                                            └─ cloudflared
-PC del mostrador ── red local ──► Servidor del local (agente, Bimóvil, impresora)
+PC del mostrador ── red local ──► Servidor del local (agente, Bemovil, impresora)
 ```
 
 ## Servidor en el local o en la nube
@@ -200,7 +200,7 @@ elite ps
 
 ## Paso 8. Instalar el agente en el PC del mostrador
 
-El agente es el programa que recibe los pedidos en el PC donde se usa Bimóvil y la impresora.
+El agente es el programa que recibe los pedidos en el PC donde se usa Bemovil y la impresora.
 
 1. En el panel: **Agente** > **Nuevo dispositivo** > nombre `PC mostrador` > **Generar token**. Cópialo: se muestra una sola vez.
 2. En el PC del mostrador (Windows):
@@ -217,13 +217,13 @@ El agente es el programa que recibe los pedidos en el PC donde se usa Bimóvil y
       ```
 
       Si GitHub pide acceso, usa tu usuario o crea otra deploy key como en el paso 4.
-   4. Abre el navegador del agente una vez e **inicia sesión en Bimóvil** con la cuenta del negocio; la sesión queda guardada en el perfil del agente:
+   4. Abre el navegador del agente una vez e **inicia sesión en Bemovil** con la cuenta del negocio; la sesión queda guardada en el perfil del agente:
 
       ```powershell
       npx playwright open --user-data-dir=C:\elite\agent-data\browser-profile https://la-direccion-real-de-bimovil
       ```
 
-3. Haz que el agente arranque con la sesión de Windows del operador, **no como servicio**: un servicio de Windows corre sin escritorio y la ventana de Bimóvil nunca aparecería en pantalla.
+3. Haz que el agente arranque con la sesión de Windows del operador, **no como servicio**: un servicio de Windows corre sin escritorio y la ventana de Bemovil nunca aparecería en pantalla.
    1. Crea `C:\elite\agent.cmd` con este contenido (el agente toma su configuración de estas variables):
 
       ```bat
@@ -245,7 +245,7 @@ El agente es el programa que recibe los pedidos en el PC donde se usa Bimóvil y
       - Configuración: "Si la tarea falla, reiniciar cada 1 minuto".
    3. Configura Windows para que ese usuario inicie sesión solo al encender (o que el operador inicie sesión al abrir la tienda).
    4. Protege `agent.cmd`: contiene el token del dispositivo. Si se filtra, revócalo en el panel y genera otro.
-4. Corre la prueba de humo contra la página real de Bimóvil. Usa el perfil donde iniciaste sesión, así que primero detén el agente (en el Programador de tareas, **Finalizar** la tarea); un perfil solo se abre en un navegador a la vez:
+4. Corre la prueba de humo contra la página real de Bemovil. Usa el perfil donde iniciaste sesión, así que primero detén el agente (en el Programador de tareas, **Finalizar** la tarea); un perfil solo se abre en un navegador a la vez:
 
    ```powershell
    cd C:\elite\app\agent
@@ -259,7 +259,7 @@ El agente es el programa que recibe los pedidos en el PC donde se usa Bimóvil y
    Si falla, copia los selectores reales del formulario en `BIMOVIL_SELECTORS` (una línea más en `agent.cmd`; ver `app/agent/README.md`).
 5. En el panel, revoca cualquier otro dispositivo que no uses.
 
-**Verificación**: en el panel, **Cola en vivo** muestra "Agente en línea", y una recarga de prueba abre Bimóvil con los datos precargados.
+**Verificación**: en el panel, **Cola en vivo** muestra "Agente en línea", y una recarga de prueba abre Bemovil con los datos precargados.
 
 ## Paso 9. Primer día
 
@@ -386,7 +386,7 @@ Para que Google lo muestre al buscar "élité" o "Elite Intel Pasto":
 - [ ] Dominio activo en Cloudflare y renovación automática encendida.
 - [ ] `.env.production` con claves propias y copia guardada fuera del servidor.
 - [ ] `https://tudominio.com` abre desde datos móviles con candado.
-- [ ] Agente en línea y prueba de humo de Bimóvil superada con la página real.
+- [ ] Agente en línea y prueba de humo de Bemovil superada con la página real.
 - [ ] Planes y tarifas reales cargados; ningún "valor de referencia" visible.
 - [ ] Respaldo diario funcionando y una restauración probada.
 - [ ] Bot de WhatsApp **Conectado** en Ajustes y un mensaje de prueba recibido.

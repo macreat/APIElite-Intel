@@ -5,7 +5,7 @@
 | WU-1 SDD artifacts and scaffold | coordinator | done | `77a3ff9` |
 | WU-2 commerce-core service | executor, finished by coordinator after the executor hit its session limit | done | `245143d` |
 | WU-3 local agent | executor; browser reuse fix by coordinator | done | `c22291a`, `d263dfa` |
-| WU-4 storefront, console, practice Bimóvil | executor, finished by coordinator after the executor hit its session limit | done | `936f4f2`, `78f79e1` |
+| WU-4 storefront, console, practice Bemovil | executor, finished by coordinator after the executor hit its session limit | done | `936f4f2`, `78f79e1` |
 | WU-5 immersive demo and PRD | coordinator | done | `76ad82a`, `78f79e1` |
 | WU-6 compose, E2E, verify, archive | coordinator | done | `f040a11`, archive commit |
 

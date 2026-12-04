@@ -15,7 +15,7 @@ React 19 + TypeScript + Vite single-page app, and the nginx edge that serves it.
 | `/cuenta` | Customer | Phone + OTP sign-in and order history |
 | `/conocenos` | Customer | Virtual tour: the scroll walks a silent video from the street, through the glass door, to the counter, then introduces who attends |
 | `/admin/*` | Staff | Live queue, catalog, plans, rates, agent devices, daily report |
-| `/sandbox/bimovil` | Agent | Practice form with the default Bimóvil selectors |
+| `/sandbox/bimovil` | Agent | Practice form with the default Bemovil selectors |
 
 All HTTP lives in `src/api/`, typed against the `commerce` schemas.
 The staff queue listens to `/admin/ws` and reconnects with backoff.

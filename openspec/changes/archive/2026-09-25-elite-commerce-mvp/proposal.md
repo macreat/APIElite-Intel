@@ -2,7 +2,7 @@
 
 ## Intent
 
-Customers of Elite Intel today send print files over WhatsApp and dictate phone numbers at the counter, and the operator retypes everything into Bimovil or a print dialog.
+Customers of Elite Intel today send print files over WhatsApp and dictate phone numbers at the counter, and the operator retypes everything into Bemovil or a print dialog.
 This change delivers the Phase 1 scope of SPEC v0.1 as a runnable MVP: the customer orders on the web, and the order reaches the shop PC already prepared, so the operator only validates and confirms.
 It also delivers the two client-facing artifacts of the process: an immersive guided demo (`docs/demo.html`) and the PRD (`docs/prdElite.pdf`).
 
@@ -51,7 +51,7 @@ Node.js agent that dials out, never listens, and hands every order to a human.
 | Area | Impact | Description |
 |---|---|---|
 | `app/microservices/commerce/` | New | FastAPI commerce-core service and tests |
-| `app/frontend/` | New | React storefront, admin console, guided tour, Bimovil sandbox |
+| `app/frontend/` | New | React storefront, admin console, guided tour, Bemovil sandbox |
 | `app/agent/` | New | Node.js local agent |
 | `docker-compose.yml` | New | postgres, commerce, frontend, agent (profile) |
 | `docs/` | New | demo.html, PRD source and PDF, architecture, diagrams |
@@ -61,7 +61,7 @@ Node.js agent that dials out, never listens, and hands every order to a human.
 
 | Risk | Likelihood | Mitigation |
 |---|---|---|
-| Bimovil HTML changes break pre-fill | High | Selector map in config, clipboard fallback, never clicks confirm |
+| Bemovil HTML changes break pre-fill | High | Selector map in config, clipboard fallback, never clicks confirm |
 | Agent offline during peak hours | Medium | Cloud queue plus replay in creation order on reconnect, admin alert |
 | Reference prices shown as real | Medium | `reference` flag rendered as "valor de referencia" everywhere |
 

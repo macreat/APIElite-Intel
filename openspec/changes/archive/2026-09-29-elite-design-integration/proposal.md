@@ -11,7 +11,7 @@ Use the redesign to fix the UX gaps that show up once both apps sit on the same 
 - Replace the commerce visual system with Elite Intel's tokens, type, shapes, icons and brand mark.
 - Staff console: Elite Intel navigation shell, KPI row, filter card, table card, order detail panel, amount privacy toggle.
 - Storefront: Elite brand shell, bottom tab bar on phones, order-tracking box on the home page, restyled flows (top-up, print, catalog, cart, payment, tracking, account).
-- Practice Bimóvil page stays neutral (it imitates a third-party portal, not Elite).
+- Practice Bemovil page stays neutral (it imitates a third-party portal, not Elite).
 - Accessibility floor: WCAG AA contrast for every text/state token, visible focus, 44 px targets, reduced motion.
 
 ### Out of Scope

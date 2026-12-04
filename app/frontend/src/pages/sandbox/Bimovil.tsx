@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 /**
  * Standalone practice page that mimics a generic top-up portal so the local
  * agent's desktop executor can be demonstrated end to end without touching
- * the real Bimovil provider. Field ids match the agent's default selector
+ * the real Bemovil provider. Field ids match the agent's default selector
  * map (BIMOVIL_SELECTORS in design.md).
  */
 export function Bimovil() {
@@ -23,7 +23,7 @@ export function Bimovil() {
     <div className="practice-portal">
       <div className="practice-portal__inner">
         <div className="practice-portal__banner" role="note">
-          Página de práctica. No es Bimóvil y no hace recargas reales.
+          Página de práctica. No es Bemovil y no hace recargas reales.
         </div>
         <div className="practice-portal__panel">
           <h1>Recargas</h1>
@@ -62,7 +62,7 @@ export function Bimovil() {
             </button>
             {submitted && (
               <p role="status" className="muted" data-testid="practice-submitted">
-                Simulación: aquí el operador habría confirmado la recarga en Bimóvil.
+                Simulación: aquí el operador habría confirmado la recarga en Bemovil.
               </p>
             )}
           </form>

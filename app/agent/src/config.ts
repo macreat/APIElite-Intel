@@ -16,7 +16,7 @@ export interface AgentConfig {
   bimovilSelectors: BimovilSelectors;
   dataDir: string;
   agentVersion: string;
-  /** Run the Bimovil browser without a window (selector smoke tests). The operator's PC keeps it visible. */
+  /** Run the Bemovil browser without a window (selector smoke tests). The operator's PC keeps it visible. */
   browserHeadless: boolean;
   /** Optional Chromium binary; defaults to the one Playwright installs. */
   browserExecutablePath?: string;

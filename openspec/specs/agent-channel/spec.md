@@ -52,19 +52,19 @@ The server MUST record `last_seen_at` and report the agent `offline` when no hea
 
 ### Requirement: The agent SHALL prepare, never execute, provider actions (SPEC §10, RNF-06)
 
-For top-ups the agent MUST open the configured Bimovil URL with a persistent local browser profile and pre-fill operator, number and amount, and MUST NOT click the final confirm button.
+For top-ups the agent MUST open the configured Bemovil URL with a persistent local browser profile and pre-fill operator, number and amount, and MUST NOT click the final confirm button.
 When automation fails it MUST fall back to copying the data to the clipboard and notifying the operator.
 For print jobs it MUST download files through the signed URL, and open the print dialog with the chosen settings.
-Bimovil credentials MUST exist only on the business PC.
+Bemovil credentials MUST exist only on the business PC.
 `order.result` from the agent MUST include `operator_confirmed: true` and the operator decision (`COMPLETED`, `READY_FOR_PICKUP` or `FAILED` with reason).
 
 **Status**: ARCHIVED (verified 2026-09-25, change `elite-commerce-mvp`).
-Verified against the practice page; the real Bimóvil selectors are verified on the shop PC with the smoke test.
+Verified against the practice page; the real Bemovil selectors are verified on the shop PC with the smoke test.
 
 #### Scenario: Pre-fill only
 - GIVEN a dispatched Claro top-up for `3001234567` of 15000 COP
 - WHEN the agent runs the top-up executor
-- THEN the Bimovil form shows those values and no submission was made
+- THEN the Bemovil form shows those values and no submission was made
 
 ### Requirement: Results SHALL survive disconnection
 

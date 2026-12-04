@@ -42,7 +42,7 @@ export async function closeBrowser(): Promise<void> {
 }
 
 /**
- * Top-up executor. In desktop mode it pre-fills the Bimovil form through a
+ * Top-up executor. In desktop mode it pre-fills the Bemovil form through a
  * persistent Playwright browser profile and NEVER clicks submit; the operator
  * reviews and confirms manually. On any automation failure it falls back to
  * copying "operador numero valor" to the clipboard.
@@ -56,7 +56,7 @@ export async function runTopupExecutor(
 ): Promise<Page | void> {
   if (config.mode !== "desktop") {
     log.info(
-      `[dry-run] would pre-fill Bimovil for order ${orderId}: operator=${payload.operator} ` +
+      `[dry-run] would pre-fill Bemovil for order ${orderId}: operator=${payload.operator} ` +
         `phone=${payload.phone} amount=${payload.amount_cop ?? "unknown"}`,
     );
     return;
@@ -84,7 +84,7 @@ async function runDesktopTopup(
   await page.fill(config.bimovilSelectors.amount, String(payload.amount_cop ?? ""));
 
   log.info(
-    `Bimovil pre-filled for order ${orderId} (operator=${payload.operator}, phone=${payload.phone}). ` +
+    `Bemovil pre-filled for order ${orderId} (operator=${payload.operator}, phone=${payload.phone}). ` +
       "The operator must review and submit manually; the agent never clicks confirm.",
   );
   await page.bringToFront();
@@ -96,8 +96,8 @@ async function fallbackToClipboard(payload: TopupPayload, log: Logger): Promise<
   try {
     const clipboardy = await import("clipboardy");
     await clipboardy.default.write(text);
-    log.info(`Copied "${text}" to the clipboard. Complete the top-up manually in Bimovil.`);
+    log.info(`Copied "${text}" to the clipboard. Complete the top-up manually in Bemovil.`);
   } catch {
-    log.error(`Clipboard is unavailable. Enter this manually in Bimovil: ${text}`);
+    log.error(`Clipboard is unavailable. Enter this manually in Bemovil: ${text}`);
   }
 }

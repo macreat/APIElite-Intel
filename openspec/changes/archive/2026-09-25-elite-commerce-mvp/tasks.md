@@ -16,7 +16,7 @@
 | WU-1 | SDD artifacts and repository scaffold | coordinator | n/a |
 | WU-2 | commerce-core service | executor (`tasks/wo-commerce-core.md`) | `cd app/microservices/commerce && pytest` |
 | WU-3 | Local agent | executor (`tasks/wo-agent.md`) | `cd app/agent && npm test` |
-| WU-4 | Storefront, admin console, practice Bimovil | executor (`tasks/wo-frontend.md`) | `cd app/frontend && npm test && npm run build` |
+| WU-4 | Storefront, admin console, practice Bemovil | executor (`tasks/wo-frontend.md`) | `cd app/frontend && npm test && npm run build` |
 | WU-5 | Immersive demo and PRD | coordinator | open `docs/demo.html`; `pdflatex docs/prdElite.tex` |
 | WU-6 | Compose, E2E, verify, archive | coordinator | `docker compose up -d --build` + `tests/e2e` |
 
@@ -63,7 +63,7 @@
 - [x] 6.4 Catalog, cart, checkout.
 - [x] 6.5 Sandbox payment page, tracking page, account with OTP.
 - [x] 6.6 Admin: login, live queue, agent status, CRUD pages, report.
-- [x] 6.7 Practice Bimovil page.
+- [x] 6.7 Practice Bemovil page.
 - [x] 6.8 First-visit discovery tour.
 
 ## Phase 7: Proposal Artifacts

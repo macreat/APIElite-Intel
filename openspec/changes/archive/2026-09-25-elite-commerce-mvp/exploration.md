@@ -19,7 +19,7 @@ How do we turn SPEC v0.1 (`docs/mds/spec.md`) into a runnable MVP, a client-faci
 |---|---|---|
 | Order lifecycle | §6.4, RNF-07, RNF-08 | One state machine shared by three services, idempotent, audited |
 | Cloud to shop PC | RNF-02, RNF-04, §10 | PC exposes no ports; delivery under 3 s; must survive the PC being offline |
-| Top-ups | RF-REC-01..08 | Bimovil has no API; automation must stop short of the final click |
+| Top-ups | RF-REC-01..08 | Bemovil has no API; automation must stop short of the final click |
 | Printing | RF-IMP-01..07 | Page counting, pricing, private files that expire |
 | Catalog | RF-CAT-01..05 | Real products, stock decrement, low-stock alerts |
 | Admin | RF-ADM-01..07 | Real-time queue, agent heartbeat, roles |
@@ -49,7 +49,7 @@ The same guided mode ships inside the MVP storefront as a first-visit discovery 
 
 | Risk | Impact | Note |
 |---|---|---|
-| Bimovil terms of use and selector drift | High | Agent pre-fills only, never confirms; clipboard fallback; daily smoke test |
+| Bemovil terms of use and selector drift | High | Agent pre-fills only, never confirms; clipboard fallback; daily smoke test |
 | Operator PC offline | High | Orders queue in the cloud (RNF-01) and replay on reconnect in order |
 | Plan catalog accuracy | Medium | Admin-maintained plans flagged `reference` until the owner loads real ones |
 | WhatsApp Business API cost | Low | Web notifications in the MVP; WhatsApp in Phase 1 |
