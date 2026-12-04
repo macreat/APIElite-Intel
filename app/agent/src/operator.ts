@@ -10,12 +10,14 @@ const PROMPTS: Record<ServiceType, string> = {
   topup: "[c] completar  [f] fallida",
   print: "[l] listo para recoger  [f] fallida",
   catalog: "[l] listo para recoger  [f] fallida",
+  bemovil: "[c] completar  [f] fallida",
 };
 
 const VALID_KEYS: Record<ServiceType, Record<string, OrderResultStatus>> = {
   topup: { c: "COMPLETED", f: "FAILED" },
   print: { l: "READY_FOR_PICKUP", f: "FAILED" },
   catalog: { l: "READY_FOR_PICKUP", f: "FAILED" },
+  bemovil: { c: "COMPLETED", f: "FAILED" },
 };
 
 /** True when stdin is a TTY, meaning the operator can be prompted here. */

@@ -1,7 +1,7 @@
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime
+from sqlalchemy import DateTime, event
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.pool import NullPool
@@ -45,12 +45,26 @@ _engine_kwargs = (
     else {"pool_pre_ping": True}
 )
 engine = create_async_engine(settings.database_url, future=True, **_engine_kwargs)
+
+if settings.database_url.startswith("sqlite"):
+    # SQLite ignores foreign keys unless asked; enforce them so tests fail on the same
+    # insert-ordering mistakes PostgreSQL rejects in production.
+    @event.listens_for(engine.sync_engine, "connect")
+    def _enable_sqlite_foreign_keys(dbapi_connection, _record) -> None:
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+
 AsyncSessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
 async def init_db() -> None:
+    from .migrations import upgrade
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await upgrade(conn)
 
 
 async def get_session() -> AsyncGenerator[AsyncSession, None]:

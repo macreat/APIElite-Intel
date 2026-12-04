@@ -7,6 +7,7 @@ verification path used by the real `/payments/webhook` endpoint.
 
 import json
 from abc import ABC, abstractmethod
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from sqlalchemy import select
@@ -17,8 +18,13 @@ from ...bus import bus
 from ...config import settings
 from ...errors import ApiError
 from ...security import sign_webhook_body, verify_webhook_signature
-from ..orders.service import get_order
+from ..orders.models import Order
+from ..orders.service import get_order, transition
+from ..site.service import qr_url
 from .models import Payment, WebhookEvent
+
+# A customer may tell the store again about the same transfer after this long.
+TRANSFER_REPORT_COOLDOWN = timedelta(minutes=10)
 
 
 class PaymentProvider(ABC):
@@ -41,6 +47,85 @@ async def create_checkout(session: AsyncSession, order_id: str) -> tuple[Payment
     await session.commit()
     await session.refresh(payment)
     return payment, PROVIDER.checkout_url(token)
+
+
+async def start_payment(session: AsyncSession, order: Order) -> tuple[Order, str | None]:
+    """Right after an order is created (AWAITING_PAYMENT), per payment method:
+
+    - online: open a checkout; the provider webhook moves the order on.
+    - transfer: wait; staff confirm the money in the console (`confirm_transfer`).
+    - store and cod (cash on delivery): nothing to wait for, the order goes to the counter.
+    """
+    if order.payment_method == "online":
+        _, checkout_url = await create_checkout(session, order.id)
+        return order, checkout_url
+    if order.payment_method == "transfer":
+        # Published here, not on the AWAITING_PAYMENT transition: by now the service has saved
+        # its details (plan, files, items), so the store's alert can say what was ordered.
+        await bus.publish("order.awaiting_transfer", {"order_id": order.id})
+        return order, None
+    order = await transition(
+        session, order, "PENDING_OPERATOR", actor_type="customer", source="checkout"
+    )
+    return order, None
+
+
+def transfer_details() -> dict | None:
+    if not settings.transfer_account:
+        return None
+    return {
+        "account": settings.transfer_account,
+        "bank": settings.transfer_bank,
+        "holder": settings.transfer_holder,
+        "expires_in_hours": settings.transfer_expiry_hours,
+        "qr_url": qr_url(),
+    }
+
+
+async def report_transfer(session: AsyncSession, order: Order) -> Order:
+    """The customer says the transfer was sent. Staff get a notification to verify it."""
+    if order.payment_method != "transfer" or order.status != "AWAITING_PAYMENT":
+        raise ApiError("not_awaiting_transfer", 409, "This order is not waiting for a transfer.")
+    now = datetime.now(UTC)
+    if order.transfer_reported_at and now - order.transfer_reported_at < TRANSFER_REPORT_COOLDOWN:
+        return order  # already reported a moment ago: no duplicate alert
+    order.transfer_reported_at = now
+    session.add(order)
+    await session.commit()
+    await session.refresh(order)
+    await bus.publish("payment.transfer_reported", {"order_id": order.id})
+    return order
+
+
+async def confirm_transfer(
+    session: AsyncSession, order: Order, *, actor_type: str, actor_id: str
+) -> Order:
+    """Staff saw the money in the account: record the payment and release the order."""
+    if order.payment_method != "transfer":
+        raise ApiError("not_a_transfer", 409, "Only transfer orders are confirmed by staff.")
+    if order.status != "AWAITING_PAYMENT":
+        raise ApiError("invalid_transition", 409, "This order is not waiting for payment.")
+    token = str(ULID())
+    session.add(
+        Payment(
+            id=token,
+            order_id=order.id,
+            provider="transfer",
+            status="approved",
+            checkout_token=token,
+        )
+    )
+    order.payment_confirmed_at = datetime.now(UTC)
+    session.add(order)
+    await session.commit()
+    return await transition(
+        session,
+        order,
+        "PENDING_OPERATOR",
+        actor_type=actor_type,
+        actor_id=actor_id,
+        source="transfer_confirmed",
+    )
 
 
 async def get_payment_by_token(session: AsyncSession, token: str) -> Payment | None:

@@ -24,6 +24,18 @@
   {
    "slug": "formatos-comerciales",
    "name": "Formatos comerciales"
+  },
+  {
+   "slug": "accesorios-celular",
+   "name": "Accesorios para celular"
+  },
+  {
+   "slug": "tecnologia",
+   "name": "Tecnología informática"
+  },
+  {
+   "slug": "regalos",
+   "name": "Regalos y tarjetas"
   }
  ],
  "products": [
@@ -999,6 +1011,166 @@
    "category": "oficina",
    "price_cop": 6000,
    "stock": null
+  },
+  {
+   "sku": "audifonos-cable-35mm",
+   "name": "Audífonos de cable 3.5 mm con micrófono",
+   "category": "accesorios-celular",
+   "price_cop": 15000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "audifonos-bluetooth",
+   "name": "Audífonos inalámbricos Bluetooth",
+   "category": "accesorios-celular",
+   "price_cop": 45000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "cable-usb-c-1m",
+   "name": "Cable de datos USB-C 1 m",
+   "category": "accesorios-celular",
+   "price_cop": 12000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "cable-lightning-1m",
+   "name": "Cable de datos Lightning 1 m",
+   "category": "accesorios-celular",
+   "price_cop": 15000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "cable-micro-usb-1m",
+   "name": "Cable de datos micro USB 1 m",
+   "category": "accesorios-celular",
+   "price_cop": 10000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "cargador-usb-c-20w",
+   "name": "Cargador de pared USB-C 20 W carga rápida",
+   "category": "accesorios-celular",
+   "price_cop": 35000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "cargador-usb-2-4a",
+   "name": "Cargador de pared USB 2.4 A",
+   "category": "accesorios-celular",
+   "price_cop": 25000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "cargador-carro-usb",
+   "name": "Cargador para carro doble USB",
+   "category": "accesorios-celular",
+   "price_cop": 20000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "mouse-optico-usb",
+   "name": "Mouse óptico USB",
+   "category": "tecnologia",
+   "price_cop": 18000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "mouse-inalambrico",
+   "name": "Mouse inalámbrico",
+   "category": "tecnologia",
+   "price_cop": 30000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "teclado-usb-espanol",
+   "name": "Teclado USB en español",
+   "category": "tecnologia",
+   "price_cop": 35000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "combo-teclado-mouse-inalambrico",
+   "name": "Combo teclado y mouse inalámbricos",
+   "category": "tecnologia",
+   "price_cop": 65000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "memoria-usb-32gb",
+   "name": "Memoria USB 32 GB",
+   "category": "tecnologia",
+   "price_cop": 25000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "memoria-usb-64gb",
+   "name": "Memoria USB 64 GB",
+   "category": "tecnologia",
+   "price_cop": 38000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "micro-sd-64gb",
+   "name": "Tarjeta micro SD 64 GB con adaptador",
+   "category": "tecnologia",
+   "price_cop": 35000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "tarjeta-cumpleanos",
+   "name": "Tarjeta de cumpleaños con sobre",
+   "category": "regalos",
+   "price_cop": 3500,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "tarjeta-felicitacion",
+   "name": "Tarjeta de felicitación con sobre",
+   "category": "regalos",
+   "price_cop": 3500,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "bolsa-regalo-mediana",
+   "name": "Bolsa de regalo mediana",
+   "category": "regalos",
+   "price_cop": 4000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "bolsa-regalo-grande",
+   "name": "Bolsa de regalo grande",
+   "category": "regalos",
+   "price_cop": 6000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
+  },
+  {
+   "sku": "mono-regalo",
+   "name": "Moño para regalo",
+   "category": "regalos",
+   "price_cop": 1000,
+   "stock": null,
+   "description": "Precio de referencia: confírmalo en la tienda."
   }
  ]
 }

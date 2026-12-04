@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...db import get_session
 from ...errors import ApiError
+from ..auth.dependencies import CurrentUser, optional_claims
 from ..orders.service import creation_status
 from . import service
 from .schemas import OperatorOut, PlanOut, TopupCreate, TopupCreated
@@ -25,6 +26,7 @@ async def create_topup(
     response: Response,
     body: TopupCreate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    claims: CurrentUser | None = Depends(optional_claims),
     session: AsyncSession = Depends(get_session),
 ):
     if not idempotency_key:
@@ -38,6 +40,8 @@ async def create_topup(
         payment_method=body.payment_method,
         idempotency_key=idempotency_key,
         customer_name=body.customer_name,
+        customer_id=claims.id if claims else None,
+        deposit=body.deposit,
     )
     return TopupCreated(
         order_id=order.id,

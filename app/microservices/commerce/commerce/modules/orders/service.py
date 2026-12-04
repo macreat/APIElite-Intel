@@ -4,7 +4,7 @@ import statistics
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from ulid import ULID
 
@@ -33,7 +33,7 @@ TRANSITIONS: dict[str, set[str]] = {
 
 # Terminal statuses reachable only by specific services.
 SERVICE_ONLY_TERMINALS: dict[str, set[str]] = {
-    "COMPLETED": {"topup"},
+    "COMPLETED": {"topup", "bemovil"},
     "READY_FOR_PICKUP": {"print", "catalog"},
 }
 
@@ -49,15 +49,62 @@ async def find_by_idempotency_key(session: AsyncSession, idempotency_key: str) -
     return result.scalar_one_or_none()
 
 
-def ensure_payment_method_available(payment_method: str) -> None:
-    """Reject unknown methods, and online payment while no real gateway is configured."""
-    if payment_method not in ("online", "store"):
-        raise ApiError("invalid_payment_method", 422, "Use online or store.", "payment_method")
+PAYMENT_METHODS = ("online", "store", "transfer", "cod")
+
+
+def requires_prepayment(amount_cop: int | None) -> bool:
+    """Orders from the threshold up are paid (in full or a deposit) before being prepared."""
+    return amount_cop is not None and amount_cop >= settings.prepay_threshold_cop
+
+
+def deposit_for(amount_cop: int) -> int:
+    """The deposit, rounded up to the next 100 pesos so it is easy to transfer."""
+    raw = amount_cop * settings.deposit_percent / 100
+    return min(amount_cop, int(-(-raw // 100) * 100))
+
+
+def ensure_payment_method_available(
+    payment_method: str, amount_cop: int | None = None, deposit: bool = False
+) -> None:
+    """Reject unknown methods, online payment without a real gateway, transfers without a
+    configured account, and prepaid methods on orders whose price is still to be quoted."""
+    if payment_method not in PAYMENT_METHODS:
+        raise ApiError(
+            "invalid_payment_method", 422, "Use online, store, transfer or cod.", "payment_method"
+        )
     if payment_method == "online" and not settings.online_payments_enabled:
         raise ApiError(
             "online_payments_disabled",
             422,
             "Online payment is not available yet. Pay in the store.",
+            "payment_method",
+        )
+    if payment_method == "transfer" and not settings.transfer_account:
+        raise ApiError(
+            "transfer_unavailable",
+            422,
+            "Bank transfer is not available yet. Pay in the store.",
+            "payment_method",
+        )
+    if requires_prepayment(amount_cop) and payment_method in ("store", "cod"):
+        raise ApiError(
+            "prepayment_required",
+            422,
+            "Orders from this amount are paid by transfer or QR first, in full or with a deposit.",
+            "payment_method",
+        )
+    if deposit and (payment_method != "transfer" or not requires_prepayment(amount_cop)):
+        raise ApiError(
+            "deposit_not_allowed",
+            422,
+            "A deposit applies to transfers from the prepayment threshold.",
+            "deposit",
+        )
+    if payment_method in ("online", "transfer") and amount_cop is not None and amount_cop <= 0:
+        raise ApiError(
+            "amount_required",
+            422,
+            "This order has no price yet; pay in the store or on delivery.",
             "payment_method",
         )
 
@@ -91,12 +138,25 @@ async def create_order(
     customer_name: str | None = None,
     customer_phone: str | None = None,
     with_pickup_code: bool = False,
+    deposit: bool = False,
+    bonus_code: str | None = None,
 ) -> Order:
     """Create a CREATED order and immediately move it to AWAITING_PAYMENT.
 
+    A welcome bonus (typed code, or the signed-in customer's own) lowers `amount_cop` before
+    anything else looks at it, and is consumed in the same transaction as the order.
     Caller is responsible for the idempotency lookup before calling this.
     """
-    ensure_payment_method_available(payment_method)
+    from ..bonus import service as bonus_service
+
+    bonus = await bonus_service.resolve(
+        session, service=service, code=bonus_code, customer_id=customer_id
+    )
+    discount = bonus_service.discount_for(amount_cop, bonus.percent) if bonus else 0
+    if bonus is not None and discount == 0:
+        bonus = None  # nothing to discount yet (price to be quoted): keep the bonus for later
+    amount_cop -= discount
+    ensure_payment_method_available(payment_method, amount_cop, deposit)
     order = Order(
         id=new_order_id(),
         service=service,
@@ -109,9 +169,14 @@ async def create_order(
         customer_id=customer_id,
         customer_name=customer_name,
         customer_phone=customer_phone,
+        deposit_cop=deposit_for(amount_cop) if deposit else None,
+        discount_cop=discount or None,
+        bonus_code=bonus.code if bonus else None,
     )
     session.add(order)
     await session.flush()
+    if bonus is not None:
+        await bonus_service.redeem(session, bonus, order.id)
 
     session.add(
         OrderEvent(
@@ -222,14 +287,23 @@ def mask_phone(phone: str | None) -> str | None:
     return "*" * max(len(phone) - len(tail), 0) + tail
 
 
-async def expire_stale_payments(session: AsyncSession, minutes: int) -> int:
-    """Move AWAITING_PAYMENT online orders older than `minutes` to CANCELLED."""
-    cutoff = datetime.now(UTC) - timedelta(minutes=minutes)
+async def expire_stale_payments(
+    session: AsyncSession, minutes: int, transfer_hours: int | None = None
+) -> int:
+    """Cancel unpaid orders: online checkouts after `minutes`, bank transfers nobody confirmed
+    after `transfer_hours` (a transfer takes longer and is checked by hand)."""
+    now = datetime.now(UTC)
+    online_cutoff = now - timedelta(minutes=minutes)
+    transfer_cutoff = now - timedelta(
+        hours=transfer_hours if transfer_hours is not None else settings.transfer_expiry_hours
+    )
     result = await session.execute(
         select(Order).where(
             Order.status == "AWAITING_PAYMENT",
-            Order.payment_method == "online",
-            Order.created_at < cutoff,
+            or_(
+                (Order.payment_method == "online") & (Order.created_at < online_cutoff),
+                (Order.payment_method == "transfer") & (Order.created_at < transfer_cutoff),
+            ),
         )
     )
     orders = result.scalars().all()

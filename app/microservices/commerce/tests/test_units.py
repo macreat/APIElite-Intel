@@ -23,7 +23,7 @@ def test_state_table_matches_spec():
     for terminal in ("COMPLETED", "DELIVERED", "REFUNDED", "CANCELLED"):
         assert TRANSITIONS[terminal] == set()
     assert SERVICE_ONLY_TERMINALS == {
-        "COMPLETED": {"topup"},
+        "COMPLETED": {"topup", "bemovil"},
         "READY_FOR_PICKUP": {"print", "catalog"},
     }
 

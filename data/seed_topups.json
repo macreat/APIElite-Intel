@@ -1,5 +1,6 @@
 {
- "note": "Reference values for the demo. The owner replaces them from the admin console.",
+ "note": "Precios de Bemóvil (bemovil.net/backoffice/sell) del 2026-11-22. Las recargas aceptan cualquier valor; estos son los más pedidos. El dueño ajusta desde el panel.",
+ "source": "bemovil-2026-11-22",
  "operators": [
   {
    "id": "claro",
@@ -20,9 +21,35 @@
    "id": "wom",
    "name": "WOM",
    "color": "#6A0DAD"
+  },
+  {
+   "id": "etb",
+   "name": "ETB",
+   "color": "#1D4F91"
+  },
+  {
+   "id": "exito",
+   "name": "Móvil Éxito",
+   "color": "#C9A400"
+  },
+  {
+   "id": "virgin",
+   "name": "Virgin Mobile",
+   "color": "#E10A0A"
   }
  ],
  "plans": [
+  {
+   "id": "claro-rec-3k",
+   "operator_id": "claro",
+   "name": "Recarga $3.000",
+   "kind": "recarga",
+   "amount_cop": 3000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
   {
    "id": "claro-rec-5k",
    "operator_id": "claro",
@@ -31,7 +58,8 @@
    "amount_cop": 5000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
    "id": "claro-rec-10k",
@@ -41,7 +69,8 @@
    "amount_cop": 10000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
    "id": "claro-rec-20k",
@@ -51,7 +80,19 @@
    "amount_cop": 20000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "claro-rec-30k",
+   "operator_id": "claro",
+   "name": "Recarga $30.000",
+   "kind": "recarga",
+   "amount_cop": 30000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
   },
   {
    "id": "claro-rec-50k",
@@ -61,37 +102,250 @@
    "amount_cop": 50000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
-   "id": "claro-paq-7d-5gb",
+   "id": "claro-paq-015-1d-3k",
    "operator_id": "claro",
-   "name": "Paquete 7 días 5 GB",
+   "name": "150 MB por 1 día",
+   "kind": "paquete",
+   "amount_cop": 3000,
+   "validity_days": 1,
+   "data_gb": 0.15,
+   "description": "50 minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-04-3d-5k",
+   "operator_id": "claro",
+   "name": "400 MB por 3 días",
+   "kind": "paquete",
+   "amount_cop": 5500,
+   "validity_days": 3,
+   "data_gb": 0.4,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-14-6d-9k",
+   "operator_id": "claro",
+   "name": "1,4 GB por 6 días",
+   "kind": "paquete",
+   "amount_cop": 9000,
+   "validity_days": 6,
+   "data_gb": 1.4,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-2-7d-10k",
+   "operator_id": "claro",
+   "name": "2 GB por 7 días",
+   "kind": "paquete",
+   "amount_cop": 10000,
+   "validity_days": 7,
+   "data_gb": 2,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-2-7d-11k",
+   "operator_id": "claro",
+   "name": "2 GB por 7 días",
+   "kind": "paquete",
+   "amount_cop": 11000,
+   "validity_days": 7,
+   "data_gb": 2,
+   "description": "Minutos y SMS ilimitados + Gaming",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-2-7d-11k-2",
+   "operator_id": "claro",
+   "name": "2 GB por 7 días",
+   "kind": "paquete",
+   "amount_cop": 11000,
+   "validity_days": 7,
+   "data_gb": 2,
+   "description": "Minutos y SMS ilimitados + Win Sports Lite y Prime Video",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-10-7d-14k",
+   "operator_id": "claro",
+   "name": "10 GB por 7 días",
+   "kind": "paquete",
+   "amount_cop": 14000,
+   "validity_days": 7,
+   "data_gb": 10,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-10-7d-15k",
+   "operator_id": "claro",
+   "name": "10 GB por 7 días",
    "kind": "paquete",
    "amount_cop": 15000,
    "validity_days": 7,
-   "data_gb": 5,
-   "reference": true
+   "data_gb": 10,
+   "description": "Minutos y SMS ilimitados + Win Sports Lite y Prime Video",
+   "reference": false
   },
   {
-   "id": "claro-paq-15d-10gb",
+   "id": "claro-paq-35-10d-15k",
    "operator_id": "claro",
-   "name": "Paquete 15 días 10 GB",
+   "name": "3,5 GB por 10 días",
+   "kind": "paquete",
+   "amount_cop": 15000,
+   "validity_days": 10,
+   "data_gb": 3.5,
+   "description": "Minutos y SMS ilimitados + Win Sports Lite y Prime Video",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-20-15d-25k",
+   "operator_id": "claro",
+   "name": "20 GB por 15 días",
    "kind": "paquete",
    "amount_cop": 25000,
    "validity_days": 15,
-   "data_gb": 10,
-   "reference": true
+   "data_gb": 20,
+   "description": "Minutos y SMS ilimitados + Win Sports y Prime Video",
+   "reference": false
   },
   {
-   "id": "claro-paq-30d-20gb",
+   "id": "claro-paq-75-20d-25k",
    "operator_id": "claro",
-   "name": "Paquete 30 días 20 GB",
+   "name": "7,5 GB por 20 días",
+   "kind": "paquete",
+   "amount_cop": 25000,
+   "validity_days": 20,
+   "data_gb": 7.5,
+   "description": "Minutos y SMS ilimitados + Win Sports y Prime Video",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-12-30d-35k",
+   "operator_id": "claro",
+   "name": "12 GB por 30 días",
+   "kind": "paquete",
+   "amount_cop": 35000,
+   "validity_days": 30,
+   "data_gb": 12,
+   "description": "Minutos y SMS ilimitados + Win Sports y Prime Video",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-30-30d-35k",
+   "operator_id": "claro",
+   "name": "30 GB por 30 días",
+   "kind": "paquete",
+   "amount_cop": 35000,
+   "validity_days": 30,
+   "data_gb": 30,
+   "description": "Minutos y SMS ilimitados + Win Sports y Prime Video",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-18-30d-45k",
+   "operator_id": "claro",
+   "name": "18 GB por 30 días",
    "kind": "paquete",
    "amount_cop": 45000,
    "validity_days": 30,
-   "data_gb": 20,
-   "reference": true
+   "data_gb": 18,
+   "description": "Minutos y SMS ilimitados + Win Sports y Prime Video",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-80-30d-100k",
+   "operator_id": "claro",
+   "name": "80 GB por 30 días",
+   "kind": "paquete",
+   "amount_cop": 100000,
+   "validity_days": 30,
+   "data_gb": 80,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-04-1d-3k",
+   "operator_id": "claro",
+   "name": "400 MB por 1 día",
+   "kind": "paquete",
+   "amount_cop": 3500,
+   "validity_days": 1,
+   "data_gb": 0.4,
+   "description": "Solo datos",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-08-3d-6k",
+   "operator_id": "claro",
+   "name": "800 MB por 3 días",
+   "kind": "paquete",
+   "amount_cop": 6000,
+   "validity_days": 3,
+   "data_gb": 0.8,
+   "description": "Solo datos",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-2-7d-9k",
+   "operator_id": "claro",
+   "name": "2 GB por 7 días",
+   "kind": "paquete",
+   "amount_cop": 9000,
+   "validity_days": 7,
+   "data_gb": 2,
+   "description": "Solo datos",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-min-1d-3k",
+   "operator_id": "claro",
+   "name": "300 minutos por 1 día",
+   "kind": "paquete",
+   "amount_cop": 3500,
+   "validity_days": 1,
+   "data_gb": null,
+   "description": "300 minutos a todo destino",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-min-2d-4k",
+   "operator_id": "claro",
+   "name": "300 minutos por 2 días",
+   "kind": "paquete",
+   "amount_cop": 4000,
+   "validity_days": 2,
+   "data_gb": null,
+   "description": "300 minutos a todo destino",
+   "reference": false
+  },
+  {
+   "id": "claro-paq-min-20d-18k",
+   "operator_id": "claro",
+   "name": "1.000 minutos por 20 días",
+   "kind": "paquete",
+   "amount_cop": 18500,
+   "validity_days": 20,
+   "data_gb": null,
+   "description": "1.000 minutos a todo destino",
+   "reference": false
+  },
+  {
+   "id": "movistar-rec-3k",
+   "operator_id": "movistar",
+   "name": "Recarga $3.000",
+   "kind": "recarga",
+   "amount_cop": 3000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
   },
   {
    "id": "movistar-rec-5k",
@@ -101,7 +355,8 @@
    "amount_cop": 5000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
    "id": "movistar-rec-10k",
@@ -111,7 +366,8 @@
    "amount_cop": 10000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
    "id": "movistar-rec-20k",
@@ -121,7 +377,19 @@
    "amount_cop": 20000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "movistar-rec-30k",
+   "operator_id": "movistar",
+   "name": "Recarga $30.000",
+   "kind": "recarga",
+   "amount_cop": 30000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
   },
   {
    "id": "movistar-rec-50k",
@@ -131,37 +399,107 @@
    "amount_cop": 50000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
-   "id": "movistar-paq-7d-5gb",
+   "id": "movistar-paq-02-1d-3k",
    "operator_id": "movistar",
-   "name": "Paquete 7 días 5 GB",
+   "name": "200 MB por 1 día",
+   "kind": "paquete",
+   "amount_cop": 3000,
+   "validity_days": 1,
+   "data_gb": 0.2,
+   "description": "60 minutos",
+   "reference": false
+  },
+  {
+   "id": "movistar-paq-04-3d-6k",
+   "operator_id": "movistar",
+   "name": "400 MB por 3 días",
+   "kind": "paquete",
+   "amount_cop": 6000,
+   "validity_days": 3,
+   "data_gb": 0.4,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "movistar-paq-14-6d-9k",
+   "operator_id": "movistar",
+   "name": "1,4 GB por 6 días",
+   "kind": "paquete",
+   "amount_cop": 9000,
+   "validity_days": 6,
+   "data_gb": 1.4,
+   "description": "Minutos ilimitados",
+   "reference": false
+  },
+  {
+   "id": "movistar-paq-2-7d-10k",
+   "operator_id": "movistar",
+   "name": "2 GB por 7 días",
+   "kind": "paquete",
+   "amount_cop": 10000,
+   "validity_days": 7,
+   "data_gb": 2,
+   "description": "Minutos ilimitados",
+   "reference": false
+  },
+  {
+   "id": "movistar-paq-35-10d-15k",
+   "operator_id": "movistar",
+   "name": "3,5 GB por 10 días",
    "kind": "paquete",
    "amount_cop": 15000,
-   "validity_days": 7,
-   "data_gb": 5,
-   "reference": true
+   "validity_days": 10,
+   "data_gb": 3.5,
+   "description": "Minutos ilimitados",
+   "reference": false
   },
   {
-   "id": "movistar-paq-15d-10gb",
+   "id": "movistar-paq-10-20d-20k",
    "operator_id": "movistar",
-   "name": "Paquete 15 días 10 GB",
+   "name": "10 GB por 20 días",
    "kind": "paquete",
-   "amount_cop": 25000,
-   "validity_days": 15,
+   "amount_cop": 20000,
+   "validity_days": 20,
    "data_gb": 10,
-   "reference": true
+   "description": "Minutos ilimitados",
+   "reference": false
   },
   {
-   "id": "movistar-paq-30d-20gb",
+   "id": "movistar-paq-13-30d-35k",
    "operator_id": "movistar",
-   "name": "Paquete 30 días 20 GB",
+   "name": "13 GB por 30 días",
    "kind": "paquete",
-   "amount_cop": 45000,
+   "amount_cop": 35000,
    "validity_days": 30,
-   "data_gb": 20,
-   "reference": true
+   "data_gb": 13,
+   "description": "Minutos ilimitados",
+   "reference": false
+  },
+  {
+   "id": "movistar-paq-min-30d-8k",
+   "operator_id": "movistar",
+   "name": "600 minutos por 30 días",
+   "kind": "paquete",
+   "amount_cop": 8500,
+   "validity_days": 30,
+   "data_gb": null,
+   "description": "600 minutos a todo destino",
+   "reference": false
+  },
+  {
+   "id": "tigo-rec-3k",
+   "operator_id": "tigo",
+   "name": "Recarga $3.000",
+   "kind": "recarga",
+   "amount_cop": 3000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
   },
   {
    "id": "tigo-rec-5k",
@@ -171,7 +509,8 @@
    "amount_cop": 5000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
    "id": "tigo-rec-10k",
@@ -181,7 +520,8 @@
    "amount_cop": 10000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
    "id": "tigo-rec-20k",
@@ -191,7 +531,19 @@
    "amount_cop": 20000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "tigo-rec-30k",
+   "operator_id": "tigo",
+   "name": "Recarga $30.000",
+   "kind": "recarga",
+   "amount_cop": 30000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
   },
   {
    "id": "tigo-rec-50k",
@@ -201,37 +553,151 @@
    "amount_cop": 50000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
-   "id": "tigo-paq-7d-5gb",
+   "id": "tigo-paq-02-1d-3k",
    "operator_id": "tigo",
-   "name": "Paquete 7 días 5 GB",
+   "name": "200 MB por 1 día",
+   "kind": "paquete",
+   "amount_cop": 3000,
+   "validity_days": 1,
+   "data_gb": 0.2,
+   "description": "60 minutos y 60 SMS",
+   "reference": false
+  },
+  {
+   "id": "tigo-paq-04-3d-6k",
+   "operator_id": "tigo",
+   "name": "400 MB por 3 días",
+   "kind": "paquete",
+   "amount_cop": 6000,
+   "validity_days": 3,
+   "data_gb": 0.4,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "tigo-paq-14-6d-9k",
+   "operator_id": "tigo",
+   "name": "1,4 GB por 6 días",
+   "kind": "paquete",
+   "amount_cop": 9000,
+   "validity_days": 6,
+   "data_gb": 1.4,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "tigo-paq-2-7d-10k",
+   "operator_id": "tigo",
+   "name": "2 GB por 7 días",
+   "kind": "paquete",
+   "amount_cop": 10000,
+   "validity_days": 7,
+   "data_gb": 2,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "tigo-paq-35-10d-15k",
+   "operator_id": "tigo",
+   "name": "3,5 GB por 10 días",
    "kind": "paquete",
    "amount_cop": 15000,
-   "validity_days": 7,
-   "data_gb": 5,
-   "reference": true
+   "validity_days": 10,
+   "data_gb": 3.5,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
   },
   {
-   "id": "tigo-paq-15d-10gb",
+   "id": "tigo-paq-7-15d-20k",
    "operator_id": "tigo",
-   "name": "Paquete 15 días 10 GB",
+   "name": "7 GB por 15 días",
+   "kind": "paquete",
+   "amount_cop": 20000,
+   "validity_days": 15,
+   "data_gb": 7,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "tigo-paq-10-20d-20k",
+   "operator_id": "tigo",
+   "name": "10 GB por 20 días",
+   "kind": "paquete",
+   "amount_cop": 20000,
+   "validity_days": 20,
+   "data_gb": 10,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "tigo-paq-95-20d-25k",
+   "operator_id": "tigo",
+   "name": "9,5 GB por 20 días",
    "kind": "paquete",
    "amount_cop": 25000,
-   "validity_days": 15,
-   "data_gb": 10,
-   "reference": true
+   "validity_days": 20,
+   "data_gb": 9.5,
+   "description": "Minutos ilimitados",
+   "reference": false
   },
   {
-   "id": "tigo-paq-30d-20gb",
+   "id": "tigo-paq-13-30d-35k",
    "operator_id": "tigo",
-   "name": "Paquete 30 días 20 GB",
+   "name": "13 GB por 30 días",
+   "kind": "paquete",
+   "amount_cop": 35000,
+   "validity_days": 30,
+   "data_gb": 13,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "tigo-paq-18-30d-45k",
+   "operator_id": "tigo",
+   "name": "18 GB por 30 días",
    "kind": "paquete",
    "amount_cop": 45000,
    "validity_days": 30,
-   "data_gb": 20,
-   "reference": true
+   "data_gb": 18,
+   "description": "Minutos ilimitados",
+   "reference": false
+  },
+  {
+   "id": "tigo-paq-30-30d-50k",
+   "operator_id": "tigo",
+   "name": "30 GB por 30 días",
+   "kind": "paquete",
+   "amount_cop": 50000,
+   "validity_days": 30,
+   "data_gb": 30,
+   "description": "Minutos ilimitados",
+   "reference": false
+  },
+  {
+   "id": "tigo-paq-min-30d-100k",
+   "operator_id": "tigo",
+   "name": "Ilimitado por 30 días",
+   "kind": "paquete",
+   "amount_cop": 100000,
+   "validity_days": 30,
+   "data_gb": null,
+   "description": "Navegación y minutos ilimitados",
+   "reference": false
+  },
+  {
+   "id": "wom-rec-3k",
+   "operator_id": "wom",
+   "name": "Recarga $3.000",
+   "kind": "recarga",
+   "amount_cop": 3000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
   },
   {
    "id": "wom-rec-5k",
@@ -241,7 +707,8 @@
    "amount_cop": 5000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
    "id": "wom-rec-10k",
@@ -251,7 +718,8 @@
    "amount_cop": 10000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
    "id": "wom-rec-20k",
@@ -261,7 +729,19 @@
    "amount_cop": 20000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "wom-rec-30k",
+   "operator_id": "wom",
+   "name": "Recarga $30.000",
+   "kind": "recarga",
+   "amount_cop": 30000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
   },
   {
    "id": "wom-rec-50k",
@@ -271,37 +751,316 @@
    "amount_cop": 50000,
    "validity_days": null,
    "data_gb": null,
-   "reference": true
+   "description": null,
+   "reference": false
   },
   {
-   "id": "wom-paq-7d-5gb",
+   "id": "wom-paq-1-3d-5k",
    "operator_id": "wom",
-   "name": "Paquete 7 días 5 GB",
+   "name": "1 GB por 3 días",
    "kind": "paquete",
-   "amount_cop": 15000,
+   "amount_cop": 5000,
+   "validity_days": 3,
+   "data_gb": 1,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "wom-paq-15-6d-9k",
+   "operator_id": "wom",
+   "name": "1,5 GB por 6 días",
+   "kind": "paquete",
+   "amount_cop": 9000,
+   "validity_days": 6,
+   "data_gb": 1.5,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "wom-paq-25-7d-10k",
+   "operator_id": "wom",
+   "name": "2,5 GB por 7 días",
+   "kind": "paquete",
+   "amount_cop": 10000,
    "validity_days": 7,
-   "data_gb": 5,
-   "reference": true
+   "data_gb": 2.5,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
   },
   {
-   "id": "wom-paq-15d-10gb",
+   "id": "wom-paq-3-7d-11k",
    "operator_id": "wom",
-   "name": "Paquete 15 días 10 GB",
+   "name": "3 GB por 7 días",
    "kind": "paquete",
-   "amount_cop": 25000,
+   "amount_cop": 11000,
+   "validity_days": 7,
+   "data_gb": 3,
+   "description": "Minutos y SMS ilimitados + 1 GB TikTok, YouTube e Instagram; WhatsApp ilimitado",
+   "reference": false
+  },
+  {
+   "id": "wom-paq-45-10d-14k",
+   "operator_id": "wom",
+   "name": "4,5 GB por 10 días",
+   "kind": "paquete",
+   "amount_cop": 14000,
+   "validity_days": 10,
+   "data_gb": 4.5,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "wom-paq-7-15d-18k",
+   "operator_id": "wom",
+   "name": "7 GB por 15 días",
+   "kind": "paquete",
+   "amount_cop": 18000,
    "validity_days": 15,
-   "data_gb": 10,
-   "reference": true
+   "data_gb": 7,
+   "description": "Minutos y SMS ilimitados + 1,5 GB TikTok, YouTube e Instagram; WhatsApp ilimitado",
+   "reference": false
   },
   {
-   "id": "wom-paq-30d-20gb",
+   "id": "wom-paq-8-20d-19k",
    "operator_id": "wom",
-   "name": "Paquete 30 días 20 GB",
+   "name": "8 GB por 20 días",
    "kind": "paquete",
-   "amount_cop": 45000,
+   "amount_cop": 19000,
+   "validity_days": 20,
+   "data_gb": 8,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "wom-paq-min-15d-35k",
+   "operator_id": "wom",
+   "name": "Ilimitado por 15 días",
+   "kind": "paquete",
+   "amount_cop": 35000,
+   "validity_days": 15,
+   "data_gb": null,
+   "description": "Navegación ilimitada, minutos y sms ilimitados",
+   "reference": false
+  },
+  {
+   "id": "wom-paq-105-30d-26k",
+   "operator_id": "wom",
+   "name": "10,5 GB por 30 días",
+   "kind": "paquete",
+   "amount_cop": 26000,
    "validity_days": 30,
-   "data_gb": 20,
-   "reference": true
+   "data_gb": 10.5,
+   "description": "Minutos y SMS ilimitados",
+   "reference": false
+  },
+  {
+   "id": "wom-paq-14-30d-32k",
+   "operator_id": "wom",
+   "name": "14 GB por 30 días",
+   "kind": "paquete",
+   "amount_cop": 32000,
+   "validity_days": 30,
+   "data_gb": 14,
+   "description": "Minutos y SMS ilimitados + 2 GB TikTok, YouTube e Instagram; WhatsApp ilimitado",
+   "reference": false
+  },
+  {
+   "id": "etb-rec-3k",
+   "operator_id": "etb",
+   "name": "Recarga $3.000",
+   "kind": "recarga",
+   "amount_cop": 3000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "etb-rec-5k",
+   "operator_id": "etb",
+   "name": "Recarga $5.000",
+   "kind": "recarga",
+   "amount_cop": 5000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "etb-rec-10k",
+   "operator_id": "etb",
+   "name": "Recarga $10.000",
+   "kind": "recarga",
+   "amount_cop": 10000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "etb-rec-20k",
+   "operator_id": "etb",
+   "name": "Recarga $20.000",
+   "kind": "recarga",
+   "amount_cop": 20000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "etb-rec-30k",
+   "operator_id": "etb",
+   "name": "Recarga $30.000",
+   "kind": "recarga",
+   "amount_cop": 30000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "etb-rec-50k",
+   "operator_id": "etb",
+   "name": "Recarga $50.000",
+   "kind": "recarga",
+   "amount_cop": 50000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "exito-rec-3k",
+   "operator_id": "exito",
+   "name": "Recarga $3.000",
+   "kind": "recarga",
+   "amount_cop": 3000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "exito-rec-5k",
+   "operator_id": "exito",
+   "name": "Recarga $5.000",
+   "kind": "recarga",
+   "amount_cop": 5000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "exito-rec-10k",
+   "operator_id": "exito",
+   "name": "Recarga $10.000",
+   "kind": "recarga",
+   "amount_cop": 10000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "exito-rec-20k",
+   "operator_id": "exito",
+   "name": "Recarga $20.000",
+   "kind": "recarga",
+   "amount_cop": 20000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "exito-rec-30k",
+   "operator_id": "exito",
+   "name": "Recarga $30.000",
+   "kind": "recarga",
+   "amount_cop": 30000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "exito-rec-50k",
+   "operator_id": "exito",
+   "name": "Recarga $50.000",
+   "kind": "recarga",
+   "amount_cop": 50000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "virgin-rec-3k",
+   "operator_id": "virgin",
+   "name": "Recarga $3.000",
+   "kind": "recarga",
+   "amount_cop": 3000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "virgin-rec-5k",
+   "operator_id": "virgin",
+   "name": "Recarga $5.000",
+   "kind": "recarga",
+   "amount_cop": 5000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "virgin-rec-10k",
+   "operator_id": "virgin",
+   "name": "Recarga $10.000",
+   "kind": "recarga",
+   "amount_cop": 10000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "virgin-rec-20k",
+   "operator_id": "virgin",
+   "name": "Recarga $20.000",
+   "kind": "recarga",
+   "amount_cop": 20000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "virgin-rec-30k",
+   "operator_id": "virgin",
+   "name": "Recarga $30.000",
+   "kind": "recarga",
+   "amount_cop": 30000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
+  },
+  {
+   "id": "virgin-rec-50k",
+   "operator_id": "virgin",
+   "name": "Recarga $50.000",
+   "kind": "recarga",
+   "amount_cop": 50000,
+   "validity_days": null,
+   "data_gb": null,
+   "description": null,
+   "reference": false
   }
  ]
 }

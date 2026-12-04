@@ -1,17 +1,23 @@
-"""Magic-byte file typing, PDF page counting and the page-range parser."""
+"""Magic-byte file typing, page counting and the page-range parser."""
 
 import io
+import logging
 import zipfile
 
 from pypdf import PdfReader
 
 from ...errors import ApiError
 
+logger = logging.getLogger("commerce.printing.pages")
+
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+# The PDF spec lets the header start anywhere in the first 1024 bytes; some scanners and phone
+# apps write a few bytes before it.
+PDF_HEADER_WINDOW = 1024
 
 
 def detect_kind(data: bytes) -> str | None:
-    if data.startswith(b"%PDF"):
+    if b"%PDF-" in data[:PDF_HEADER_WINDOW]:
         return "pdf"
     if data.startswith(b"\x89PNG"):
         return "png"
@@ -27,9 +33,21 @@ def detect_kind(data: bytes) -> str | None:
     return None
 
 
-def count_pdf_pages(data: bytes) -> int:
-    reader = PdfReader(io.BytesIO(data))
-    return len(reader.pages)
+def count_pdf_pages(data: bytes) -> int | None:
+    """Pages of a PDF, or None when it cannot be read (damaged, or locked with a password).
+
+    An unreadable PDF is still accepted: the staff open it at the counter and confirm the price,
+    the same as a Word file. Refusing it would leave the customer with no way to print.
+    """
+    try:
+        reader = PdfReader(io.BytesIO(data))
+        if reader.is_encrypted and not reader.decrypt(""):
+            return None
+        pages = len(reader.pages)
+    except Exception:  # pypdf raises many types for malformed files
+        logger.info("could not count the pages of an uploaded PDF", exc_info=True)
+        return None
+    return pages or None
 
 
 def parse_page_range(range_str: str | None, total_pages: int | None) -> list[int]:

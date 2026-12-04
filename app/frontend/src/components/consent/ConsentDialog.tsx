@@ -169,7 +169,7 @@ export function ConsentDialog() {
           <p>
             Guardamos en tu navegador lo necesario para que la tienda funcione: tu carrito, tu sesión y el pedido en
             curso. Si lo permites, también recordamos que ya viste el recorrido guiado y tu preferencia de ocultar
-            montos. No usamos analítica ni publicidad.
+            montos. No hay publicidad; las visitas se cuentan de forma anónima y sin cookies.
           </p>
           <Link to="/cookies" className="consent__link" onClick={close}>
             Política de cookies

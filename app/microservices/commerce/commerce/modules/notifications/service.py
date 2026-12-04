@@ -11,6 +11,7 @@ MESSAGES: dict[str, str] = {
     "PENDING_OPERATOR": "Tu pedido llegó a la tienda.",
     "IN_PROGRESS": "Un operador está preparando tu pedido.",
     "COMPLETED": "Recarga exitosa.",
+    "COMPLETED:bemovil": "Tu trámite quedó listo.",
     "READY_FOR_PICKUP": "Listo para recoger con el código {pickup}.",
     "FAILED": "No se pudo completar: {reason}.",
     "CANCELLED": "El pago expiró.",
@@ -19,8 +20,10 @@ MESSAGES: dict[str, str] = {
 }
 
 
-def build_message(to_status: str, *, pickup: str | None, reason: str | None) -> str | None:
-    template = MESSAGES.get(to_status)
+def build_message(
+    to_status: str, *, pickup: str | None, reason: str | None, service: str | None = None
+) -> str | None:
+    template = MESSAGES.get(f"{to_status}:{service}") or MESSAGES.get(to_status)
     if template is None:
         return None
     return template.format(pickup=pickup or "", reason=reason or "sin motivo especificado")
@@ -44,9 +47,14 @@ async def _on_status_changed(payload: dict) -> None:
     order = payload["order"]
     to_status = payload["to_status"]
     reason = payload.get("reason")
-    if to_status == "AWAITING_PAYMENT" and order.payment_method == "store":
-        return  # store orders move straight on; "complete the payment" would mislead
-    message = build_message(to_status, pickup=order.pickup_code, reason=reason)
+    if to_status == "AWAITING_PAYMENT" and order.payment_method in ("store", "cod"):
+        return  # these orders move straight on; "complete the payment" would mislead
+    if to_status == "AWAITING_PAYMENT" and order.payment_method == "transfer":
+        message = "Tu pedido fue creado. Haz la transferencia y avísanos para confirmarla."
+    else:
+        message = build_message(
+            to_status, pickup=order.pickup_code, reason=reason, service=order.service
+        )
     if message is None:
         return
     # A fresh session bound to the same engine: the publishing session has

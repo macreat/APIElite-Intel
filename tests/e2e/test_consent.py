@@ -134,16 +134,16 @@ def test_impresiones_offers_whatsapp_only_when_a_number_is_set(page: Page):
         lambda route: route.fulfill(json={"whatsapp": "573001234567"}),
     )
     page.goto(f"{BASE_URL}/impresiones")
-    link = page.get_by_role("link", name="Enviar por WhatsApp")
-    expect(link).to_be_visible()
-    expect(link).to_have_attribute("href", re.compile(r"^https://wa\.me/573001234567\?text=Hola%2C"))
-    expect(link).to_have_attribute("target", "_blank")
-    expect(link).to_have_attribute("rel", "noopener noreferrer")
-    expect(page.get_by_text("¿Prefieres WhatsApp? Envíanos el archivo y lo dejamos listo.")).to_be_visible()
+    button = page.get_by_role("button", name="Enviar por WhatsApp")
+    # The print type comes first, so the chat already says what the customer needs.
+    expect(button).to_be_disabled()
+    page.get_by_text("Láser", exact=True).click()
+    expect(button).to_be_enabled()
+    expect(page.get_by_text(re.compile("Abrimos el chat de la tienda con tu pedido de impresión láser"))).to_be_visible()
 
 
 def test_impresiones_hides_whatsapp_without_a_number(page: Page):
     page.route("**/api/v1/store/contact", lambda route: route.fulfill(json={"whatsapp": None}))
     page.goto(f"{BASE_URL}/impresiones")
     expect(page.get_by_role("heading", name="Imprime tus documentos")).to_be_visible()
-    expect(page.get_by_role("link", name="Enviar por WhatsApp")).to_have_count(0)
+    expect(page.get_by_role("button", name="Enviar por WhatsApp")).to_have_count(0)

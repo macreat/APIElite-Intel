@@ -37,8 +37,24 @@ services:
       SEED_CATALOG_FILE: /seed/seed_catalog.json
       SEED_TOPUPS_FILE: /seed/seed_topups.json
       SEED_PRINT_RATES_FILE: /seed/seed_print_rates.json
+      SEED_BEMOVIL_FILE: /seed/seed_bemovil.json
+      SEED_PAYMENT_QR_FILE: /seed/seed_payment_qr.jpg
+      MEDIA_DIR: /data/uploads/media
       OTP_DEV_ECHO: "true"
       STORE_WHATSAPP: ${STORE_WHATSAPP:-}
+      STORE_NOTIFY_WHATSAPP: ${STORE_NOTIFY_WHATSAPP:-}
+      TRANSFER_ACCOUNT: ${TRANSFER_ACCOUNT:-}
+      TRANSFER_BANK: ${TRANSFER_BANK:-}
+      TRANSFER_HOLDER: ${TRANSFER_HOLDER:-}
+      WHATSAPP_BOT_URL: http://whatsapp-bot:9310
+      WHATSAPP_BOT_TOKEN: ${BOT_TOKEN:-dev-bot-token-change-me}
+      SMS_PROVIDER: ${SMS_PROVIDER:-none}
+      # Welcome email (Resend). Empty key: emails are recorded as skipped, nothing breaks.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM: ${TWILIO_FROM:-}
     ports:
       - "9302:9302"
     volumes:
@@ -47,6 +63,17 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  # WhatsApp linked device for the store's number: staff and customer notifications.
+  # Link it once from the console (Mostrador > WhatsApp) by scanning the QR.
+  whatsapp-bot:
+    build: ./app/whatsapp-bot
+    container_name: elite_whatsapp
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:-dev-bot-token-change-me}
+      AUTH_DIR: /data/auth
+    volumes:
+      - whatsapp:/data
 
   frontend:
     build: ./app/frontend
@@ -77,3 +104,4 @@ volumes:
   pgdata:
   uploads:
   agentdata:
+  whatsapp:

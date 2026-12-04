@@ -7,7 +7,10 @@ import { gsap, useReducedMotion, useSmoothScroll } from "../../experience/motion
 import { Intro } from "../../experience/Intro";
 import { OperatorDial } from "../../experience/OperatorDial";
 import { PrinterScene } from "../../experience/PrinterScene";
-import { ProductFan } from "../../experience/ProductFan";
+import { Conocenos, HomeProducts, RecargaCasa, StoreLocation } from "../../experience/HomeSections";
+import { useStoreInfo } from "../../hooks/useStoreInfo";
+import { usePaymentMethods } from "../../hooks/useOnlinePayments";
+import { listProducts } from "../../api/catalog";
 import { StationeryScene } from "../../experience/StationeryScene";
 import type { HexSceneHandle } from "../../experience/HexScene";
 import "../../styles/experience.css";
@@ -15,7 +18,7 @@ import "../../styles/experience.css";
 // Three.js only loads on the home page, after the first paint.
 const HexScene = lazy(() => import("../../experience/HexScene").then((module) => ({ default: module.HexScene })));
 
-const MARQUEE = ["Recargas", "Claro", "Movistar", "Tigo", "WOM", "Impresiones", "Papelería", "Recoge en tienda"];
+const MARQUEE = ["Recargas", "Claro", "Movistar", "Tigo", "WOM", "Impresiones", "SOAT", "Facturas", "Papelería", "Recoge en tienda"];
 
 function HexGlyph() {
   return (
@@ -80,6 +83,14 @@ function TrackBox() {
 }
 
 export function Home() {
+  const info = useStoreInfo();
+  const methods = usePaymentMethods();
+  const [productCount, setProductCount] = useState<number | null>(null);
+  useEffect(() => {
+    listProducts({ pageSize: 1 })
+      .then((page) => setProductCount(page.total))
+      .catch(() => setProductCount(null));
+  }, []);
   const reducedMotion = useReducedMotion();
   useSmoothScroll(!reducedMotion);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -209,7 +220,7 @@ export function Home() {
             Recargas, impresiones y papelería. Pides desde el celular y lo dejamos listo en el mostrador.
           </p>
           <div className="xp-hero__actions">
-            <Link to="/recargas" className="btn btn-bubble">
+            <Link to="/impresiones?tipo=normal&tinta=color" className="btn btn-bubble">
               Hacer un pedido
             </Link>
             <a href="#track-title" className="btn btn-ghost">
@@ -235,14 +246,18 @@ export function Home() {
 
       <section className="xp-reveal" aria-labelledby="reveal-title">
         <div className="xp-reveal__stage">
-          <img
-            className="xp-reveal__img"
-            src="/experience/counter.webp"
-            srcSet="/experience/counter-sm.webp 960w, /experience/counter.webp 1920w"
-            sizes="100vw"
-            alt="Mostrador de la tienda con computador, impresora y estantes de papelería"
-            loading="lazy"
-          />
+          {/* The hexagon clips the media; the twin drifts and a scan line sweeps inside it. */}
+          <div className="xp-reveal__media">
+            <img
+              className="xp-reveal__img"
+              src="/experience/counter.webp"
+              srcSet="/experience/counter-sm.webp 960w, /experience/counter.webp 1920w, /experience/counter-2x.webp 2752w"
+              sizes="100vw"
+              alt="Gemelo digital en 3D de la tienda Élité Intel: la vitrina de papelería, el escritorio con el computador de Elite Intel y la impresora, la ventana con plantas y la pared de accesorios, con las líneas menta de la marca"
+              loading="lazy"
+            />
+            <span className="xp-reveal__scan" aria-hidden="true" />
+          </div>
           <svg className="xp-reveal__outline" viewBox="-1 -1 2 2" aria-hidden="true">
             <path d="M0 -1 L0.866 -0.5 L0.866 0.5 L0 1 L-0.866 0.5 L-0.866 -0.5 Z" vectorEffect="non-scaling-stroke" />
           </svg>
@@ -259,12 +274,14 @@ export function Home() {
         <StationeryScene reducedMotion={reducedMotion} />
       </section>
 
-      <ProductFan reducedMotion={reducedMotion} />
+      <RecargaCasa transferReady={Boolean(methods.transfer)} />
+
+      <HomeProducts />
 
       <section className="xp-bento container container--site" aria-label="Seguimiento y cifras">
         <TrackBox />
         <div className="xp-cell xp-stat">
-          <strong>139</strong>
+          <strong>{productCount ?? "+150"}</strong>
           <span>productos reales a precio de mostrador</span>
         </div>
         <div className="xp-cell xp-stat">
@@ -283,7 +300,7 @@ export function Home() {
         <ol className="xp-steps">
           <li>
             <h3>Pides desde el celular</h3>
-            <p>Eliges el servicio, completas los datos y pagas en la tienda.</p>
+            <p>Eliges el servicio, completas los datos y pagas por transferencia, contraentrega o en la tienda.</p>
           </li>
           <li>
             <h3>Lo preparamos en el mostrador</h3>
@@ -296,6 +313,10 @@ export function Home() {
         </ol>
       </section>
 
+      <Conocenos info={info} />
+
+      <StoreLocation info={info} />
+
       <section className="xp-outro" aria-label="Elite Intel">
         <svg className="xp-outro__word" viewBox="0 0 1000 190" aria-hidden="true">
           <text x="500" y="160" textAnchor="middle">
@@ -305,7 +326,7 @@ export function Home() {
         <div className="xp-outro__row container container--site">
           <BrandMark className="xp-outro__mark" />
           <p>Recargas, impresiones y papelería, listas en el mostrador.</p>
-          <Link to="/recargas" className="btn btn-primary">
+          <Link to="/impresiones?tipo=normal&tinta=color" className="btn btn-primary">
             Hacer un pedido
           </Link>
         </div>

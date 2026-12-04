@@ -6,9 +6,11 @@ import { Store } from "./store.js";
 import { Connection } from "./connection.js";
 import {
   parseCatalogPayload,
+  parseBemovilPayload,
   parsePrintPayload,
   parseTopupPayload,
   type CatalogPayload,
+  type BemovilPayload,
   type OrderDispatchMessage,
   type OrderResultMessage,
   type PrintPayload,
@@ -18,6 +20,7 @@ import {
 import { closeBrowser, runTopupExecutor } from "./executors/topup.js";
 import { runPrintExecutor } from "./executors/print.js";
 import { runCatalogExecutor } from "./executors/catalog.js";
+import { runBemovilExecutor } from "./executors/bemovil.js";
 import { isTtyAvailable, promptOperatorDecision } from "./operator.js";
 
 export interface AgentExecutors {
@@ -25,12 +28,14 @@ export interface AgentExecutors {
   topup: (config: AgentConfig, orderId: string, payload: TopupPayload, log: Logger) => Promise<unknown>;
   print: (config: AgentConfig, orderId: string, payload: PrintPayload, log: Logger) => Promise<string[]>;
   catalog: (config: AgentConfig, orderId: string, payload: CatalogPayload, log: Logger) => Promise<string>;
+  bemovil: (config: AgentConfig, orderId: string, payload: BemovilPayload, log: Logger) => Promise<string>;
 }
 
 const defaultExecutors: AgentExecutors = {
   topup: runTopupExecutor,
   print: runPrintExecutor,
   catalog: runCatalogExecutor,
+  bemovil: runBemovilExecutor,
 };
 
 export interface AgentDependencies {
@@ -118,6 +123,8 @@ export async function startAgent(config: AgentConfig, deps: AgentDependencies = 
       await executors.topup(config, orderId, parseTopupPayload(payload), log);
     } else if (service === "print") {
       await executors.print(config, orderId, parsePrintPayload(payload), log);
+    } else if (service === "bemovil") {
+      await executors.bemovil(config, orderId, parseBemovilPayload(payload), log);
     } else {
       await executors.catalog(config, orderId, parseCatalogPayload(payload), log);
     }

@@ -31,13 +31,14 @@ def new_product(client, admin, **fields):
 
 
 def test_seed_loads_the_real_catalog(client):
+    # 139 products from the Elite Intel price list plus 20 accessories, tech and gifts.
     page = client.get("/api/v1/products", params={"page_size": 60}).json()
-    assert page["total"] == 139
+    assert page["total"] == 159
     assert len(page["items"]) == 60
     first = page["items"][0]
     assert first["category_name"] and first["low_stock_threshold"] == 2
     cats = client.get("/api/v1/categories").json()
-    assert sum(c["product_count"] for c in cats) == 139
+    assert sum(c["product_count"] for c in cats) == 159
 
 
 def test_accent_insensitive_search(client):

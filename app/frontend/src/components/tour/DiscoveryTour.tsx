@@ -12,7 +12,7 @@ const STEPS: TourStep[] = [
   {
     targetId: "tour-target-recargas",
     title: "Recargas",
-    body: "Elige el operador, el número y el plan. Pagas en línea o en el mostrador.",
+    body: "Elige el operador, el número y el plan. Pagas por transferencia, QR o contraentrega.",
   },
   {
     targetId: "tour-target-impresiones",

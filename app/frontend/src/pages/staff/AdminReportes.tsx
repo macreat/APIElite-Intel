@@ -9,6 +9,7 @@ const SERVICE_LABELS: Record<string, string> = {
   topup: "Recargas",
   print: "Impresiones",
   catalog: "Papelería",
+  bemovil: "Bemóvil",
 };
 
 function todayISO(): string {

@@ -4,16 +4,17 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from ulid import ULID
 
+from ...bus import bus
 from ...config import settings
 from ...errors import ApiError
-from ...security import sign_path, verify_signed_path
+from ...security import generate_tracking_code, sign_path, verify_signed_path
 from ..agent import payloads as agent_payloads
 from ..orders.models import Order
-from ..orders.service import create_order, find_by_idempotency_key, transition
-from ..payments.service import create_checkout
-from .models import PrintFile, PrintRate, PrintUpload
+from ..orders.service import create_order, find_by_idempotency_key
+from ..payments.service import start_payment
+from .models import PrintFile, PrintRate, PrintUpload, WhatsAppPrintIntent
 from .pages import MAX_UPLOAD_BYTES, count_pdf_pages, count_printed_pages, detect_kind
-from .schemas import FileOptionsIn, QuoteFileOut
+from .schemas import FileOptionsIn, QuoteFileOut, WhatsAppIntentIn
 from .storage import storage
 
 UPLOAD_URL_TTL_S = 600
@@ -34,7 +35,12 @@ async def create_upload_slot(
     session: AsyncSession, *, filename: str, content_type: str, size_bytes: int
 ) -> tuple[str, str, datetime]:
     if size_bytes > MAX_UPLOAD_BYTES:
-        raise ApiError("file_too_large", 413, "File exceeds the 25 MB limit.", "size_bytes")
+        raise ApiError(
+            "file_too_large",
+            413,
+            "El archivo pesa más de 25 MB. Comprímelo o envíalo por WhatsApp.",
+            "size_bytes",
+        )
 
     upload_id = str(ULID())
     upload = PrintUpload(
@@ -56,23 +62,36 @@ async def receive_upload(
     session: AsyncSession, upload_id: str, exp: int, sig: str, data: bytes
 ) -> PrintUpload:
     if not verify_signed_path(_upload_path(upload_id), exp, sig):
-        raise ApiError("unauthorized", 401, "Invalid or expired upload URL.")
+        raise ApiError(
+            "unauthorized",
+            401,
+            "El enlace para subir el archivo venció. Vuelve a elegir el archivo.",
+        )
 
     upload = await session.get(PrintUpload, upload_id)
     if upload is None:
-        raise ApiError("not_found", 404, "Upload not found.")
+        raise ApiError("not_found", 404, "No encontramos esa subida. Vuelve a elegir el archivo.")
 
     if len(data) > MAX_UPLOAD_BYTES:
-        raise ApiError("file_too_large", 413, "File exceeds the 25 MB limit.", "size_bytes")
+        raise ApiError(
+            "file_too_large",
+            413,
+            "El archivo pesa más de 25 MB. Comprímelo o envíalo por WhatsApp.",
+            "size_bytes",
+        )
 
     kind = detect_kind(data)
     if kind is None:
         raise ApiError(
-            "unsupported_media_type", 415, "File content does not match an accepted type."
+            "unsupported_media_type",
+            415,
+            "Ese archivo no es un PDF, Word (.docx), JPG o PNG válido. "
+            "Guárdalo como PDF o envíalo por WhatsApp.",
         )
 
     pages = None
     if kind == "pdf":
+        # None for a damaged or password-locked PDF: priced at the counter, like Word files.
         pages = count_pdf_pages(data)
     elif kind in ("jpg", "png"):
         pages = 1
@@ -88,8 +107,39 @@ async def receive_upload(
     return upload
 
 
-async def _rate_for(session: AsyncSession, color: bool, size: str) -> PrintRate:
-    key = f"{'color' if color else 'bw'}_{size}"
+PRINT_TYPE_LABELS = {"laser": "Láser", "normal": "Normal", "photo": "Fotográfica"}
+SIZES_BY_TYPE = {
+    "laser": ("carta", "oficio"),
+    "normal": ("carta", "oficio"),
+    "photo": ("10x15", "carta"),
+}
+
+
+def validate_options(opt: FileOptionsIn) -> None:
+    sizes = SIZES_BY_TYPE[opt.print_type]
+    if opt.size not in sizes:
+        raise ApiError(
+            "invalid_size",
+            422,
+            f"{PRINT_TYPE_LABELS[opt.print_type]} printing uses sizes {', '.join(sizes)}.",
+            "size",
+        )
+    if opt.paper == "opalina" and opt.print_type != "laser":
+        raise ApiError("invalid_paper", 422, "Opalina paper is only for laser printing.", "paper")
+    if opt.print_type == "photo" and opt.duplex:
+        raise ApiError("invalid_duplex", 422, "Photo prints are single-sided.", "duplex")
+
+
+def rate_key(opt: FileOptionsIn) -> str:
+    if opt.print_type == "photo":
+        return f"photo_{opt.size}"
+    ink = "color" if opt.color else "bw"
+    if opt.print_type == "laser":
+        return f"laser_{ink}_{opt.size}"
+    return f"{ink}_{opt.size}"  # normal keeps the original keys
+
+
+async def _rate(session: AsyncSession, key: str) -> PrintRate:
     rate = await session.get(PrintRate, key)
     if rate is None:
         raise ApiError("not_found", 404, f"No print rate configured for {key}.", "size")
@@ -99,16 +149,20 @@ async def _rate_for(session: AsyncSession, color: bool, size: str) -> PrintRate:
 async def price_option(
     session: AsyncSession, upload: PrintUpload, opt: FileOptionsIn
 ) -> tuple[int | None, int | None]:
+    validate_options(opt)
     printed_pages = count_printed_pages(opt.page_range, upload.pages)
     if printed_pages is None:
         return None, None
-    rate = await _rate_for(session, opt.color, opt.size)
+    rate = await _rate(session, rate_key(opt))
     total_printed = printed_pages * opt.copies
     subtotal = total_printed * rate.price_cop
     if opt.duplex:
         duplex_rate = await session.get(PrintRate, "duplex_extra")
         if duplex_rate is not None:
             subtotal += duplex_rate.price_cop * total_printed
+    if opt.print_type == "laser" and opt.paper == "opalina":
+        opalina = await _rate(session, "opalina_extra")
+        subtotal += opalina.price_cop * total_printed
     return printed_pages, subtotal
 
 
@@ -142,6 +196,8 @@ async def create_print_job(
     customer_name: str | None,
     customer_phone: str | None,
     customer_id: str | None = None,
+    deposit: bool = False,
+    bonus_code: str | None = None,
 ) -> tuple[Order, str | None, bool]:
     existing = await find_by_idempotency_key(session, idempotency_key)
     if existing is not None:
@@ -162,6 +218,8 @@ async def create_print_job(
         customer_name=customer_name,
         customer_phone=customer_phone,
         with_pickup_code=True,
+        deposit=deposit,
+        bonus_code=bonus_code,
     )
 
     for opt, priced in zip(files, quoted, strict=True):
@@ -176,19 +234,21 @@ async def create_print_job(
                 size=opt.size,
                 duplex=opt.duplex,
                 subtotal_cop=priced.subtotal,
+                print_type=opt.print_type,
+                paper=opt.paper if opt.print_type == "laser" else "bond",
             )
         )
     await session.commit()
 
-    checkout_url = None
-    if payment_method == "online":
-        _, checkout_url = await create_checkout(session, order.id)
-    else:
-        order = await transition(
-            session, order, "PENDING_OPERATOR", actor_type="customer", source="checkout"
-        )
+    order, checkout_url = await start_payment(session, order)
 
     return order, checkout_url, estimated
+
+
+def internal_download_url(upload_id: str) -> str:
+    """Signed link for services on the compose network (the WhatsApp bot)."""
+    sig, exp = sign_path(_download_path(upload_id), DOWNLOAD_URL_TTL_S)
+    return f"{settings.commerce_internal_url}{_download_path(upload_id)}?exp={exp}&sig={sig}"
 
 
 async def signed_download_url(upload_id: str) -> str:
@@ -241,9 +301,52 @@ async def dispatch_payload(session: AsyncSession, order: Order) -> dict:
                 "color": file.color,
                 "size": file.size,
                 "duplex": file.duplex,
+                "print_type": file.print_type,
+                "paper": file.paper,
             }
         )
     return {"pickup_code": order.pickup_code, "files": files_out}
+
+
+def describe_choice(print_type: str, color: bool, paper: str) -> str:
+    parts = [f"Impresión {PRINT_TYPE_LABELS[print_type].lower()}"]
+    if print_type != "photo":
+        parts.append("a color" if color else "en blanco y negro")
+    if print_type == "laser" and paper == "opalina":
+        parts.append("en opalina")
+    return " ".join(parts)
+
+
+async def create_whatsapp_intent(
+    session: AsyncSession, body: WhatsAppIntentIn
+) -> tuple[WhatsAppPrintIntent, str]:
+    """Record that a customer sends the file over WhatsApp, with the type chosen before sending.
+    The reference goes in the pre-typed message, so the chat can be traced in the console."""
+    paper = body.paper if body.print_type == "laser" else "bond"
+    color = True if body.print_type == "photo" else body.color
+    for _ in range(20):
+        reference = f"W{generate_tracking_code(5)}"
+        exists = await session.execute(
+            select(WhatsAppPrintIntent).where(WhatsAppPrintIntent.reference == reference)
+        )
+        if exists.scalar_one_or_none() is None:
+            break
+    intent = WhatsAppPrintIntent(
+        reference=reference,
+        print_type=body.print_type,
+        color=color,
+        paper=paper,
+        customer_name=(body.customer_name or "").strip() or None,
+    )
+    session.add(intent)
+    await session.commit()
+    choice = describe_choice(body.print_type, color, paper)
+    message = f"Hola Elite Intel, quiero imprimir este documento. {choice}. Referencia {reference}."
+    who = f" · {intent.customer_name}" if intent.customer_name else ""
+    await bus.publish(
+        "print.whatsapp_intent", {"reference": reference, "summary": f"{choice}{who}"}
+    )
+    return intent, message
 
 
 def wire() -> None:

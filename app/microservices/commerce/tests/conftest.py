@@ -33,8 +33,14 @@ os.environ.update(
         "SEED_CATALOG_FILE": str(REPO_ROOT / "data" / "seed_catalog.json"),
         "SEED_TOPUPS_FILE": str(REPO_ROOT / "data" / "seed_topups.json"),
         "SEED_PRINT_RATES_FILE": str(REPO_ROOT / "data" / "seed_print_rates.json"),
+        "SEED_BEMOVIL_FILE": str(REPO_ROOT / "data" / "seed_bemovil.json"),
+        # Off by default: tests that need the QR set it themselves.
+        "SEED_PAYMENT_QR_FILE": "",
+        "MEDIA_DIR": str(_TMP / "media"),
         "ELITE_CONNECTOR_URL": "",
         "ENABLE_BACKGROUND_SWEEPS": "false",
+        # Most flows are tested below the prepayment threshold; test_prepayment.py sets it to 10k.
+        "PREPAY_THRESHOLD_COP": "100000000",
     }
 )
 
@@ -43,12 +49,14 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from commerce.main import app  # noqa: E402
 from commerce.modules.agent.hub import hub  # noqa: E402
+from commerce.ratelimit import limiter  # noqa: E402
 
 
 @pytest.fixture
 def client():
     DB_FILE.unlink(missing_ok=True)
     hub.clear()
+    limiter.clear()
     with TestClient(app) as test_client:
         yield test_client
     hub.clear()

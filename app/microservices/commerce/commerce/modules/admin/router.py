@@ -1,7 +1,7 @@
 from datetime import date as date_cls
 
 from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...db import get_session
@@ -9,6 +9,7 @@ from ...errors import ApiError
 from ..agent import service as agent_service
 from ..auth.dependencies import CurrentUser, require_roles
 from ..catalog.service import list_active_alerts
+from ..notify.service import notify_customer
 from ..orders.models import Order
 from ..orders.schemas import AdminOrderPatch
 from ..orders.service import daily_report, transition
@@ -26,6 +27,7 @@ _admin = require_roles("admin")
 async def list_orders(
     service: str | None = Query(default=None),
     status: str | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=40),
     page: int = Query(1, ge=1),
     session: AsyncSession = Depends(get_session),
     _=Depends(_staff),
@@ -35,9 +37,21 @@ async def list_orders(
         query = query.where(Order.service == service)
     if status:
         query = query.where(Order.status == status)
+    if q:
+        # The tracking code the customer reads at the counter, or part of their phone.
+        term = q.strip()
+        digits = "".join(ch for ch in term if ch.isdigit())
+        conditions = [Order.tracking_code == term.upper()]
+        if len(digits) >= 4:
+            conditions.append(Order.customer_phone.contains(digits))
+        query = query.where(or_(*conditions))
     query = query.order_by(Order.created_at.desc()).offset((page - 1) * 50).limit(50)
     result = await session.execute(query)
     return [await staff_order(session, o) for o in result.scalars().all()]
+
+
+# Statuses that finish an order for the customer: a farewell message may go with them.
+CLOSING_STATUSES = {"COMPLETED", "READY_FOR_PICKUP", "DELIVERED"}
 
 
 @router.patch("/orders/{order_id}", response_model=StaffOrderOut)
@@ -60,6 +74,18 @@ async def patch_order(
         reason=body.reason,
         pickup_code=body.pickup_code,
     )
+    message = (body.customer_message or "").strip()
+    if message and body.status in CLOSING_STATUSES:
+        order.closing_message = message
+        session.add(order)
+        await session.commit()
+        await session.refresh(order)
+        await notify_customer(
+            session,
+            order,
+            f"Elite Intel, pedido {order.tracking_code}: {message}",
+            kind="customer.closing_message",
+        )
     return await staff_order(session, order)
 
 

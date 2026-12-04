@@ -1,0 +1,334 @@
+{
+ "source": "Bemóvil backoffice (bemovil.net/backoffice/sell), consultado el 2026-11-22. Las tarifas de Registraduría son las que muestra Bemóvil; el resto se cotiza o lo indica el cliente.",
+ "categories": [
+  {
+   "id": "recargas",
+   "name": "Recargas",
+   "icon": "smartphone",
+   "summary": "Saldo para cualquier celular Claro, Movistar, Tigo, WOM, ETB, Éxito o Virgin.",
+   "link": "/recargas",
+   "mode": "link",
+   "products": [],
+   "steps": [
+    "Elige el operador y escribe el número.",
+    "Elige el valor de la recarga o un paquete.",
+    "Paga por transferencia, contraentrega o en la tienda.",
+    "Recibes la confirmación por WhatsApp y SMS."
+   ]
+  },
+  {
+   "id": "paquetes",
+   "name": "Paquetes de datos y minutos",
+   "icon": "wifi",
+   "summary": "Paquetes todo incluido, de datos y de minutos con los precios de Bemóvil.",
+   "link": "/recargas?tipo=paquete",
+   "mode": "link",
+   "products": [],
+   "steps": [
+    "Elige el operador y el número.",
+    "Elige el paquete: datos, minutos o todo incluido.",
+    "Paga y te avisamos cuando quede activo."
+   ]
+  },
+  {
+   "id": "tv-digital",
+   "name": "TV digital y streaming",
+   "icon": "tv",
+   "summary": "Recarga DirecTV prepago, DirecTV Go, Netflix y Win Sports.",
+   "mode": "customer",
+   "reference_label": "Número de cuenta, decodificador o correo de la suscripción",
+   "reference_placeholder": "Ej. 1234567890",
+   "products": [
+    {
+     "id": "directv",
+     "name": "DirecTV prepago"
+    },
+    {
+     "id": "directv-go",
+     "name": "DirecTV Go"
+    },
+    {
+     "id": "netflix",
+     "name": "Netflix"
+    },
+    {
+     "id": "winsports",
+     "name": "Win Sports"
+    }
+   ],
+   "steps": [
+    "Elige el servicio y escribe tu número de cuenta o correo.",
+    "Indica el valor que quieres recargar.",
+    "Paga y te confirmamos cuando quede activo."
+   ]
+  },
+  {
+   "id": "pines",
+   "name": "Tarjetas de regalo y pines",
+   "icon": "gift",
+   "summary": "Pines digitales para videojuegos, música y software: el regalo que llega por WhatsApp.",
+   "mode": "customer",
+   "reference_label": "¿Para quién es? (opcional)",
+   "reference_placeholder": "Ej. Para Juan, cumpleaños",
+   "reference_optional": true,
+   "products": [
+    {
+     "id": "roblox",
+     "name": "Roblox"
+    },
+    {
+     "id": "free-fire",
+     "name": "Free Fire"
+    },
+    {
+     "id": "playstation",
+     "name": "PlayStation"
+    },
+    {
+     "id": "xbox",
+     "name": "Xbox"
+    },
+    {
+     "id": "razer-gold",
+     "name": "Razer Gold"
+    },
+    {
+     "id": "microsoft-office",
+     "name": "Microsoft Office"
+    },
+    {
+     "id": "mcafee",
+     "name": "McAfee"
+    },
+    {
+     "id": "deezer",
+     "name": "Deezer"
+    },
+    {
+     "id": "imvu",
+     "name": "IMVU"
+    }
+   ],
+   "steps": [
+    "Elige la tarjeta y el valor.",
+    "Paga por transferencia o en la tienda.",
+    "Te enviamos el pin por WhatsApp apenas se confirme el pago."
+   ]
+  },
+  {
+   "id": "soat",
+   "name": "SOAT",
+   "icon": "shield-check",
+   "summary": "Compra o renueva el SOAT de tu carro o moto sin filas.",
+   "mode": "quote",
+   "reference_label": "Placa del vehículo",
+   "reference_placeholder": "Ej. ABC123",
+   "products": [
+    {
+     "id": "soat-carro",
+     "name": "SOAT carro"
+    },
+    {
+     "id": "soat-moto",
+     "name": "SOAT moto"
+    }
+   ],
+   "steps": [
+    "Escribe la placa del vehículo.",
+    "Te enviamos el valor exacto por WhatsApp (depende del vehículo).",
+    "Pagas y recibes la póliza digital."
+   ]
+  },
+  {
+   "id": "facturas",
+   "name": "Pago de facturas",
+   "icon": "receipt",
+   "summary": "Servicios públicos y más de 100 convenios: Cedenar, Enel Codensa, Vanti, EPM, ESSA, CHEC y otros.",
+   "mode": "customer",
+   "reference_label": "Número de referencia o contrato de la factura",
+   "reference_placeholder": "Está en tu factura",
+   "products": [
+    {
+     "id": "cedenar",
+     "name": "Cedenar (energía Nariño)"
+    },
+    {
+     "id": "enel-codensa",
+     "name": "Enel Codensa"
+    },
+    {
+     "id": "vanti",
+     "name": "Vanti gas natural"
+    },
+    {
+     "id": "epm",
+     "name": "EPM"
+    },
+    {
+     "id": "acueducto-bogota",
+     "name": "Acueducto de Bogotá"
+    },
+    {
+     "id": "otra-factura",
+     "name": "Otra empresa (escríbela en el detalle)"
+    }
+   ],
+   "steps": [
+    "Elige la empresa y escribe la referencia de la factura.",
+    "Indica el valor a pagar.",
+    "Paga y te enviamos el comprobante por WhatsApp."
+   ]
+  },
+  {
+   "id": "obligaciones",
+   "name": "Cuotas de créditos",
+   "icon": "landmark",
+   "summary": "Paga la cuota de tu crédito en Banco W, Davibank, Bogotá, Popular, Occidente, AV Villas o Caja Social.",
+   "mode": "customer",
+   "reference_label": "Número de la obligación y cédula del titular",
+   "reference_placeholder": "Ej. 001234567 · CC 1085000000",
+   "products": [
+    {
+     "id": "banco-w",
+     "name": "Banco W"
+    },
+    {
+     "id": "davibank",
+     "name": "Davibank"
+    },
+    {
+     "id": "banco-bogota",
+     "name": "Banco de Bogotá"
+    },
+    {
+     "id": "banco-popular",
+     "name": "Banco Popular"
+    },
+    {
+     "id": "banco-occidente",
+     "name": "Banco de Occidente"
+    },
+    {
+     "id": "av-villas",
+     "name": "AV Villas"
+    },
+    {
+     "id": "caja-social",
+     "name": "Caja Social"
+    }
+   ],
+   "steps": [
+    "Elige el banco y escribe el número de la obligación.",
+    "Indica el valor de la cuota.",
+    "Paga y te enviamos el comprobante."
+   ]
+  },
+  {
+   "id": "registraduria",
+   "name": "Registraduría",
+   "icon": "id-card",
+   "summary": "Duplicado de cédula, cédula digital, tarjeta de identidad y registro civil.",
+   "mode": "fixed",
+   "reference_label": "Número de documento",
+   "reference_placeholder": "Ej. 1085000000",
+   "products": [
+    {
+     "id": "cedula-duplicado",
+     "name": "Duplicado o rectificación de cédula amarilla con hologramas",
+     "price_cop": 67350
+    },
+    {
+     "id": "cedula-digital",
+     "name": "Cédula de ciudadanía digital",
+     "price_cop": 76100
+    },
+    {
+     "id": "ti-duplicado",
+     "name": "Duplicado o rectificación de tarjeta de identidad biométrica",
+     "price_cop": 66100
+    },
+    {
+     "id": "registro-civil",
+     "name": "Copia de registro civil (trámite físico)",
+     "price_cop": 10800
+    },
+    {
+     "id": "certificacion-excepcional",
+     "name": "Certificación excepcional",
+     "price_cop": 6000
+    }
+   ],
+   "steps": [
+    "Elige el trámite y escribe el número de documento.",
+    "Pagas la tarifa oficial.",
+    "Te entregamos el comprobante para continuar el trámite en la Registraduría."
+   ]
+  },
+  {
+   "id": "certificados",
+   "name": "Certificado de tradición y libertad",
+   "icon": "file-badge",
+   "summary": "Certificado de la Superintendencia de Notariado y Registro (SNR) de cualquier inmueble.",
+   "mode": "quote",
+   "reference_label": "Matrícula inmobiliaria y ciudad (círculo registral)",
+   "reference_placeholder": "Ej. 240-12345, Pasto",
+   "products": [
+    {
+     "id": "snr-tradicion",
+     "name": "Certificado de tradición y libertad (SNR)"
+    }
+   ],
+   "steps": [
+    "Escribe la matrícula inmobiliaria y la ciudad.",
+    "Te confirmamos el valor por WhatsApp.",
+    "Pagas y te enviamos el certificado en PDF."
+   ]
+  },
+  {
+   "id": "planillas",
+   "name": "Planilla de seguridad social (PILA)",
+   "icon": "clipboard-list",
+   "summary": "Pago asistido de la planilla por SOI, Aportes en Línea, Asopagos, Compensar, Simple o Arus.",
+   "mode": "quote",
+   "reference_label": "Número de documento del aportante y operador de la planilla",
+   "reference_placeholder": "Ej. CC 1085000000, SOI",
+   "products": [
+    {
+     "id": "pila-asistida",
+     "name": "Planilla asistida"
+    }
+   ],
+   "steps": [
+    "Escribe tu documento y el operador de tu planilla.",
+    "Te confirmamos el valor de los aportes.",
+    "Pagas y te enviamos el comprobante."
+   ]
+  },
+  {
+   "id": "depositos",
+   "name": "Depósitos y giros",
+   "icon": "piggy-bank",
+   "summary": "Consigna a Nequi, Daviplata, Dale, Movii, Davivienda, Bogotá, AV Villas, Popular, Occidente, Caja Social y Banco W.",
+   "mode": "in_store",
+   "products": [],
+   "steps": [
+    "Ven a la tienda con el número de cuenta o celular de destino.",
+    "Entregas el efectivo y hacemos el depósito al instante.",
+    "Te llevas el comprobante."
+   ]
+  },
+  {
+   "id": "retiros",
+   "name": "Retiros",
+   "icon": "hand-coins",
+   "summary": "Retira efectivo de Nequi, Daviplata, Dale, Movii y bancos aliados en el mostrador.",
+   "mode": "in_store",
+   "products": [],
+   "steps": [
+    "Ven a la tienda con tu celular.",
+    "Generas el código de retiro en tu app.",
+    "Te entregamos el efectivo."
+   ]
+  }
+ ]
+}

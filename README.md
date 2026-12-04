@@ -35,6 +35,7 @@ Full detail in [docs/architecture/architecture.md](docs/architecture/architectur
 | `commerce` | FastAPI, SQLAlchemy async | `9302` | Orders, top-ups, printing, catalog, payments, notifications, agent channel, admin |
 | `postgres` | PostgreSQL 16 | `5732` | Orders, audit trail, catalog |
 | `agent` | Node.js 20 + TypeScript | none | Runs on the shop PC; a dry-run copy runs in compose with `--profile agent` |
+| `whatsapp-bot` | Node.js 20 + Baileys | `9310` (internal) | WhatsApp linked device of the store (3001208303): staff alerts and customer notifications |
 
 Ports sit in their own range so this stack runs next to other local projects.
 
@@ -67,13 +68,19 @@ For production use `docker-compose.prod.yml`, which requires every secret, turns
 
 | Capability | Behaviour |
 |---|---|
-| Top-ups | Operator, Colombian mobile validation (`+57` accepted), plan catalog, pay online or in store, dispatched to the agent |
-| Printing | PDF, Word, JPG, PNG up to 25 MB validated by content; page counting; live quote; pickup code; files deleted after 7 days |
-| Catalog | 139 real products from the Elite Intel price list, accent-insensitive search, cart, stock decrement, low-stock alerts |
+| Top-ups | "Recarga desde tu casa": 7 operators, 93 plans at Bemóvil prices, pay by Nequi transfer or QR (3012667435), cash on delivery or in store, dispatched to the agent |
+| Prepayment | From $10.000 an order is paid by transfer or QR first, in full or with a 50 % deposit; staff confirm the money before it is prepared |
+| Bemóvil services | `/servicios`: SOAT, bills, Registraduría, pins, TV, credits and more, with the steps for each; operator completes them in Bemóvil |
+| Printing | Type first (laser on bond or opalina, normal, photo); drag and drop or a traced "Enviar por WhatsApp"; PDF, Word, JPG, PNG up to 25 MB; page counting; live quote; pickup code; files deleted after 7 days |
+| Catalog | 159 products (Elite Intel price list plus phone and computer accessories and gifts), accent-insensitive search, cart, stock decrement, low-stock alerts |
+| Accounts | Sign-up with name, phone, email and offer consent; login by email or phone; lockout, rate limits, rotating refresh sessions; code by WhatsApp |
+| Notifications | Outbox with retries to the WhatsApp bot and Twilio SMS; console bell and voice speaker for paid and confirmed orders |
+| Visits | Anonymous first-party analytics without cookies: visits, time on site, pages, most requested services |
 | Orders | One state machine for every service, idempotent creation, immutable audit trail, public tracking with masked phone |
 | Payments | Replaceable provider interface; signed sandbox checkout in the MVP; HMAC-verified, deduplicated webhooks |
 | Agent channel | Device tokens (hashed, revocable), heartbeat every 15 s, replay on reconnect, results require operator confirmation |
-| Admin | Live queue over WebSocket, agent status, products, plans, print rates, devices, daily report |
+| Admin | Five sections: Pedidos (live queue, search by code, transfer confirmation), Crecimiento (sales, customers and inventory vs. the previous period, visits, daily report), Clientes (offers CSV), Inventario, Ajustes (prices, WhatsApp, payment QR, Conócenos, shop PC) |
+| Home | Recarga desde tu casa, six product groups, Conócenos (video and photo), location with a drawn map and landmarks, SEO and local-business data |
 | Elite Intel sync | Completed sales posted to the existing `POST /api/v1/transactions`, disabled until configured |
 
 Plans and print rates are **reference values** and every screen says so; the owner replaces them from the admin console, and edited values stop showing the reference mark.

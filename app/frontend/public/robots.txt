@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /pago/
+Disallow: /pedido/
+Disallow: /sandbox/
+
+Sitemap: https://xn--lit-9lad.com/sitemap.xml

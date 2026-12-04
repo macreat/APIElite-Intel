@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ...db import Base
@@ -22,9 +22,11 @@ class Plan(Base):
     kind: Mapped[str] = mapped_column(String(20), nullable=False)
     amount_cop: Mapped[int] = mapped_column(Integer, nullable=False)
     validity_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    data_gb: Mapped[float | None] = mapped_column(Integer, nullable=True)
+    data_gb: Mapped[float | None] = mapped_column(Float, nullable=True)
     reference: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    # What the package includes beyond data (minutes, SMS, apps), as Bemóvil lists it.
+    description: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
 
 class TopupDetail(Base):

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { listCategories, listProducts } from "../../api/catalog";
 import type { Category, Product } from "../../api/types";
 import { Money } from "../../components/ui/Money";
@@ -12,8 +12,10 @@ const PAGE_SIZE = 24;
 
 export function Tienda() {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
+  // /tienda?categoria=<slug> and ?q=<texto> come from the home page product tiles.
+  const [searchParams] = useSearchParams();
+  const [activeCategory, setActiveCategory] = useState<string | null>(() => searchParams.get("categoria"));
+  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [inStockOnly, setInStockOnly] = useState(false);
   const [page, setPage] = useState(1);
 

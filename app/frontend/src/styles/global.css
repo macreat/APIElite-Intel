@@ -683,6 +683,30 @@ button.chip::before,
   font-weight: 700;
 }
 
+/* Tablets and small laptops: the services and the tools do not fit side by side with their
+   words, so the tools keep only their icons (each has an aria-label and a title). */
+@media (min-width: 720px) and (max-width: 1149px) {
+  .site-header__tools .tool-label {
+    display: none;
+  }
+}
+
+/* Narrow tablets: the service names stay, their icons and the "Tienda" tag go. */
+@media (min-width: 720px) and (max-width: 879px) {
+  .site-header__row {
+    gap: var(--space-3);
+  }
+
+  .site-header .brand__product,
+  .site-header .pill-nav--services svg {
+    display: none;
+  }
+
+  .site-header .pill-nav--services {
+    gap: 0;
+  }
+}
+
 /* Phones: brand bar on top, services in the bottom tab bar. */
 @media (max-width: 719px) {
   .site-header .pill-nav--services,
@@ -698,7 +722,9 @@ button.chip::before,
   inset: auto 0 0 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* One row whatever the number of sections. */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   min-height: var(--tabbar-h);
   padding-bottom: env(safe-area-inset-bottom);
   background: rgba(15, 22, 41, 0.96);

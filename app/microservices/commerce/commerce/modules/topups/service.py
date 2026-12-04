@@ -5,8 +5,8 @@ from ...errors import ApiError
 from ...phone import normalize_phone
 from ..agent import payloads as agent_payloads
 from ..orders.models import Order
-from ..orders.service import create_order, find_by_idempotency_key, transition
-from ..payments.service import create_checkout
+from ..orders.service import create_order, find_by_idempotency_key
+from ..payments.service import start_payment
 from .models import Operator, Plan, TopupDetail
 
 
@@ -36,6 +36,7 @@ async def create_topup(
     idempotency_key: str,
     customer_name: str | None,
     customer_id: str | None = None,
+    deposit: bool = False,
 ) -> tuple[Order, str | None]:
     existing = await find_by_idempotency_key(session, idempotency_key)
     if existing is not None:
@@ -60,6 +61,7 @@ async def create_topup(
         customer_id=customer_id,
         customer_name=customer_name,
         customer_phone=phone,
+        deposit=deposit,
     )
 
     session.add(
@@ -67,13 +69,7 @@ async def create_topup(
     )
     await session.commit()
 
-    checkout_url = None
-    if payment_method == "online":
-        _, checkout_url = await create_checkout(session, order.id)
-    else:
-        order = await transition(
-            session, order, "PENDING_OPERATOR", actor_type="customer", source="checkout"
-        )
+    order, checkout_url = await start_payment(session, order)
 
     return order, checkout_url
 

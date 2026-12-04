@@ -8,15 +8,20 @@ from commerce.modules.orders.service import get_order
 def test_plans_per_operator(client):
     admin = login(client)
     plans = client.get("/api/v1/topups/operators/claro/plans").json()
-    assert len(plans) == 7
-    assert all(p["reference"] for p in plans)
+    # Six recharge amounts plus the 21 Claro packages Bemóvil lists, at Bemóvil prices.
+    assert len(plans) == 27
+    assert not any(p["reference"] for p in plans)
+    assert {p["kind"] for p in plans} == {"recarga", "paquete"}
+    package = next(p for p in plans if p["id"] == "claro-paq-14-6d-9k")
+    assert package["data_gb"] == 1.4 and package["amount_cop"] == 9000
+    assert package["description"] == "Minutos y SMS ilimitados"
     assert client.delete(f"/api/v1/admin/plans/{plans[0]['id']}", headers=admin).status_code == 200
-    assert len(client.get("/api/v1/topups/operators/claro/plans").json()) == 6
+    assert len(client.get("/api/v1/topups/operators/claro/plans").json()) == 26
 
 
 def test_operators_listed(client):
     names = [o["name"] for o in client.get("/api/v1/topups/operators").json()]
-    assert names == ["Claro", "Movistar", "Tigo", "WOM"]
+    assert names == ["Claro", "ETB", "Movistar", "Móvil Éxito", "Tigo", "Virgin Mobile", "WOM"]
 
 
 def test_normalized_number_accepted(client):

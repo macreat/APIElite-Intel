@@ -94,7 +94,12 @@ async def _on_agent_status(payload: dict) -> None:
     await hub.broadcast({"type": "agent.status", "agent": agent})
 
 
+async def _on_staff_notification(payload: dict) -> None:
+    await hub.broadcast({"type": "notification", "notification": payload["notification"]})
+
+
 def wire() -> None:
+    bus.subscribe("staff.notification", _on_staff_notification)
     bus.subscribe("order.created", _on_order_created)
     bus.subscribe("order.status_changed", _on_status_changed)
     bus.subscribe("stock.low", _on_stock_low)

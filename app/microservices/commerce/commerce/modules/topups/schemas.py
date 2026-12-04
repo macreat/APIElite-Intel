@@ -21,6 +21,7 @@ class PlanOut(BaseModel):
     data_gb: float | None
     reference: bool
     active: bool
+    description: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -30,7 +31,8 @@ class TopupCreate(BaseModel):
     phone: str
     plan_id: str
     payment_method: str
-    customer_name: str | None = None
+    customer_name: str | None = Field(default=None, max_length=120)
+    deposit: bool = False
 
 
 class TopupCreated(BaseModel):
@@ -51,6 +53,7 @@ class PlanCreate(BaseModel):
     data_gb: float | None = Field(default=None, gt=0)
     reference: bool = False
     active: bool = True
+    description: str | None = Field(default=None, max_length=255)
 
 
 class PlanUpdate(BaseModel):
@@ -60,3 +63,4 @@ class PlanUpdate(BaseModel):
     data_gb: float | None = None
     reference: bool | None = None
     active: bool | None = None
+    description: str | None = Field(default=None, max_length=255)

@@ -377,12 +377,10 @@ html.has-smooth-scroll {
   background: var(--navy-900);
 }
 
-.xp-reveal__img {
+.xp-reveal__media {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  overflow: hidden;
   /* Pointy-top hexagon of radius --r around the center: the logo's geometry. */
   clip-path: polygon(
     50% calc(50% - var(--r)),
@@ -392,6 +390,81 @@ html.has-smooth-scroll {
     calc(50% - var(--r) * 0.866) calc(50% + var(--r) * 0.5),
     calc(50% - var(--r) * 0.866) calc(50% - var(--r) * 0.5)
   );
+}
+
+/* The digital twin of the shop: a slow drift, like a camera orbiting the model. */
+.xp-reveal__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Tall screens cut the sides: keep the desk with the computer in view. */
+  object-position: 45% 45%;
+  transform-origin: 45% 45%;
+  animation:
+    xp-twin-drift 26s ease-in-out infinite alternate,
+    xp-twin-glow 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* A mint scan line sweeping the room from top to bottom, as in a 3D scan. */
+.xp-reveal__scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 212, 170, 0) 44%,
+    rgba(0, 212, 170, 0.1) 48.5%,
+    rgba(126, 234, 212, 0.55) 50%,
+    rgba(0, 212, 170, 0.1) 51.5%,
+    rgba(0, 212, 170, 0) 56%,
+    transparent 100%
+  );
+  background-size: 100% 220%;
+  mix-blend-mode: screen;
+  animation: xp-twin-scan 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes xp-twin-drift {
+  from {
+    transform: scale(1.03) translate3d(-1.2%, 0.4%, 0) rotate(-0.4deg);
+  }
+  to {
+    transform: scale(1.09) translate3d(1.2%, -0.8%, 0) rotate(0.4deg);
+  }
+}
+
+@keyframes xp-twin-glow {
+  0%,
+  100% {
+    filter: saturate(1) brightness(1);
+  }
+  50% {
+    filter: saturate(1.12) brightness(1.06);
+  }
+}
+
+@keyframes xp-twin-scan {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 0%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-reveal__img,
+  .xp-reveal__scan {
+    animation: none;
+  }
+
+  .xp-reveal__scan {
+    display: none;
+  }
 }
 
 .xp-reveal__outline {
@@ -764,141 +837,6 @@ html.has-smooth-scroll {
   font-family: var(--font);
   font-size: 38px;
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Add to cart: the clone that flies to the cart link and its mint trail */
-
-.xp-fly {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 120;
-  margin: 0;
-  border: 1px solid var(--mint-500);
-  box-shadow: 0 0 20px rgba(0, 212, 170, 0.45);
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-.xp-fly__dot {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 119;
-  width: 6px;
-  height: 7px;
-  background: var(--mint-500);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-/* ---------- Product fan (Rev's tilted reel cards) ---------- */
-
-.xp-fan {
-  padding: var(--space-8) 0 var(--space-7);
-  overflow: hidden;
-}
-
-@media (min-width: 900px) {
-  .xp-fan {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-}
-
-.xp-fan__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  max-width: var(--site-max);
-  margin: 0 auto var(--space-6);
-  padding-inline: var(--gutter);
-}
-
-.xp-fan__head h2 {
-  font-size: clamp(1.8rem, 4vw, 3rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.xp-fan__cart {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.xp-fan__track {
-  display: flex;
-  gap: var(--space-5);
-  padding: var(--space-5) max(var(--gutter), calc((100vw - var(--site-max)) / 2 + var(--gutter)));
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-@media (min-width: 900px) {
-  .xp-fan__track {
-    overflow: visible;
-    will-change: transform;
-  }
-}
-
-.xp-card {
-  flex: none;
-  width: min(72vw, 260px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-3) var(--space-4);
-  border-radius: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: var(--navy-700);
-  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.7);
-  scroll-snap-align: center;
-  transform: rotate(var(--tilt, 0deg));
-  transition: transform var(--transition-base), border-color var(--transition-base);
-}
-
-.xp-card:hover,
-.xp-card:focus-within {
-  transform: rotate(0deg) translateY(-6px);
-  border-color: rgba(0, 212, 170, 0.5);
-}
-
-.xp-card__swatch {
-  aspect-ratio: 4 / 5;
-  border-radius: 14px;
-  font-size: 2.6rem;
-}
-
-.xp-card__cat {
-  margin: var(--space-1) 0 0;
-  color: var(--text-muted);
-  font-size: 0.78rem;
-}
-
-.xp-card h3 {
-  min-height: 2.6em;
-  font-size: 0.98rem;
-  line-height: 1.3;
-}
-
-.xp-card__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-top: auto;
-}
-
-.xp-card__foot strong {
-  font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
 }
 

@@ -1,14 +1,23 @@
-import { readString, removeKey, writeString } from "../lib/storage";
+import { readJSON, removeKey, writeJSON } from "../lib/storage";
 
 /**
- * One Idempotency-Key per in-flight form submission. If a request fails and
- * the user retries the same form (network hiccup, timeout), the client
- * reuses the same key instead of minting a new one, so the server returns
- * the original order instead of creating a duplicate (RNF-07).
- * The key is cleared once the request finally succeeds.
+ * One Idempotency-Key per order being placed. If the request fails and the customer retries
+ * the SAME order (network hiccup, timeout), the key is reused so the server returns that order
+ * instead of creating a duplicate (RNF-07).
+ *
+ * Two rules keep every new order unique:
+ * - the key is tied to the order's content, so a different order (another number, plan or
+ *   amount) always gets a new key, even after a failed attempt;
+ * - the key is dropped as soon as the order is created, so the next order in the same tab
+ *   gets a new key even when it is identical (the same top-up twice is two orders).
  */
 
 const PREFIX = "elite:idempotency:";
+
+interface StoredKey {
+  key: string;
+  fingerprint: string;
+}
 
 function randomKey(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -17,12 +26,17 @@ function randomKey(): string {
   return `key-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-export function getIdempotencyKey(formId: string): string {
-  const existing = readString("session", PREFIX + formId);
-  if (existing) return existing;
-  const created = randomKey();
-  writeString("session", PREFIX + formId, created);
-  return created;
+/** A stable text for the order's content: same order, same text. */
+export function fingerprintOf(body: unknown): string {
+  return JSON.stringify(body ?? null);
+}
+
+export function getIdempotencyKey(formId: string, fingerprint = ""): string {
+  const existing = readJSON<StoredKey>("session", PREFIX + formId);
+  if (existing?.key && existing.fingerprint === fingerprint) return existing.key;
+  const created: StoredKey = { key: randomKey(), fingerprint };
+  writeJSON("session", PREFIX + formId, created);
+  return created.key;
 }
 
 export function clearIdempotencyKey(formId: string): void {

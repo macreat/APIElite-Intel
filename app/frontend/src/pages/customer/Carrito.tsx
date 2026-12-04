@@ -11,16 +11,28 @@ import { ErrorNote } from "../../components/ui/Feedback";
 import { ConfirmationTicket } from "../../components/ui/ConfirmationTicket";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { useOnlinePayments } from "../../hooks/useOnlinePayments";
+import { usePaymentMethods } from "../../hooks/useOnlinePayments";
+import { PaymentPicker } from "../../components/ui/PaymentPicker";
+import { depositFor, effectivePayment, requiresPrepayment } from "../../lib/payments";
+import { BonusField, type AppliedBonus } from "../../components/ui/BonusField";
+import { bonusDiscount } from "../../lib/bonus";
+
+const ALLOWED_PAYMENTS: PaymentMethod[] = ["store", "transfer", "online"];
 
 export function Carrito() {
-  const onlineEnabled = useOnlinePayments();
-  const { state, dispatch, total } = useCart();
+  const methods = usePaymentMethods();
+  const { state, dispatch, total: subtotal } = useCart();
   const navigate = useNavigate();
+  const [bonus, setBonus] = useState<AppliedBonus | null>(null);
+  const discount = bonus ? bonusDiscount(subtotal, bonus.percent) : 0;
+  const total = subtotal - discount;
 
   const [customerName, setCustomerName] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("store");
+  const [paymentChoice, setPaymentChoice] = useState<PaymentMethod | null>(null);
+  const [deposit, setDeposit] = useState(false);
+  const paymentMethod = effectivePayment(paymentChoice, methods, ALLOWED_PAYMENTS, false, total);
+  const depositOn = paymentMethod === "transfer" && deposit && requiresPrepayment(methods, total);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<CreateOrderResponse | null>(null);
@@ -36,8 +48,10 @@ export function Carrito() {
       const response = await checkoutCart({
         items: state.items.map((item) => ({ product_id: item.productId, quantity: item.quantity })),
         payment_method: paymentMethod,
+        deposit: depositOn,
         customer_name: customerName,
         customer_phone: normalizePhone(phoneInput),
+        bonus_code: bonus && !bonus.automatic ? bonus.code : null,
       });
       if (paymentMethod === "online" && response.checkout_url) {
         const token = extractCheckoutToken(response.checkout_url);
@@ -64,6 +78,8 @@ export function Carrito() {
           amountCop={result.amount}
           pickupCode={result.pickup_code}
           note="Muestra el código de retiro en el mostrador cuando tu pedido esté listo."
+          transfer={result.status === "AWAITING_PAYMENT" && paymentMethod === "transfer" ? methods.transfer : null}
+          amountDueCop={result.amount && depositOn ? depositFor(methods, result.amount) : result.amount}
         />
       </div>
     );
@@ -130,9 +146,17 @@ export function Carrito() {
       </div>
 
       <div className="card mt-4">
-        <p className="total-line">
+        <BonusField service="catalog" totalCop={subtotal} value={bonus} onChange={setBonus} />
+        <p className="total-line mt-3">
           <span>Total</span>
-          <Money amountCop={total} />
+          <span>
+            {discount > 0 && (
+              <s className="muted small total-line__before">
+                <Money amountCop={subtotal} />
+              </s>
+            )}
+            <Money amountCop={total} />
+          </span>
         </p>
         <div className="form-row mt-3">
           <label htmlFor="cartName">Tu nombre</label>
@@ -154,27 +178,16 @@ export function Carrito() {
           />
         </div>
         <div className="form-row">
-          <label>Cómo pagas</label>
-          <div className="row">
-            <button
-              type="button"
-              className={`btn ${paymentMethod === "store" ? "btn-primary" : "btn-secondary"}`}
-              aria-pressed={paymentMethod === "store"}
-              onClick={() => setPaymentMethod("store")}
-            >
-              En la tienda
-            </button>
-            {onlineEnabled && (
-              <button
-                type="button"
-                className={`btn ${paymentMethod === "online" ? "btn-primary" : "btn-secondary"}`}
-                aria-pressed={paymentMethod === "online"}
-                onClick={() => setPaymentMethod("online")}
-              >
-                En línea
-              </button>
-            )}
-          </div>
+          <span className="label">Cómo pagas</span>
+          <PaymentPicker
+            value={paymentMethod}
+            onChange={setPaymentChoice}
+            methods={methods}
+            allowed={ALLOWED_PAYMENTS}
+            amountCop={total}
+            deposit={deposit}
+            onDepositChange={setDeposit}
+          />
         </div>
         {submitError && <ErrorNote message={submitError} />}
         <button type="button" className="btn btn-primary btn-block mt-4" disabled={!canCheckout} onClick={handleCheckout}>

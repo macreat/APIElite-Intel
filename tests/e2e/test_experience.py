@@ -43,17 +43,81 @@ def test_hero_shows_the_mark(page: Page):
     shot(page, "experience-hero")
 
 
-def test_buy_from_the_card_fan(page: Page):
+def test_home_shows_only_the_six_product_groups(page: Page):
     open_home(page)
-    first_add = page.get_by_role("button", name=re.compile(r"^Agregar .+ al carrito$")).first
-    first_add.scroll_into_view_if_needed()
-    expect(first_add).to_be_visible(timeout=10000)
-    name = first_add.get_attribute("aria-label").removeprefix("Agregar ").removesuffix(" al carrito")
-    first_add.click()
-    expect(page.get_by_role("link", name="Carrito (1)")).to_be_visible()
-    page.get_by_role("link", name="Carrito (1)").click()
-    expect(page).to_have_url(f"{BASE_URL}/carrito")
-    expect(page.get_by_text(name)).to_be_visible()
+    grid = page.locator(".xp-prods__grid")
+    grid.scroll_into_view_if_needed()
+    expect(grid.locator(".xp-prod")).to_have_count(6)
+    for name in ["Bolígrafos", "Resmas de papel", "Sobres de manila", "Accesorios para celular", "Tecnología", "Regalos y tarjetas"]:
+        expect(grid.get_by_text(name, exact=True)).to_be_visible()
+    grid.get_by_role("link", name=re.compile("Sobres de manila")).click()
+    expect(page).to_have_url(re.compile(r"/tienda\?q=sobre"))
+    expect(page.get_by_text("Sobre Manila Carta")).to_be_visible(timeout=8000)
+
+
+def test_recarga_casa_conocenos_and_location(page: Page):
+    open_home(page)
+    casa = page.get_by_role("heading", name=re.compile("Recarga sin salir de casa"))
+    casa.scroll_into_view_if_needed()
+    expect(casa).to_be_visible()
+    expect(page.get_by_role("link", name=re.compile("Conoce todos nuestros servicios Bemóvil"))).to_be_visible()
+    about = page.get_by_role("heading", name=re.compile("Una papelería de barrio"))
+    about.scroll_into_view_if_needed()
+    expect(about).to_be_visible()
+    location = page.locator("#ubicacion")
+    location.scroll_into_view_if_needed()
+    expect(location.get_by_text("Lunes a viernes, 8:00 a. m. a 6:00 p. m. · Sábados y festivos, 8:00 a. m. a 3:00 p. m.")).to_be_visible()
+    expect(location.get_by_text("Cra 32 # 10-48, Barrio La Aurora, Pasto, Nariño")).to_be_visible()
+    directions = location.get_by_role("link", name=re.compile("Cómo llegar"))
+    assert "google.com/maps/dir" in directions.get_attribute("href")
+    no_horizontal_scroll(page)
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_conocenos_photo_opens_the_virtual_tour(browser, size):
+    context, page = watched_page(browser, size)
+    open_home(page)
+    about = page.locator("#conocenos")
+    about.scroll_into_view_if_needed()
+    # The real shop: the photo with its spots and the portrait of who attends.
+    expect(about.locator("img[src*='/conocenos/tienda']")).to_be_visible()
+    expect(about.get_by_text("Vitrina")).to_be_visible()
+    expect(about.locator("img[src*='/conocenos/personal']")).to_be_visible()
+    about.get_by_role("link", name=re.compile("recorrido virtual")).click()
+    expect(page).to_have_url(re.compile(r"/conocenos$"))
+
+    # The walk is downloaded first, then the scroll drives it: silent, from the street to the counter.
+    expect(page.locator(".tour-loading")).to_have_count(0, timeout=60000)
+    video = page.locator(".tour-video")
+    assert video.evaluate("v => v.muted") is True
+    expect(page.locator(".tour-caption.is-active")).to_contain_text("Barrio La Aurora")
+    walk = page.locator(".tour-walk")
+    end = walk.evaluate("w => w.getBoundingClientRect().top + scrollY + w.offsetHeight - innerHeight")
+    page.evaluate(f"window.scrollTo(0, {end})")
+    expect(page.locator(".tour-caption.is-active")).to_contain_text("Te atendemos", timeout=10000)
+    page.wait_for_function("() => { const v = document.querySelector('.tour-video'); return v.duration - v.currentTime < 0.3; }", timeout=10000)
+
+    # Then the person in the last frame introduces herself.
+    meet = page.locator(".tour-meet")
+    meet.scroll_into_view_if_needed()
+    expect(meet.get_by_text("Conoce a quien te atiende")).to_be_visible()
+    expect(meet.locator(".tour-meet__photo")).to_be_visible()
+    expect(meet.get_by_role("link", name=re.compile("Cómo llegar"))).to_be_visible()
+    no_horizontal_scroll(page)
+    assert page.errors == []
+    context.close()
+
+
+def test_conocenos_without_motion_is_a_plain_video(browser):
+    context, page = watched_page(browser, (390, 844), reduced=True)
+    page.goto(f"{BASE_URL}/conocenos")
+    video = page.locator(".tour-still__video")
+    expect(video).to_be_visible()
+    assert video.evaluate("v => v.muted && v.controls") is True
+    expect(page.locator(".tour-walk")).to_have_count(0)
+    expect(page.get_by_text("Conoce a quien te atiende")).to_be_visible()
+    assert page.errors == []
+    context.close()
 
 
 def test_every_section_readable_without_motion(browser):
@@ -132,26 +196,6 @@ def test_stationery_scene_opens_the_shop(page: Page):
     cta.scroll_into_view_if_needed()
     cta.click()
     expect(page).to_have_url(f"{BASE_URL}/tienda", timeout=8000)
-
-
-def test_adding_a_product_flies_a_swatch_to_the_cart_and_cleans_up(page: Page):
-    open_home(page)
-    page.evaluate(
-        """() => {
-          window.__flew = false;
-          new MutationObserver((records) => {
-            for (const record of records) for (const node of record.addedNodes)
-              if (node.classList && node.classList.contains('xp-fly')) window.__flew = true;
-          }).observe(document.body, { childList: true });
-        }"""
-    )
-    first_add = page.get_by_role("button", name=re.compile(r"^Agregar .+ al carrito$")).first
-    first_add.scroll_into_view_if_needed()
-    expect(first_add).to_be_visible(timeout=10000)
-    first_add.click()
-    expect(page.get_by_role("link", name="Carrito (1)")).to_be_visible()
-    expect(page.locator(".xp-fly, .xp-fly__dot")).to_have_count(0, timeout=5000)
-    assert page.evaluate("window.__flew"), "no swatch flew to the cart"
 
 
 @pytest.mark.parametrize("size", SIZES)
