@@ -10,9 +10,9 @@ describe("SocialLinks", () => {
   it("links Instagram and TikTok in a new tab and names both handles", () => {
     render(<SocialLinks source="conocenos" />);
     const instagram = screen.getByRole("link", { name: /Instagram: @elit\.eintel/ });
-    const tiktok = screen.getByRole("link", { name: /TikTok: @user7869259690097/ });
+    const tiktok = screen.getByRole("link", { name: /TikTok: @elit\.eintel/ });
     expect(instagram).toHaveAttribute("href", "https://www.instagram.com/elit.eintel/");
-    expect(tiktok).toHaveAttribute("href", "https://www.tiktok.com/@user7869259690097");
+    expect(tiktok).toHaveAttribute("href", "https://www.tiktok.com/@elit.eintel");
     for (const link of [instagram, tiktok]) {
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");

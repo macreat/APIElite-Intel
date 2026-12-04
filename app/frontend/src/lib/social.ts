@@ -18,7 +18,7 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
   {
     network: "tiktok",
     label: "TikTok",
-    handle: "@user7869259690097",
-    url: "https://www.tiktok.com/@user7869259690097",
+    handle: "@elit.eintel",
+    url: "https://www.tiktok.com/@elit.eintel",
   },
 ];
