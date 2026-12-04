@@ -168,7 +168,7 @@ Ritmo de trabajo:
 
 Lo que ya hicimos y vamos a seguir haciendo:
 
-- Entrevistas con la dueña y el personal del mostrador.
+- Entrevistas con la dueña y con Nidia Gómez, del personal de mostrador.
 - Observación directa de un día de trabajo en la tienda.
 - Lista de funciones pedidas por la dueña (`docs/mds/feats.md`), atendida en dos rondas.
 - Encuesta a clientes (la encuesta del café).
@@ -246,7 +246,7 @@ Frase clave: "El sitio y el material impreso hablan el mismo idioma, y cada piez
 
 1. Firmar la propuesta y la cuenta de cobro del anticipo de la fase que se inicia.
 2. Agendar la semana 1: instalación en el PC de la tienda y carga de planes y tarifas.
-3. Capacitación del personal del mostrador (`docs/mvp/capacitacion.html`).
+3. Capacitación de Nidia Gómez y el personal de mostrador (`docs/mvp/capacitacion.html`).
 4. Primera reunión semanal de seguimiento.
 
 Frase de cierre: "Lo que vieron hoy ya está funcionando; lo que sigue es volverlo el canal principal de la tienda."
