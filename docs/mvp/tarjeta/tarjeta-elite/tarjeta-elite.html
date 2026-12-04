@@ -17,9 +17,9 @@
         margin: 0;
       }
       :root {
-        --navy: #0b1222;
-        --navy-2: #13203b;
-        --mint: #00c9a2;
+        --navy: #0a0e1a;
+        --navy-2: #151d35;
+        --mint: #00d4aa;
         --mint-soft: #7eead4;
         --hex-dim: #2b5f91;
         --paper: #f5f2ea;
@@ -36,6 +36,9 @@
       body {
         background: #ffffff;
         font-family: "Inter", system-ui, sans-serif;
+        /* No hinting: Linux Chromium otherwise snaps glyphs and breaks the spacing at these small sizes. */
+        text-rendering: geometricPrecision;
+        -webkit-font-smoothing: antialiased;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -63,29 +66,44 @@
       /* ---------- Front: the brand side ---------- */
       .front {
         background:
-          radial-gradient(70% 90% at 50% 38%, rgba(0, 201, 162, 0.16), transparent 70%),
+          radial-gradient(60% 90% at 78% 45%, rgba(0, 212, 170, 0.14), transparent 70%),
           linear-gradient(160deg, var(--navy-2), var(--navy));
       }
       .front .pattern {
         position: absolute;
         inset: 0;
-        opacity: 0.09;
+        opacity: 0.07;
+      }
+      /* Higgsfield illustration (the counter with the glowing hexagon), shared with the roll-up. */
+      .front .art {
+        position: absolute;
+        right: -4mm;
+        top: 1mm;
+        width: 58mm;
+        height: 58mm;
+        object-fit: cover;
+        -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+        mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
       }
       .front .trim {
-        display: grid;
-        place-items: center;
-        align-content: center;
-        gap: 2.2mm;
-        text-align: center;
         color: #ffffff;
       }
-      /* Contactless sign: tap the card on a phone (NFC tag inside the card). */
-      .front .nfc {
+      /* Contactless sign: tap the card on a phone (NFC tag inside the card, top right). */
+      .front .nfc-box {
         position: absolute;
-        top: 3.2mm;
-        right: 3.6mm;
-        width: 7mm;
-        height: 7mm;
+        top: 2.6mm;
+        right: 2.6mm;
+        display: grid;
+        justify-items: end;
+        gap: 0.6mm;
+        padding: 1.2mm 1.4mm;
+        border-radius: 1.6mm;
+        background: rgba(10, 14, 26, 0.72);
+        border: 0.2mm solid rgba(0, 212, 170, 0.35);
+      }
+      .front .nfc {
+        width: 6mm;
+        height: 6mm;
         fill: none;
         stroke: var(--mint);
         stroke-width: 2.2;
@@ -96,10 +114,7 @@
         stroke: none;
       }
       .front .nfc-hint {
-        position: absolute;
-        top: 10.6mm;
-        right: 3.2mm;
-        font-size: 1.45mm;
+        font-size: 1.4mm;
         font-weight: 700;
         letter-spacing: 0.1em;
         color: var(--mint-soft);
@@ -127,33 +142,64 @@
         letter-spacing: 0.1em;
         color: var(--mint-soft);
       }
+      .front .copy {
+        position: absolute;
+        left: 3.4mm;
+        bottom: 3.6mm;
+        width: 50mm;
+        display: grid;
+        gap: 1.6mm;
+      }
+      .front .brand {
+        display: flex;
+        align-items: center;
+        gap: 1.4mm;
+      }
       .front .mark {
-        width: 19mm;
+        width: 6.4mm;
         height: auto;
       }
       .front .word {
-        font-size: 6.4mm;
+        font-size: 3.6mm;
         font-weight: 800;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.1em;
         line-height: 1;
       }
       .front .word b {
         color: var(--mint);
         font-weight: 800;
       }
-      .front .tag {
-        font-size: 2.15mm;
-        font-weight: 600;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--mint-soft);
+      .front h1 {
+        font-size: 3.9mm;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.02;
+        text-shadow: 0 0.3mm 2mm rgba(10, 14, 26, 0.8);
+      }
+      .front h1 em {
+        font-style: normal;
+        color: var(--mint);
+      }
+      .front .chips {
+        display: flex;
+        gap: 0.9mm;
+      }
+      .front .chips span {
+        font-size: 1.55mm;
+        font-weight: 700;
+        padding: 0.6mm 1.4mm;
+        border-radius: 9mm;
+        background: var(--navy-2);
+        border: 0.15mm solid rgba(255, 255, 255, 0.16);
       }
       .front .web {
-        margin-top: 1mm;
         font-size: 2.3mm;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        color: rgba(255, 255, 255, 0.82);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: rgba(255, 255, 255, 0.86);
+      }
+      .front .web b {
+        color: var(--mint);
       }
 
       /* ---------- Back: the map side ---------- */
@@ -339,29 +385,37 @@
         </defs>
         <rect width="91" height="60" fill="url(#hex)" />
       </svg>
+      <img class="art" src="ilus-mostrador.png" alt="" />
       <div class="trim">
-        <svg class="nfc" viewBox="0 0 24 24" aria-label="Acerca tu celular: tarjeta con NFC">
-          <circle cx="5" cy="12" r="1.8" />
-          <path d="M9 8.5a5 5 0 0 1 0 7" />
-          <path d="M12.5 5.5a9.5 9.5 0 0 1 0 13" />
-          <path d="M16 2.5a14 14 0 0 1 0 19" />
-        </svg>
-        <p class="nfc-hint">ACERCA TU CELULAR<br />Y PIDE EN LÍNEA</p>
+        <div class="nfc-box">
+          <svg class="nfc" viewBox="0 0 24 24" aria-label="Acerca tu celular: tarjeta con NFC">
+            <circle cx="5" cy="12" r="1.8" />
+            <path d="M9 8.5a5 5 0 0 1 0 7" />
+            <path d="M12.5 5.5a9.5 9.5 0 0 1 0 13" />
+            <path d="M16 2.5a14 14 0 0 1 0 19" />
+          </svg>
+          <p class="nfc-hint">ACERCA TU CELULAR<br />Y PIDE EN LÍNEA</p>
+        </div>
         <div class="qr-web">
           <img src="qr-tarjeta-web.png" alt="QR a élité.com" />
           <span>ESCANEA Y PIDE</span>
         </div>
-        <svg class="mark" viewBox="22 22 56 60" fill="none" aria-label="Élité Intel">
-          <path d="M38 48 L49.5 54.6 L49.5 67.8 L38 74.4 L26.5 67.8 L26.5 54.6 Z" stroke="#2b5f91" stroke-width="2.8" stroke-linejoin="round" />
-          <path d="M62 48 L73.5 54.6 L73.5 67.8 L62 74.4 L50.5 67.8 L50.5 54.6 Z" stroke="#2b5f91" stroke-width="2.8" stroke-linejoin="round" />
-          <path d="M50 30 L61.5 36.6 L61.5 49.8 L50 56.4 L38.5 49.8 L38.5 36.6 Z" stroke="#00c9a2" stroke-width="2.8" stroke-linejoin="round" />
-          <circle cx="38" cy="48" r="3.7" fill="#2b5f91" />
-          <circle cx="62" cy="48" r="3.7" fill="#2b5f91" />
-          <circle cx="50" cy="56.4" r="4" fill="#7eead4" stroke="#ffffff" stroke-width="0.4" />
-        </svg>
-        <p class="word">ÉLITÉ <b>INTEL</b></p>
-        <p class="tag">Papelería · Recargas · Impresiones</p>
-        <p class="web">élité.com</p>
+        <div class="copy">
+          <div class="brand">
+            <svg class="mark" viewBox="22 22 56 60" fill="none" aria-label="Élité Intel">
+              <path d="M38 48 L49.5 54.6 L49.5 67.8 L38 74.4 L26.5 67.8 L26.5 54.6 Z" stroke="#2b5f91" stroke-width="3.4" stroke-linejoin="round" />
+              <path d="M62 48 L73.5 54.6 L73.5 67.8 L62 74.4 L50.5 67.8 L50.5 54.6 Z" stroke="#2b5f91" stroke-width="3.4" stroke-linejoin="round" />
+              <path d="M50 30 L61.5 36.6 L61.5 49.8 L50 56.4 L38.5 49.8 L38.5 36.6 Z" stroke="#00d4aa" stroke-width="3.4" stroke-linejoin="round" />
+              <circle cx="38" cy="48" r="4" fill="#2b5f91" />
+              <circle cx="62" cy="48" r="4" fill="#2b5f91" />
+              <circle cx="50" cy="56.4" r="4.4" fill="#7eead4" stroke="#ffffff" stroke-width="0.4" />
+            </svg>
+            <p class="word">ÉLITÉ <b>INTEL</b></p>
+          </div>
+          <h1>Tu pedido llega al mostrador<br /><em>antes que tú.</em></h1>
+          <div class="chips"><span>Papelería</span><span>Recargas</span><span>Impresiones</span></div>
+          <p class="web"><b>élité.com</b> · WhatsApp 300 120 8303</p>
+        </div>
       </div>
     </section>
 
