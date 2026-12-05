@@ -4,12 +4,14 @@
     2. Facturas y SOAT + Papelería flyers, 10 x 15 cm each
     3. Roll-up (scaled to the sheet height) + the card front, large
     4. The 20 x 20 cm rhombus sign (diagonals of 19.4 cm), marked at its four vertices
+    5. The review rhombus: same size and marks, built from the card back (map, Google review QR, NFC)
 
 Usage (needs Pillow; run from anywhere):
     python hojas.py SALIDA.pdf
 
-Inputs live in ../finales: the flyers and roll-up from disenar.py, rombo-20x20.png
-(rendered from rombo-20x20.html at 2.5x: 20 cm canvas with 3 mm bleed) and
+Inputs live in ../finales: the flyers and roll-up from disenar.py, rombo-20x20.png and
+rombo-resena-20x20.png (rendered from the HTML of the same name at 2.5x: 20 cm canvas with
+3 mm bleed) and
 tarjeta-frente-grande.png (the card front without the NFC hint, rendered at 1200 dpi
 from the card's print PDF, 91 x 60 mm including its 3 mm bleed).
 """
@@ -92,10 +94,10 @@ def rollup_and_card() -> Image.Image:
     return page
 
 
-def rhombus() -> Image.Image:
+def rhombus(name: str) -> Image.Image:
     page, draw = sheet()
     canvas = 20.0  # cm, the diamond's 19.4 cm diagonals plus 3 mm bleed on each side
-    art = Image.open(FIN / "rombo-20x20.png").convert("RGB").resize((px(canvas), px(canvas)), Image.LANCZOS)
+    art = Image.open(FIN / f"{name}.png").convert("RGB").resize((px(canvas), px(canvas)), Image.LANCZOS)
     x, y = (page.width - art.width) // 2, (page.height - art.height) // 2
     page.paste(art, (x, y))
     cx, cy, r = page.width // 2, page.height // 2, px((canvas - 2 * BLEED) / 2)
@@ -114,7 +116,8 @@ def main(out: str) -> None:
         two_flyers("panfleto-recargas", "panfleto-impresiones-remotas"),
         two_flyers("panfleto-pago-servicios", "panfleto-papeleria-accesorios"),
         rollup_and_card(),
-        rhombus(),
+        rhombus("rombo-20x20"),
+        rhombus("rombo-resena-20x20"),
     ]
     pages[0].save(out, "PDF", resolution=DPI, save_all=True, append_images=pages[1:])
     print(f"{out}: {len(pages)} hojas de {SHEET[0]:g} x {SHEET[1]:g} cm")

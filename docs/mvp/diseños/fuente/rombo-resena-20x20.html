@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<!-- Review rhombus sign, 20 x 20 cm canvas: the trim diamond has 19.4 cm diagonals, plus 3 mm bleed.
+     1000 CSS px = 20 cm. Built from the card back: the map on top, then the Google review call with
+     the review QR and an NFC tag (stuck behind the sign, under the NFC tile) that open élité.com/resena. -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=block');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff;width:1000px;height:1000px;overflow:hidden}
+body{font-family:Inter,sans-serif;color:#0f1a33;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.d{position:absolute;inset:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#f5f2ea}
+.map{position:absolute;left:0;top:0;width:1000px;height:470px}
+.map .roads rect{fill:#f5f2ea;stroke:#0f1a33;stroke-width:.9}
+.map .arrows path{fill:none;stroke:#0f1a33;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.map .street{fill:#0f1a33;font-size:9.5px;font-weight:700;letter-spacing:.03em}
+.map .store{fill:#0a0e1a}
+.map .store-word{fill:#00d4aa;font-size:15px;font-weight:800;letter-spacing:.14em}
+.map .poi rect{fill:#e7a915}
+.map .poi text{fill:#0f1a33;font-size:9px;font-weight:700;paint-order:stroke;stroke:#f5f2ea;stroke-width:3px}
+.map .dot{fill:#fff;stroke:#0a0e1a;stroke-width:2}
+.map .park rect{fill:rgba(0,201,162,.22);stroke:rgba(0,150,120,.7);stroke-width:.9}
+.map .park text{fill:#0f1a33;font-size:9px;font-weight:700}
+/* The card's navy stripe with its mint line, here as the border between map and review call. */
+.rule{position:absolute;left:0;right:0;top:470px;height:7px;background:#0a0e1a}
+.rule::before{content:"";position:absolute;left:0;right:0;top:-9px;height:4px;background:#00d4aa}
+.edge{position:absolute;inset:0}
+.c{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.stars{top:497px;font-size:30px;letter-spacing:.12em;color:#e7a915}
+h1{top:538px;font-size:44px;line-height:1.04;letter-spacing:-.035em;font-weight:900}
+h1 em{font-style:normal;color:#00a887}
+.addr{top:640px;font-size:17px;font-weight:600;color:#0f1a33}
+.addr b{font-weight:800}
+.taps{top:678px;flex-direction:row;justify-content:center;align-items:flex-start;gap:22px}
+.tap{display:flex;flex-direction:column;align-items:center;gap:7px;width:104px}
+.tap img,.tap .nfc{width:104px;height:104px;border-radius:10px}
+.tap img{background:#fff;padding:5px;border:2px solid #0a0e1a}
+.tap .nfc{display:grid;place-items:center;background:#0a0e1a;box-shadow:0 0 0 3px #f5f2ea,0 0 0 5px rgba(0,212,170,.6)}
+.tap .nfc svg{width:60px;height:60px;fill:none;stroke:#00d4aa;stroke-width:2.2;stroke-linecap:round}
+.tap .nfc circle{fill:#00d4aa;stroke:none}
+.tap p{font-size:11px;line-height:1.3;font-weight:800;letter-spacing:.14em;color:#0f1a33}
+</style></head><body>
+<div class="d">
+  <!-- Same map as the card back, turned 10 degrees more so the landmarks fit the diamond's top half. -->
+  <svg class="map" viewBox="-24 -111.2 606 285" preserveAspectRatio="xMidYMid slice" aria-label="Mapa: Cra 32 entre Calle 10 y Calle 11, en diagonal a la Panadería Los Pinos">
+    <g transform="rotate(-34 200 84)">
+      <g class="roads">
+        <rect x="-120" y="150" width="640" height="22"/>
+        <rect x="-120" y="64" width="640" height="18"/>
+        <rect x="-120" y="-20" width="640" height="18"/>
+        <rect x="60" y="-140" width="20" height="440"/>
+        <rect x="196" y="-140" width="24" height="440"/>
+        <rect x="334" y="-140" width="20" height="440"/>
+      </g>
+      <g class="arrows">
+        <path d="M300 73 h-16 m5 -4 l-5 4 l5 4"/>
+        <path d="M208 20 v16 m-4 -5 l4 5 l4 -5"/>
+      </g>
+      <text class="street" x="240" y="165">CALLE 10</text>
+      <text class="street" x="96" y="77">CALLE 11</text>
+      <text class="street" x="96" y="-7">CALLE 12</text>
+      <text class="street" transform="translate(212 146) rotate(-90)">CARRERA 32</text>
+      <text class="street" transform="translate(348 150) rotate(-90)">CARRERA 31</text>
+      <rect class="store" x="230" y="92" width="86" height="50" rx="5"/>
+      <text class="store-word" x="273" y="123" text-anchor="middle">ELITE</text>
+      <circle class="dot" cx="224" cy="117" r="5"/>
+      <g class="poi">
+        <rect x="180" y="46" width="11" height="11" rx="2.5"/>
+        <text x="170" y="29" text-anchor="middle">Panadería</text>
+        <text x="170" y="40" text-anchor="middle">Los Pinos</text>
+        <rect x="232" y="182" width="11" height="11" rx="2.5"/>
+        <text x="249" y="191">La Normal ↓</text>
+      </g>
+      <g class="park">
+        <rect x="362" y="178" width="90" height="56" rx="5"/>
+        <text x="370" y="194">Parque</text>
+        <text x="370" y="206">San Felipe</text>
+      </g>
+    </g>
+  </svg>
+  <div class="rule"></div>
+  <svg class="edge" viewBox="0 0 1000 1000"><polyline points="60,480 40,500 500,960 960,500 940,480" fill="none" stroke="#0a0e1a" stroke-opacity=".7" stroke-width="3"/></svg>
+  <div class="c stars">★★★★★</div>
+  <h1 class="c">¿Te atendimos bien?<br><em>Califícanos en Google.</em></h1>
+  <div class="c addr"><span><b>Élité Intel</b> · Cra 32 # 10-48 · La Aurora, Pasto</span></div>
+  <div class="c taps">
+    <div class="tap"><img src="../../tarjeta/tarjeta-elite/qr-tarjeta-resena.png" alt=""><p>ESCANEA Y<br>CALIFÍCANOS</p></div>
+    <div class="tap"><div class="nfc"><svg viewBox="0 0 24 24" aria-label="Acerca tu celular para calificarnos: NFC">
+      <circle cx="5" cy="12" r="1.8"/><path d="M9 8.5a5 5 0 0 1 0 7"/><path d="M12.5 5.5a9.5 9.5 0 0 1 0 13"/><path d="M16 2.5a14 14 0 0 1 0 19"/></svg></div>
+      <p>ACERCA TU<br>CELULAR</p></div>
+  </div>
+</div>
+</body></html>
