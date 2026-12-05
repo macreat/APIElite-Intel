@@ -70,7 +70,8 @@ Material físico entregado:
 
 - Tarjeta de presentación con QR y NFC (uno para pedir y otro para calificarnos en Google).
 - Cuatro panfletos y un pendón roll-up de 80 x 200 cm, con ilustraciones exclusivas.
-- Hoja de impresión de habladores de acrílico: tres panfletos por hoja de 21 x 34 cm.
+- PDF de impresión en hojas de 21 x 34 cm: los panfletos a 10 x 15 cm, dos por hoja, para los habladores de acrílico, y una hoja con 10 tarjetas.
+- Correo admin@élité.com en todos los panfletos, el pendón y la tarjeta.
 
 ## 4. Cómo funciona por dentro (minuto 18 a 24)
 

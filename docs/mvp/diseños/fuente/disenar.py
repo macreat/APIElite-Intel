@@ -71,8 +71,9 @@ h1 em{font-style:normal;color:#00d4aa}
 
 CSS += ".cards,.tiles{margin-bottom:22px}.rows{margin-bottom:44px}"
 
-FLYER_VARS = ("--w:816px;--h:1056px;--pad:56px;--top:44px;--brand:22px;--hero:540px;--img-x:64%;--img-top:-50px;--img-w:600px;"
-              "--head-top:282px;--h1:60px;--lede:20px;--gap:20px;--chip:17px;--eyebrow:14px;"
+# Flyers are 10 x 15 cm (2:3), the size of the acrylic signs.
+FLYER_VARS = ("--w:816px;--h:1224px;--pad:56px;--top:48px;--brand:22px;--hero:700px;--img-x:58%;--img-top:-30px;--img-w:720px;"
+              "--head-top:420px;--h1:60px;--lede:20px;--gap:20px;--chip:17px;--eyebrow:14px;"
               "--band-pad:20px 24px;--qr:132px;--band-k:17px;--band-big:46px;--band-s:15px")
 PENDON_VARS = ("--w:800px;--h:2000px;--pad:52px;--top:56px;--brand:30px;--hero:900px;--img-x:50%;--img-top:20px;--img-w:780px;"
                "--head-top:610px;--h1:86px;--lede:28px;--gap:26px;--chip:22px;--eyebrow:20px;"
@@ -101,6 +102,7 @@ def chips(items):
 
 
 ADDR = "Cra 32 # 10-48, La Aurora, Pasto"
+MAIL = "admin@élité.com"
 DESIGNS = {
     "panfleto-recargas": dict(vars=FLYER_VARS, hero="recargas", pill="RECARGAS",
         h1='Tu celular, recargado<br><em>sin hacer fila.</em>',
@@ -109,7 +111,7 @@ DESIGNS = {
             ("Elige tu recarga", "Operador, número y plan."),
             ("Paga como quieras", "Transferencia o contraentrega."),
             ("Listo", "Te confirmamos por WhatsApp y SMS.")]),
-        band=band("recargas", "Recarga sin salir de casa", "élité.com", f"WhatsApp 300 120 8303 · {ADDR}")),
+        band=band("recargas", "Recarga sin salir de casa", "élité.com", f"WhatsApp 300 120 8303 · {MAIL}<br>{ADDR}")),
     "panfleto-impresiones-remotas": dict(vars=FLYER_VARS, hero="impresiones", pill="IMPRESIONES",
         h1='Sube el archivo.<br><em>Recoge la hoja.</em>',
         lede="Copias, páginas, color y tamaño desde tu celular. Nadie descarga nada de un chat.",
@@ -117,7 +119,7 @@ DESIGNS = {
             ("Sube tu archivo", "En élité.com o por WhatsApp."),
             ("Ves el precio", "Antes de pagar, sin sorpresas."),
             ("Recoges", "Con tu código de 4 dígitos.")]),
-        band=band("impresiones", "Escanea y envía tu archivo por WhatsApp", "300 120 8303", f"o súbelo en élité.com · {ADDR}")),
+        band=band("impresiones", "Escanea y envía tu archivo por WhatsApp", "300 120 8303", f"o súbelo en élité.com · {MAIL}<br>{ADDR}")),
     "panfleto-pago-servicios": dict(vars=FLYER_VARS, hero="servicios", pill="FACTURAS Y SOAT",
         h1='Tus facturas al día,<br><em>sin hacer fila.</em>',
         lede="Pagas en el mostrador en minutos y sigues con tu día.",
@@ -125,7 +127,7 @@ DESIGNS = {
             ("Trae tu factura", "O pregúntanos por WhatsApp."),
             ("Pagas aquí", "Una persona te atiende."),
             ("Listo", "Sin filas ni recargos por mora.")]),
-        band=band("servicios", "¿Qué puedes pagar? Pregúntanos", "300 120 8303", f"élité.com · {ADDR}")),
+        band=band("servicios", "¿Qué puedes pagar? Pregúntanos", "300 120 8303", f"élité.com · {MAIL}<br>{ADDR}")),
     "panfleto-papeleria-accesorios": dict(vars=FLYER_VARS, hero="papeleria", pill="PAPELERÍA",
         h1='El mostrador,<br><em>en tu bolsillo.</em>',
         lede="Busca, aparta y pasa a recoger cuando esté listo. A precio de mostrador.",
@@ -136,7 +138,7 @@ DESIGNS = {
             ("Accesorios para celular", "Audífonos, cables y cargadores"),
             ("Tecnología", "Mouse, teclados y memorias USB"),
             ("Regalos y tarjetas", "Bolsas, tarjetas y pines digitales")]) + "</div>",
-        band=band("papeleria", "Escanea, aparta y recoge en tienda", "élité.com", f"WhatsApp 300 120 8303 · {ADDR}")),
+        band=band("papeleria", "Escanea, aparta y recoge en tienda", "élité.com", f"WhatsApp 300 120 8303 · {MAIL}<br>{ADDR}")),
     "pendon-roll-up-80x200": dict(vars=PENDON_VARS, hero="pendon", pill=None,
         eyebrow="RECARGAS · IMPRESIONES · PAPELERÍA",
         h1='Tu pedido llega<br>al mostrador<br><em>antes que tú.</em>',
@@ -147,7 +149,7 @@ DESIGNS = {
                 ("print", "Impresiones", "Sube el archivo. Recoge la hoja."),
                 ("bill", "Facturas y SOAT", "Paga en el mostrador, en minutos."),
                 ("bag", "Papelería y accesorios", "El mostrador, en tu bolsillo.")]) + "</div>",
-        band=band("pendon", "Escanea y pide desde el celular", "élité.com", "WhatsApp 300 120 8303<br>Cra 32 # 10-48, La Aurora · Pasto")),
+        band=band("pendon", "Escanea y pide desde el celular", "élité.com", f"WhatsApp 300 120 8303 · {MAIL}<br>Cra 32 # 10-48, La Aurora · Pasto")),
 }
 
 
@@ -170,7 +172,7 @@ def main(only=None):
             continue
         html = HERE / f"{name}.html"
         html.write_text(page(d), encoding="utf-8")
-        w, h = (816, 1056) if d["vars"] is FLYER_VARS else (800, 2000)
+        w, h = (816, 1224) if d["vars"] is FLYER_VARS else (800, 2000)
         png = out / f"{name}.png"
         subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--window-size={w},{h}", f"--user-data-dir={Path(tempfile.gettempdir()) / 'elite-disenar-chrome'}",
                         "--force-device-scale-factor=2", "--virtual-time-budget=8000", f"--screenshot={png}",

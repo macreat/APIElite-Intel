@@ -17,6 +17,8 @@ Options:
     --margen 0.8        unprintable margin of the printer, cm (default 0.8)
     --sangrado 0.3      bleed per side, cm (default 0.3)
     --dpi 300
+    --sangrado-incluido the images already carry the bleed (for example a card rendered
+                        from its print PDF); needs --ancho, the trimmed width
 
 When there are more slots than flyers on the last sheet, the list repeats from the start.
 """
@@ -53,7 +55,9 @@ def layout(sheet_w: float, sheet_h: float, n: int, aspect: float, margin: float,
     return best
 
 
-def with_bleed(img: Image.Image, trim_w: int, trim_h: int, bleed: int) -> Image.Image:
+def with_bleed(img: Image.Image, trim_w: int, trim_h: int, bleed: int, included: bool = False) -> Image.Image:
+    if included:
+        return img.convert("RGB").resize((trim_w + 2 * bleed, trim_h + 2 * bleed), Image.LANCZOS)
     art = img.convert("RGB").resize((trim_w, trim_h), Image.LANCZOS)
     edge = art.getpixel((2, 2))
     return ImageOps.expand(art, border=bleed, fill=edge)
@@ -79,11 +83,20 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--margen", type=float, default=0.8)
     ap.add_argument("--sangrado", type=float, default=0.3)
     ap.add_argument("--dpi", type=int, default=300)
+    ap.add_argument("--sangrado-incluido", action="store_true")
     a = ap.parse_args(argv)
 
     images = [Image.open(f) for f in a.flyers]
-    aspect = images[0].width / images[0].height
-    if any(abs(im.width / im.height - aspect) > 0.01 for im in images):
+    if a.sangrado_incluido and not a.ancho:
+        ap.error("--sangrado-incluido necesita --ancho")
+    if a.sangrado_incluido:
+        # The image spans the trim plus the bleed on both sides; recover the trim proportions.
+        px_cm = images[0].width / (a.ancho + 2 * a.sangrado)
+        aspect = a.ancho / (images[0].height / px_cm - 2 * a.sangrado)
+    else:
+        aspect = images[0].width / images[0].height
+    ratio = images[0].width / images[0].height
+    if any(abs(im.width / im.height - ratio) > 0.01 for im in images):
         ap.error("todos los panfletos deben tener la misma proporción")
 
     s1, s2 = (float(v) for v in a.hoja.lower().split("x"))
@@ -110,7 +123,7 @@ def main(argv: list[str]) -> int:
     block_h = rows * th + (rows - 1) * g
     x0, y0 = (W - block_w) // 2, (H - block_h) // 2
 
-    pieces = [with_bleed(im, tw, th, b) for im in images]
+    pieces = [with_bleed(im, tw, th, b, a.sangrado_incluido) for im in images]
     total = math.ceil(len(pieces) / a.por_hoja) * a.por_hoja
     order = [pieces[i % len(pieces)] for i in range(total)]
 
@@ -129,7 +142,7 @@ def main(argv: list[str]) -> int:
     print(
         f"{a.salida}: {len(sheets)} hoja(s) de {sheet_w:g} x {sheet_h:g} cm, {cols} x {rows} por hoja; "
         f"corte de cada panfleto {trim_w_cm:.2f} x {trim_h_cm:.2f} cm, sangrado {a.sangrado * 10:.0f} mm, "
-        f"{min(im.width for im in images) / (trim_w_cm / CM_PER_INCH):.0f} dpi efectivos"
+        f"{min(im.width for im in images) / ((trim_w_cm + (2 * a.sangrado if a.sangrado_incluido else 0)) / CM_PER_INCH):.0f} dpi efectivos"
     )
     return 0
 
