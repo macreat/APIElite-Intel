@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<!-- Rhombus sign, 20 x 20 cm canvas: the trim diamond has 19.4 cm diagonals, plus 3 mm bleed.
+     1000 CSS px = 20 cm. Content stays upright; only the outline is a diamond. -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=block');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff;width:1000px;height:1000px;overflow:hidden}
+body{font-family:Inter,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.d{position:absolute;inset:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  background:radial-gradient(45% 40% at 50% 40%,rgba(0,212,170,.18),transparent 70%),linear-gradient(160deg,#151d35,#0a0e1a)}
+.hex{position:absolute;inset:0;opacity:.08}
+.edge{position:absolute;inset:0}
+.c{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.art{position:absolute;left:50%;top:140px;width:440px;transform:translateX(-50%);
+  -webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent 100%)}
+.brand{top:118px;gap:10px;flex-direction:row;justify-content:center}
+.brand svg{height:46px}.brand span{font-weight:800;font-size:28px;letter-spacing:.12em}.brand b{color:#00d4aa}
+h1{top:478px;font-size:46px;line-height:1.02;letter-spacing:-.035em;font-weight:900;text-shadow:0 4px 24px rgba(10,14,26,.9)}
+h1 em{font-style:normal;color:#00d4aa}
+.chips{top:585px;flex-direction:row;justify-content:center;gap:10px}
+.chips span{font-weight:700;font-size:19px;padding:7px 16px;border-radius:99px;background:#151d35;border:1px solid rgba(255,255,255,.16)}
+.qr{top:712px;gap:6px}
+.qr img{width:112px;height:112px;border-radius:10px;background:#fff;padding:6px}
+.qr p{font-size:12px;font-weight:800;letter-spacing:.14em;color:#7eead4}
+.ct{top:640px;gap:2px;font-weight:700;font-size:19px;color:rgba(255,255,255,.9)}
+.ct b{color:#00d4aa}
+</style></head><body>
+<div class="d">
+  <svg class="hex" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><pattern id="h" width="9" height="15.6" patternUnits="userSpaceOnUse">
+  <path d="M4.5 0 L9 2.6 L9 7.8 L4.5 10.4 L0 7.8 L0 2.6 Z" fill="none" stroke="#7eead4" stroke-width=".25"/></pattern></defs><rect width="100" height="100" fill="url(#h)"/></svg>
+  <svg class="edge" viewBox="0 0 1000 1000"><polygon points="500,40 960,500 500,960 40,500" fill="none" stroke="#00d4aa" stroke-opacity=".55" stroke-width="3"/></svg>
+  <img class="art" src="hero-pendon.png" alt="">
+  <div class="c brand">
+    <svg viewBox="22 22 56 60" fill="none"><path d="M38 48 L49.5 54.6 L49.5 67.8 L38 74.4 L26.5 67.8 L26.5 54.6 Z" stroke="#2b5f91" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M62 48 L73.5 54.6 L73.5 67.8 L62 74.4 L50.5 67.8 L50.5 54.6 Z" stroke="#2b5f91" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M50 30 L61.5 36.6 L61.5 49.8 L50 56.4 L38.5 49.8 L38.5 36.6 Z" stroke="#00d4aa" stroke-width="3.4" stroke-linejoin="round"/>
+    <circle cx="38" cy="48" r="4" fill="#2b5f91"/><circle cx="62" cy="48" r="4" fill="#2b5f91"/><circle cx="50" cy="56.4" r="4.4" fill="#7eead4" stroke="#fff" stroke-width=".4"/></svg>
+  </div>
+  <div class="c" style="top:172px"><span style="font-weight:800;font-size:30px;letter-spacing:.12em">ÉLITÉ <b style="color:#00d4aa">INTEL</b></span></div>
+  <h1 class="c">Tu pedido llega al mostrador<br><em>antes que tú.</em></h1>
+  <div class="c chips"><span>Papelería</span><span>Recargas</span><span>Impresiones</span></div>
+  <div class="c qr"><img src="../../tarjeta/tarjeta-elite/qr-tarjeta-web.png" alt=""><p>ESCANEA Y PIDE</p></div>
+  <div class="c ct"><span><b>élité.com</b> · admin@élité.com</span><span>WhatsApp 300 120 8303</span></div>
+</div>
+</body></html>
